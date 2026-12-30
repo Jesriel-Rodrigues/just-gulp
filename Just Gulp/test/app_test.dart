@@ -110,6 +110,24 @@ void main() {
     expect(env.preferences.preferences.theme, AppTheme.dark);
   });
 
+  testWidgets('history opens and includes a drink added later', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Histórico'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum registro neste período'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('300 ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Histórico'));
+    await tester.pumpAndSettle();
+    expect(find.text('ter., 29/12'), findsOneWidget);
+  });
+
   testWidgets('settings open from the today screen', (tester) async {
     await pumpApp(tester);
 

@@ -32,6 +32,12 @@ void main() {
       ]) {
         expect(contrast(text, ground), greaterThanOrEqualTo(4.5), reason: name);
       }
+
+      // Shapes need less contrast than text.
+      for (final bar in [tide.bar, tide.barOnGoal]) {
+        expect(contrast(bar, colors.surfaceContainerLow), greaterThan(3));
+      }
+      expect(contrast(tide.bar, tide.barOnGoal), greaterThan(2));
     });
   }
 

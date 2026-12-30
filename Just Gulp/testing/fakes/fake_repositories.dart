@@ -1,6 +1,7 @@
 import 'package:just_gulp/data/repositories/drink_repository.dart';
 import 'package:just_gulp/data/repositories/preferences_repository.dart';
 import 'package:just_gulp/data/repositories/settings_repository.dart';
+import 'package:just_gulp/domain/history.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
@@ -34,6 +35,18 @@ class FakeDrinkRepository implements DrinkRepository {
     for (final entry in entries.reversed)
       if (_sameDay(entry.createdAt, day)) entry,
   ];
+
+  @override
+  Future<Map<DateTime, int>> dailyTotals(DateTime first, DateTime last) async {
+    final totals = <DateTime, int>{};
+    for (final entry in entries) {
+      final day = dateOnly(entry.createdAt);
+      if (!day.isBefore(dateOnly(first)) && !day.isAfter(dateOnly(last))) {
+        totals[day] = (totals[day] ?? 0) + entry.amountMl;
+      }
+    }
+    return totals;
+  }
 
   @override
   Future<int> totalOn(DateTime day) async =>

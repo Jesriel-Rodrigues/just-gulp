@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 const _ink = Color(0xFF06344A);
 const _night = Color(0xFF04202D);
 
-/// Colors of the water on the today screen.
+/// Colors of the water, on the today screen and in the history.
 class TideColors extends ThemeExtension<TideColors> {
   const TideColors({
     required this.back,
     required this.front,
     required this.sun,
+    required this.bar,
+    required this.barOnGoal,
   });
 
   final Color back;
@@ -18,11 +20,23 @@ class TideColors extends ThemeExtension<TideColors> {
   /// The sun by day and the moon by night.
   final Color sun;
 
+  /// History bars, stronger on the days that reached the goal.
+  final Color bar;
+  final Color barOnGoal;
+
   @override
-  TideColors copyWith({Color? back, Color? front, Color? sun}) => TideColors(
+  TideColors copyWith({
+    Color? back,
+    Color? front,
+    Color? sun,
+    Color? bar,
+    Color? barOnGoal,
+  }) => TideColors(
     back: back ?? this.back,
     front: front ?? this.front,
     sun: sun ?? this.sun,
+    bar: bar ?? this.bar,
+    barOnGoal: barOnGoal ?? this.barOnGoal,
   );
 
   @override
@@ -32,6 +46,8 @@ class TideColors extends ThemeExtension<TideColors> {
           back: Color.lerp(back, other.back, t)!,
           front: Color.lerp(front, other.front, t)!,
           sun: Color.lerp(sun, other.sun, t)!,
+          bar: Color.lerp(bar, other.bar, t)!,
+          barOnGoal: Color.lerp(barOnGoal, other.barOnGoal, t)!,
         );
 }
 
@@ -83,12 +99,16 @@ const _lightTide = TideColors(
   back: Color(0xFFA6E8F5),
   front: Color(0xFF5CCDE8),
   sun: Color(0xFFFFD24A),
+  bar: Color(0xFF2B98BC),
+  barOnGoal: Color(0xFF075576),
 );
 
 const _darkTide = TideColors(
   back: Color(0xFF0A4258),
   front: Color(0xFF0B5975),
   sun: Color(0xFF123F53),
+  bar: Color(0xFF3A93AE),
+  barOnGoal: Color(0xFF9BEBFA),
 );
 
 ThemeData buildTheme(Brightness brightness) {

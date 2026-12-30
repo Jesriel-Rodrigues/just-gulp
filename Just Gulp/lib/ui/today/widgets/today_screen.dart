@@ -32,6 +32,11 @@ class TodayScreen extends ConsumerWidget {
         title: const Text('Hoje'),
         actions: [
           IconButton(
+            tooltip: 'Histórico',
+            icon: const Icon(Icons.bar_chart),
+            onPressed: () => context.push('/history'),
+          ),
+          IconButton(
             tooltip: 'Configurações',
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),

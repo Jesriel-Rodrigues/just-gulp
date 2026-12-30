@@ -1,0 +1,48 @@
+enum HistoryPeriod { week, month }
+
+DateTime dateOnly(DateTime time) => DateTime(time.year, time.month, time.day);
+
+/// Every day of the week (from Sunday) or month that contains [day].
+List<DateTime> periodDays(HistoryPeriod period, DateTime day) {
+  final (first, count) = switch (period) {
+    HistoryPeriod.week => (
+      DateTime(day.year, day.month, day.day - day.weekday % 7),
+      7,
+    ),
+    HistoryPeriod.month => (
+      DateTime(day.year, day.month),
+      DateTime(day.year, day.month + 1, 0).day,
+    ),
+  };
+  return [
+    for (var i = 0; i < count; i++)
+      DateTime(first.year, first.month, first.day + i),
+  ];
+}
+
+/// A day in the period [steps] after, or before, the one with [day].
+DateTime movePeriod(HistoryPeriod period, DateTime day, int steps) =>
+    switch (period) {
+      HistoryPeriod.week => DateTime(day.year, day.month, day.day + 7 * steps),
+      HistoryPeriod.month => DateTime(day.year, day.month + steps),
+    };
+
+class History {
+  const History({required this.days, required this.totals});
+
+  final List<DateTime> days;
+
+  /// Only the days with records.
+  final Map<DateTime, int> totals;
+
+  int totalOn(DateTime day) => totals[day] ?? 0;
+
+  /// Over the days with records, rounded to 10 ml.
+  int get averageMl => totals.isEmpty
+      ? 0
+      : (totals.values.reduce((a, b) => a + b) / totals.length / 10).round() *
+            10;
+
+  int daysOnGoal(int goalMl) =>
+      totals.values.where((total) => total >= goalMl).length;
+}
