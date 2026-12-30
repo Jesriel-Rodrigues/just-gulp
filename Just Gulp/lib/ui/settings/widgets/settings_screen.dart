@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../config/providers.dart';
 import '../../../data/services/health_service.dart';
 import '../../../domain/models/app_preferences.dart';
+import '../../../domain/volume.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../l10n/app_texts.dart';
 import '../../core/amount_dialog.dart';
@@ -156,7 +157,18 @@ class _QuickAmountsTile extends ConsumerWidget {
                 onPressed: () async {
                   final amount = await showAmountDialog(context);
                   if (amount != null && context.mounted) {
-                    await change((current) => [...current, amount]);
+                    final measure = context.texts.measure;
+                    final shown = shownMl(amount, measure);
+                    await change(
+                      (current) => [
+                        ...current,
+                        // Two buttons must not read the same.
+                        if (!current.any(
+                          (other) => shownMl(other, measure) == shown,
+                        ))
+                          amount,
+                      ],
+                    );
                   }
                 },
               ),

@@ -40,7 +40,7 @@ void main() {
       totals: {DateTime(2026, 12, 28): 1000, DateTime(2026, 12, 29): 2100},
     );
 
-    expect(history.averageMl, 1550);
+    expect(history.averageMl(Measure.metric), 1550);
     expect(history.daysOnGoal(2000, Measure.metric), 1);
     expect(history.totalOn(DateTime(2026, 12, 27)), 0);
   });
@@ -55,7 +55,7 @@ void main() {
       },
     );
 
-    expect(history.averageMl, 1030);
+    expect(history.averageMl(Measure.metric), 1030);
   });
 
   test('an empty period has no average', () {
@@ -64,7 +64,7 @@ void main() {
       totals: const {},
     );
 
-    expect(history.averageMl, 0);
+    expect(history.averageMl(Measure.metric), 0);
     expect(history.daysOnGoal(2000, Measure.metric), 0);
   });
 }

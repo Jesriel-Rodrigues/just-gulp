@@ -541,5 +541,38 @@ void main() {
       expect(find.text('1 of 1'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
+
+    testWidgets('the average of a single day reads the same as the day', (
+      tester,
+    ) async {
+      env.phoneLocales = const [Locale('en', 'US')];
+      await pumpApp(tester);
+      env.shortcuts.onDrink!(255);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.bar_chart));
+      await tester.pumpAndSettle();
+
+      // The average and the row of the day.
+      expect(find.text('8.5 fl oz'), findsNWidgets(2));
+    });
+
+    testWidgets(
+      'adding an amount that reads like another one changes nothing',
+      (tester) async {
+        env.phoneLocales = const [Locale('en', 'US')];
+        await preferences.save(
+          const AppPreferences(quickAmounts: [200, 250], welcomeDone: true),
+        );
+        await pumpApp(tester);
+        await openSettings(tester);
+        await choose(tester, 'Add');
+        await tester.enterText(find.byType(TextField), '8.3');
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+
+        expect((await preferences.load()).quickAmounts, [200, 250]);
+      },
+    );
   });
 }

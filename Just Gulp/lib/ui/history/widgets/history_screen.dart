@@ -138,7 +138,9 @@ class _HistoryContentState extends State<_HistoryContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _Figure(
-              value: context.texts.volume(history.averageMl),
+              value: context.texts.volume(
+                history.averageMl(context.texts.measure),
+              ),
               label: context.l10n.averagePerDay,
             ),
             const SizedBox(width: 16),
