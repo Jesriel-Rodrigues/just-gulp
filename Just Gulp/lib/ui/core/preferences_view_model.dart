@@ -7,6 +7,9 @@ import 'report_failure.dart';
 final preferencesProvider =
     AsyncNotifierProvider<PreferencesViewModel, AppPreferences>(
       PreferencesViewModel.new,
+      // The notices and settings wait for the preferences, and go on without
+      // them when they cannot be read. Retrying would take half a minute.
+      retry: (_, _) => null,
     );
 
 class PreferencesViewModel extends AsyncNotifier<AppPreferences> {

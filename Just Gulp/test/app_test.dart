@@ -4,11 +4,11 @@ import 'package:just_gulp/app.dart';
 import 'package:just_gulp/data/services/health_service.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
-import 'package:just_gulp/ui/core/messages.dart';
 import 'package:just_gulp/ui/settings/view_models/settings_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../testing/calm_water.dart';
+import '../testing/localized_app.dart';
 import '../testing/test_environment.dart';
 
 void main() {
@@ -132,7 +132,7 @@ void main() {
     );
     await container
         .read(settingsViewModelProvider.notifier)
-        .updateSettings(env.settings.settings.copyWith(dailyGoalMl: 3000));
+        .updateSettings(env.settings.settings.copyWith(chosenGoalMl: 3000));
     expect(env.homeWidget.shown!.goalMl, 3000);
   });
 
@@ -221,7 +221,7 @@ void main() {
     env.shortcuts.onDrink!(200);
     await tester.pumpAndSettle();
 
-    expect(find.text(saveFailed), findsOneWidget);
+    expect(find.text(ptTexts.l10n.saveFailed), findsOneWidget);
   });
 
   testWidgets('icon shortcut follows the default amount', (tester) async {
@@ -231,7 +231,7 @@ void main() {
     );
     await container
         .read(settingsViewModelProvider.notifier)
-        .updateSettings(env.settings.settings.copyWith(defaultAmountMl: 350));
+        .updateSettings(env.settings.settings.copyWith(chosenAmountMl: 350));
     await tester.pumpAndSettle();
 
     expect(env.shortcuts.labels.last, 'Bebi 350 ml');

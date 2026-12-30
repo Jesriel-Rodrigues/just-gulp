@@ -1,3 +1,6 @@
+import 'goal.dart';
+import 'volume.dart';
+
 enum HistoryPeriod { week, month }
 
 DateTime dateOnly(DateTime time) => DateTime(time.year, time.month, time.day);
@@ -37,12 +40,17 @@ class History {
 
   int totalOn(DateTime day) => totals[day] ?? 0;
 
-  /// Over the days with records, rounded to 10 ml.
-  int get averageMl => totals.isEmpty
-      ? 0
-      : (totals.values.reduce((a, b) => a + b) / totals.length / 10).round() *
-            10;
+  /// Over the days with records, rounded to 10 ml or as fluid ounces are shown.
+  int averageMl(Measure measure) {
+    if (totals.isEmpty) return 0;
+    final average = totals.values.reduce((a, b) => a + b) / totals.length;
+    return switch (measure) {
+      Measure.metric => (average / 10).round() * 10,
+      Measure.fluidOunces => shownMl(average.round(), measure),
+    };
+  }
 
-  int daysOnGoal(int goalMl) =>
-      totals.values.where((total) => total >= goalMl).length;
+  int daysOnGoal(int goalMl, Measure measure) => totals.values
+      .where((total) => goalReached(total, goalMl, measure))
+      .length;
 }

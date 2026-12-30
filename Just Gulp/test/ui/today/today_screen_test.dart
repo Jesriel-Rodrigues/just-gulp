@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
-import 'package:just_gulp/ui/core/messages.dart';
 import 'package:just_gulp/ui/core/theme.dart';
 import 'package:just_gulp/ui/today/widgets/tide_background.dart';
 import 'package:just_gulp/ui/today/widgets/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/calm_water.dart';
+import '../../../testing/localized_app.dart';
 import '../../../testing/test_environment.dart';
 
 void main() {
@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: env.overrides,
-        child: MaterialApp(
+        child: LocalizedApp(
           theme: buildTheme(Brightness.light),
           home: const TodayScreen(),
         ),
@@ -146,8 +146,8 @@ void main() {
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle();
 
-    expect(find.text(settingNoticesFailed), findsOneWidget);
-    expect(find.text(saveFailed), findsNothing);
+    expect(find.text(ptTexts.l10n.settingNoticesFailed), findsOneWidget);
+    expect(find.text(ptTexts.l10n.saveFailed), findsNothing);
   });
 
   testWidgets('a time still to come means yesterday, and says so', (

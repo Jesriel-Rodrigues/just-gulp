@@ -4,16 +4,16 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../../domain/volume.dart';
+import '../../l10n/app_texts.dart';
 import '../../notifications/notification_action_handler.dart';
 import 'notification_service.dart';
 
 const _reminderCategory = 'reminder';
-const _snoozeLabel = 'Lembrar em 5 min';
 
 class LocalNotificationService implements NotificationService {
-  LocalNotificationService({required this._onBackgroundResponse});
+  LocalNotificationService(this._texts, {required this._onBackgroundResponse});
 
+  final AppTexts _texts;
   final DidReceiveBackgroundNotificationResponseCallback _onBackgroundResponse;
   final _plugin = FlutterLocalNotificationsPlugin();
 
@@ -38,8 +38,14 @@ class LocalNotificationService implements NotificationService {
               _reminderCategory,
               actions: [
                 // iOS fixes these labels here, so no amount is shown.
-                DarwinNotificationAction.plain(drinkActionId, 'Bebi água'),
-                DarwinNotificationAction.plain(snoozeActionId, _snoozeLabel),
+                DarwinNotificationAction.plain(
+                  drinkActionId,
+                  _texts.l10n.drankWater,
+                ),
+                DarwinNotificationAction.plain(
+                  snoozeActionId,
+                  _texts.l10n.snooze,
+                ),
               ],
             ),
           ],
@@ -47,7 +53,24 @@ class LocalNotificationService implements NotificationService {
       ),
       onDidReceiveBackgroundNotificationResponse: _onBackgroundResponse,
     );
+    // Showing a notice only creates its channel, and never renames it.
+    for (final channel in [_reminderChannel, _summaryChannel]) {
+      await _android?.createNotificationChannel(channel);
+    }
   }
+
+  AndroidNotificationChannel get _reminderChannel => AndroidNotificationChannel(
+    'reminders',
+    _texts.l10n.reminders,
+    description: _texts.l10n.remindersChannel,
+    importance: Importance.high,
+  );
+
+  AndroidNotificationChannel get _summaryChannel => AndroidNotificationChannel(
+    'summary',
+    _texts.l10n.dailySummary,
+    description: _texts.l10n.summaryChannel,
+  );
 
   static Future<void> _updateTimeZone() async {
     if (!tz.timeZoneDatabase.isInitialized) tz_data.initializeTimeZones();
@@ -103,37 +126,37 @@ class LocalNotificationService implements NotificationService {
     );
   }
 
-  static const _summaryDetails = NotificationDetails(
+  NotificationDetails get _summaryDetails => NotificationDetails(
     android: AndroidNotificationDetails(
-      'summary',
-      'Resumo do dia',
-      channelDescription: 'Total de água no fim do dia',
+      _summaryChannel.id,
+      _summaryChannel.name,
+      channelDescription: _summaryChannel.description,
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: const DarwinNotificationDetails(),
   );
 
-  static NotificationDetails _reminderDetails(
-    int amountMl,
-    Duration? expiresAfter,
-  ) => NotificationDetails(
-    android: AndroidNotificationDetails(
-      'reminders',
-      'Lembretes',
-      channelDescription: 'Avisos para beber água',
-      importance: Importance.high,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
-      timeoutAfter: expiresAfter?.inMilliseconds,
-      actions: [
-        AndroidNotificationAction(
-          drinkActionId,
-          'Bebi ${formatVolume(amountMl)}',
+  NotificationDetails _reminderDetails(int amountMl, Duration? expiresAfter) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _reminderChannel.id,
+          _reminderChannel.name,
+          channelDescription: _reminderChannel.description,
+          importance: _reminderChannel.importance,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          timeoutAfter: expiresAfter?.inMilliseconds,
+          actions: [
+            AndroidNotificationAction(
+              drinkActionId,
+              _texts.l10n.drank(_texts.volume(amountMl)),
+            ),
+            AndroidNotificationAction(snoozeActionId, _texts.l10n.snooze),
+          ],
         ),
-        const AndroidNotificationAction(snoozeActionId, _snoozeLabel),
-      ],
-    ),
-    iOS: const DarwinNotificationDetails(categoryIdentifier: _reminderCategory),
-  );
+        iOS: const DarwinNotificationDetails(
+          categoryIdentifier: _reminderCategory,
+        ),
+      );
 
   @override
   Future<void> cancel(int id) => _plugin.cancel(id: id);

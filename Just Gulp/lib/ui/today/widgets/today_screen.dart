@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../config/providers.dart';
 import '../../../domain/goal.dart';
-import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../domain/reminder_schedule.dart';
-import '../../../domain/volume.dart';
+import '../../../l10n/app_texts.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/confirm_dialog.dart';
 import '../../core/messages.dart';
@@ -32,16 +31,16 @@ class TodayScreen extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('Hoje'),
+        title: Text(context.l10n.today),
         actions: [
           const _PauseButton(),
           IconButton(
-            tooltip: 'Histórico',
+            tooltip: context.l10n.history,
             icon: const Icon(Icons.bar_chart),
             onPressed: () => context.push('/history'),
           ),
           IconButton(
-            tooltip: 'Configurações',
+            tooltip: context.l10n.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),
           ),
@@ -59,9 +58,7 @@ class TodayScreen extends ConsumerWidget {
           SafeArea(
             child: switch (today) {
               AsyncValue(:final value?) => _TodayContent(value, goalMl),
-              AsyncError() => const Center(
-                child: Text('Não foi possível carregar os registros'),
-              ),
+              AsyncError() => Center(child: Text(context.l10n.drinksNotLoaded)),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),
@@ -101,6 +98,7 @@ class _TodayContent extends ConsumerWidget {
     DateTime? at,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
+    final texts = context.texts;
     final viewModel = ref.read(todayViewModelProvider.notifier);
     switch (await viewModel.add(amount, at: at)) {
       case ChangeResult.done:
@@ -108,13 +106,13 @@ class _TodayContent extends ConsumerWidget {
         if (at != null && at.day != ref.read(clockProvider)().day) {
           showMessage(
             messenger,
-            '${formatVolume(amount)} registrados ontem, às ${formatTime(at)}',
+            texts.l10n.loggedYesterday(texts.volume(amount), formatTime(at)),
           );
         }
       case ChangeResult.noticesFailed:
-        showMessage(messenger, noticesFailed);
+        showMessage(messenger, texts.l10n.noticesFailed);
       case ChangeResult.failed:
-        showMessage(messenger, saveFailed);
+        showMessage(messenger, texts.l10n.saveFailed);
     }
   }
 
@@ -125,21 +123,22 @@ class _TodayContent extends ConsumerWidget {
   ) async {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final texts = context.texts;
     void offerUndo() => showMessage(
       messenger,
-      '${formatVolume(entry.amountMl)} apagados',
+      texts.l10n.deleted(texts.volume(entry.amountMl)),
       action: SnackBarAction(
-        label: 'Desfazer',
+        label: texts.l10n.undo,
         onPressed: () async {
           if (await viewModel.restore(entry) == ChangeResult.failed) {
-            showMessage(messenger, saveFailed);
+            showMessage(messenger, texts.l10n.saveFailed);
           }
         },
       ),
     );
     if (await viewModel.delete(entry, onSaved: offerUndo) ==
         ChangeResult.failed) {
-      showMessage(messenger, deleteFailed);
+      showMessage(messenger, texts.l10n.deleteFailed);
     }
   }
 
@@ -147,8 +146,9 @@ class _TodayContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final goalMl = this.goalMl;
-    final preferences =
-        ref.watch(preferencesProvider).value ?? const AppPreferences();
+    final quickAmounts =
+        ref.watch(preferencesProvider).value?.quickAmounts ??
+        context.texts.starterQuickAmounts;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -167,12 +167,12 @@ class _TodayContent extends ConsumerWidget {
               ),
               if (goalMl != null) ...[
                 Text(
-                  'de ${formatVolume(goalMl)}',
+                  context.l10n.ofGoal(context.texts.volume(goalMl)),
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  goalLabel(today.totalMl, goalMl),
+                  context.texts.goalLabel(today.totalMl, goalMl),
                   style: theme.textTheme.bodyLarge,
                 ),
                 if (ref.watch(streakProvider).value case final streak?
@@ -189,7 +189,7 @@ class _TodayContent extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final amount in preferences.quickAmounts)
+            for (final amount in quickAmounts)
               Pressable(
                 onPressed: () => _addQuick(context, ref, amount),
                 builder: (onPressed) => FilledButton.tonal(
@@ -197,7 +197,7 @@ class _TodayContent extends ConsumerWidget {
                     minimumSize: const Size(96, 48),
                   ),
                   onPressed: onPressed,
-                  child: Text(formatVolume(amount)),
+                  child: Text(context.texts.volume(amount)),
                 ),
               ),
           ],
@@ -209,13 +209,13 @@ class _TodayContent extends ConsumerWidget {
             builder: (onPressed) => OutlinedButton(
               style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48)),
               onPressed: onPressed,
-              child: const Text('Outra quantidade'),
+              child: Text(context.l10n.otherAmount),
             ),
           ),
         ),
         const SizedBox(height: 24),
         if (today.entries.isEmpty)
-          const Center(child: Text('Nenhum registro hoje'))
+          Center(child: Text(context.l10n.noDrinksToday))
         else
           Card(
             child: Column(
@@ -253,6 +253,7 @@ class _PauseButton extends ConsumerWidget {
 
     Future<void> save(DateTime? pausedUntil) async {
       final messenger = ScaffoldMessenger.of(context);
+      final texts = context.texts;
       final result = await ref
           .read(settingsViewModelProvider.notifier)
           .updateSettings(settings.copyWith(pausedUntil: pausedUntil));
@@ -260,14 +261,16 @@ class _PauseButton extends ConsumerWidget {
         case SaveResult.saved:
           break;
         case SaveResult.noticesFailed:
-          showMessage(messenger, settingNoticesFailed);
+          showMessage(messenger, texts.l10n.settingNoticesFailed);
         case SaveResult.invalid || SaveResult.failed:
-          showMessage(messenger, saveFailed);
+          showMessage(messenger, texts.l10n.saveFailed);
       }
     }
 
     return IconButton(
-      tooltip: paused ? 'Retomar lembretes' : 'Pausar lembretes por hoje',
+      tooltip: paused
+          ? context.l10n.resumeReminders
+          : context.l10n.pauseReminders,
       icon: Icon(
         paused ? Icons.notifications_paused : Icons.notifications_outlined,
       ),
@@ -276,8 +279,8 @@ class _PauseButton extends ConsumerWidget {
           await save(null);
         } else if (await confirm(
               context,
-              title: 'Pausar os lembretes até amanhã?',
-              action: 'Pausar',
+              title: context.l10n.askPause,
+              action: context.l10n.pause,
             ) &&
             context.mounted) {
           await save(atMinutes(ref.read(clockProvider)(), 0, addDays: 1));
@@ -291,10 +294,10 @@ class _PausedNote extends StatelessWidget {
   const _PausedNote();
 
   @override
-  Widget build(BuildContext context) => const Card(
+  Widget build(BuildContext context) => Card(
     child: ListTile(
-      leading: Icon(Icons.notifications_paused),
-      title: Text('Lembretes pausados até amanhã'),
+      leading: const Icon(Icons.notifications_paused),
+      title: Text(context.l10n.remindersPaused),
     ),
   );
 }
@@ -319,7 +322,7 @@ class _StreakBadge extends StatelessWidget {
           children: [
             const Icon(Icons.local_fire_department, size: 20),
             const SizedBox(width: 6),
-            Flexible(child: Text('$days dias seguidos na meta')),
+            Flexible(child: Text(context.l10n.streak(days))),
           ],
         ),
       ),
@@ -336,12 +339,12 @@ class _EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     leading: const Icon(Icons.water_drop_outlined),
-    title: Text(formatVolume(entry.amountMl)),
+    title: Text(context.texts.volume(entry.amountMl)),
     subtitle: Text(formatTime(entry.createdAt)),
     trailing: Pressable(
       onPressed: onDelete,
       builder: (onPressed) => IconButton(
-        tooltip: 'Apagar registro',
+        tooltip: context.l10n.deleteDrink,
         icon: const Icon(Icons.close),
         onPressed: onPressed,
       ),

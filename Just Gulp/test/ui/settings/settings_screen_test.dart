@@ -5,6 +5,7 @@ import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/ui/settings/widgets/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/localized_app.dart';
 import '../../../testing/test_environment.dart';
 
 void main() {
@@ -18,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: env.overrides,
-        child: const MaterialApp(home: SettingsScreen()),
+        child: const LocalizedApp(home: SettingsScreen()),
       ),
     );
     await tester.pumpAndSettle();

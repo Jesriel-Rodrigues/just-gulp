@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
+import '../config/texts_provider.dart';
 import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
+import '../ui/core/preferences_view_model.dart';
 import '../ui/core/report_failure.dart';
 import 'show_on_home_widget.dart';
 
@@ -50,9 +52,18 @@ class ReminderSync {
   Future<void> drinksChanged() => _enqueue(_syncToday);
 
   Future<T> _enqueue<T>(Future<T> Function() task) {
-    final result = _last.then((_) => task());
+    final result = _last.then((_) => _languageKnown()).then((_) => task());
     _last = result.then((_) {}, onError: (_) {});
     return result;
+  }
+
+  /// The notices are written in the language chosen in the preferences.
+  Future<void> _languageKnown() async {
+    try {
+      await _ref.read(preferencesProvider.future);
+    } catch (_) {
+      // Then the notices follow the language of the phone.
+    }
   }
 
   Future<void> _showOnHomeWidget() async {
@@ -65,7 +76,23 @@ class ReminderSync {
     );
   }
 
+  Future<void> _saveShown() async {
+    // A language that is only a guess must not replace the last one known.
+    if (!_ref.read(preferencesProvider).hasValue) return;
+    final texts = _ref.read(textsProvider);
+    try {
+      await _ref.read(preferencesRepositoryProvider).saveShown((
+        language: texts.l10n.localeName,
+        measure: texts.measure,
+      ));
+    } catch (error, stack) {
+      // The notices matter more.
+      reportFailure(error, stack);
+    }
+  }
+
   Future<void> _syncAll() async {
+    await _saveShown();
     await _showOnHomeWidget();
     // Also picks up a time zone change made while the app was open.
     await _ref.read(notificationServiceProvider).init();

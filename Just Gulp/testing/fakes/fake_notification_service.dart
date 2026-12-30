@@ -20,18 +20,22 @@ class FakeNotificationService implements NotificationService {
 
   /// Scheduling fails after this many more, as when Android ends the app.
   int? failsAfter;
+
+  /// Makes scheduling fail before [init], as without the time zone.
+  bool needsInit = false;
   int notificationRequests = 0;
   int exactAlarmRequests = 0;
   int settingsOpened = 0;
 
   @override
-  Future<void> init() async {}
+  Future<void> init() async => needsInit = false;
 
   @override
   Future<void> schedule(ScheduledNotice notice) async {
     if (failing || scheduleCalls.length == failsAfter) {
       throw StateError('too many alarms');
     }
+    if (needsInit) throw StateError('no time zone yet');
     await slow?.future;
     scheduleCalls.add(notice.id);
     scheduled[notice.id] = notice;

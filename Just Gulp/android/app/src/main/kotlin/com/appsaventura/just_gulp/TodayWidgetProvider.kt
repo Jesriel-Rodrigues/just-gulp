@@ -30,7 +30,7 @@ class TodayWidgetProvider : HomeWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.today_widget).apply {
             setTextViewText(R.id.widget_total, total ?: context.getString(R.string.widget_empty))
             setTextViewText(R.id.widget_goal, widgetData.getString("goal", ""))
-            setTextViewText(R.id.widget_button, widgetData.getString("button", null) ?: "+ 200 ml")
+            setTextViewText(R.id.widget_button, widgetData.getString("button", null) ?: context.getString(R.string.widget_button))
             setInt(R.id.widget_water, "setImageLevel", if (today) widgetData.getInt("level", 0) else 0)
             setOnClickPendingIntent(R.id.widget_root, openApp)
             setOnClickPendingIntent(R.id.widget_button, drink)

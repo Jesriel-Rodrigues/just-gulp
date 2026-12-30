@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/reminder_settings.dart';
-import '../../../domain/volume.dart';
+import '../../../l10n/app_texts.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/time_format.dart';
@@ -16,21 +16,22 @@ Future<void> saveSettings(
   ReminderSettings next,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final viewModel = ref.read(settingsViewModelProvider.notifier);
   switch (await viewModel.updateSettings(next)) {
     case SaveResult.saved:
       break;
     case SaveResult.noticesFailed:
-      showMessage(messenger, settingNoticesFailed);
+      showMessage(messenger, l10n.settingNoticesFailed);
     case SaveResult.invalid:
       showMessage(
         messenger,
         next.startMinutes >= next.endMinutes
-            ? 'O início precisa ser antes do fim'
-            : 'O resumo precisa ser depois do início',
+            ? l10n.startAfterEnd
+            : l10n.summaryBeforeStart,
       );
     case SaveResult.failed:
-      showMessage(messenger, saveFailed);
+      showMessage(messenger, l10n.saveFailed);
   }
 }
 
@@ -53,16 +54,16 @@ class GoalTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SettingTile(
-    title: 'Meta diária',
-    value: formatVolume(settings.dailyGoalMl),
+    title: context.l10n.dailyGoal,
+    value: context.texts.volume(settings.dailyGoalMl),
     onTap: () async {
       final goal = await showAmountDialog(
         context,
-        title: 'Meta diária',
+        title: context.l10n.dailyGoal,
         initialMl: settings.dailyGoalMl,
       );
       if (goal == null || !context.mounted) return;
-      await saveSettings(context, ref, settings.copyWith(dailyGoalMl: goal));
+      await saveSettings(context, ref, settings.withDailyGoal(goal));
     },
   );
 }
@@ -74,20 +75,16 @@ class DefaultAmountTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SettingTile(
-    title: 'Quantidade padrão',
-    subtitle: 'Usada no botão "Bebi" da notificação',
-    value: formatVolume(settings.defaultAmountMl),
+    title: context.l10n.defaultAmount,
+    subtitle: context.l10n.defaultAmountHint,
+    value: context.texts.volume(settings.defaultAmountMl),
     onTap: () async {
       final amount = await showAmountDialog(
         context,
         initialMl: settings.defaultAmountMl,
       );
       if (amount == null || !context.mounted) return;
-      await saveSettings(
-        context,
-        ref,
-        settings.copyWith(defaultAmountMl: amount),
-      );
+      await saveSettings(context, ref, settings.withDefaultAmount(amount));
     },
   );
 }
@@ -102,7 +99,7 @@ class ReminderTimeTiles extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
       SettingTile(
-        title: 'Início',
+        title: context.l10n.start,
         value: formatMinutes(settings.startMinutes),
         enabled: settings.enabled,
         onTap: () => changeTime(
@@ -113,7 +110,7 @@ class ReminderTimeTiles extends ConsumerWidget {
         ),
       ),
       SettingTile(
-        title: 'Fim',
+        title: context.l10n.end,
         value: formatMinutes(settings.endMinutes),
         enabled: settings.enabled,
         onTap: () => changeTime(
@@ -124,7 +121,7 @@ class ReminderTimeTiles extends ConsumerWidget {
         ),
       ),
       SettingTile(
-        title: 'Intervalo',
+        title: context.l10n.interval,
         value: _formatInterval(settings.intervalMinutes),
         enabled: settings.enabled,
         onTap: () async {
@@ -150,7 +147,7 @@ String _formatInterval(int minutes) => switch ((minutes ~/ 60, minutes % 60)) {
 Future<int?> _pickInterval(BuildContext context) => showDialog<int>(
   context: context,
   builder: (context) => SimpleDialog(
-    title: const Text('Avisar a cada'),
+    title: Text(context.l10n.remindEvery),
     children: [
       for (final interval in allowedIntervals)
         SimpleDialogOption(

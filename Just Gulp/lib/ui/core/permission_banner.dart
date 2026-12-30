@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/providers.dart';
+import '../../l10n/app_texts.dart';
 import 'pressable.dart';
 
 class PermissionState {
@@ -32,15 +33,15 @@ class PermissionBanner extends ConsumerWidget {
     final service = ref.watch(notificationServiceProvider);
     return switch (permissions) {
       PermissionState(notifications: false) => _Banner(
-        title: 'As notificações estão desligadas',
-        message: 'Sem elas, os lembretes e o resumo do dia não aparecem.',
-        action: 'Abrir configurações',
+        title: context.l10n.notificationsOff,
+        message: context.l10n.notificationsOffHint,
+        action: context.l10n.openSettings,
         onPressed: service.openNotificationSettings,
       ),
       PermissionState(exactAlarms: false) => _Banner(
-        title: 'Os lembretes podem atrasar',
-        message: 'Permita "Alarmes e lembretes" para receber na hora certa.',
-        action: 'Permitir',
+        title: context.l10n.remindersMayBeLate,
+        message: context.l10n.remindersMayBeLateHint,
+        action: context.l10n.allow,
         onPressed: service.requestExactAlarms,
       ),
       _ => const SizedBox.shrink(),

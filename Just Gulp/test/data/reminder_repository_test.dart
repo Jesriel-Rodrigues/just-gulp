@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/reminder_repository.dart';
 import 'package:just_gulp/data/services/notification_service.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
-import 'package:just_gulp/domain/reminder_phrases.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 
 import '../../testing/fakes/fake_notification_service.dart';
+import '../../testing/localized_app.dart';
 
 void main() {
   const settings = ReminderSettings();
@@ -15,7 +15,7 @@ void main() {
 
   setUp(() {
     service = FakeNotificationService();
-    repository = ReminderRepository(service);
+    repository = ReminderRepository(service, ptTexts);
   });
 
   List<ScheduledNotice> reminders() => [
@@ -29,7 +29,7 @@ void main() {
     expect(reminders().length, 15);
     final first = service.scheduled[reminderBaseId]!;
     expect(first.title, 'Hora de beber água');
-    expect(reminderPhrases, contains(first.body));
+    expect(ptTexts.reminderPhrases, contains(first.body));
     expect(first.at, DateTime(2026, 12, 30, 8));
     expect(first.drinkAmountMl, 200);
     expect(first.expiresAfter, const Duration(hours: 1));
@@ -208,7 +208,7 @@ void main() {
 
       service.scheduleCalls.clear();
       await repository.syncReminders(
-        settings.copyWith(defaultAmountMl: 350),
+        settings.copyWith(chosenAmountMl: 350),
         now,
         onlyChanges: true,
       );

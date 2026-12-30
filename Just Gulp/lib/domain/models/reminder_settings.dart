@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../starter_amounts.dart';
 import '../volume.dart';
 
 part 'reminder_settings.freezed.dart';
@@ -17,9 +18,7 @@ abstract class ReminderSettings with _$ReminderSettings {
     @Default(480) int startMinutes,
     @Default(1320) int endMinutes,
     @Default(60) int intervalMinutes,
-    @Default(200) int defaultAmountMl,
     @Default(1260) int summaryMinutes,
-    @Default(2000) int dailyGoalMl,
 
     /// No more reminders on a day whose goal was met.
     @Default(true) bool stopAtGoal,
@@ -29,7 +28,31 @@ abstract class ReminderSettings with _$ReminderSettings {
 
     /// No reminders before this time, when set.
     DateTime? pausedUntil,
+
+    /// Null until the person chooses one, for the one the app starts with.
+    int? chosenAmountMl,
+    int? chosenGoalMl,
+
+    /// Only decides the amounts not chosen. It is not stored with the rest.
+    @Default(Measure.metric) Measure measure,
   }) = _ReminderSettings;
+
+  StarterAmounts get _starter => StarterAmounts.of(measure);
+
+  int get defaultAmountMl => chosenAmountMl ?? _starter.drinkMl;
+  int get dailyGoalMl => chosenGoalMl ?? _starter.goalMl;
+
+  ReminderSettings withDefaultAmount(int ml) => ml == defaultAmountMl
+      ? this
+      : copyWith(chosenAmountMl: _unlessStarter(ml, _starter.drinkMl));
+
+  ReminderSettings withDailyGoal(int ml) => ml == dailyGoalMl
+      ? this
+      : copyWith(chosenGoalMl: _unlessStarter(ml, _starter.goalMl));
+
+  /// Going back to the starting amount undoes the choice.
+  static int? _unlessStarter(int ml, int starterMl) =>
+      ml == starterMl ? null : ml;
 
   bool isPausedAt(DateTime now) => pausedUntil?.isAfter(now) ?? false;
 

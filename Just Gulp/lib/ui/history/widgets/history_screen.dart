@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/goal.dart';
 import '../../../domain/history.dart';
 import '../../../domain/models/reminder_settings.dart';
-import '../../../domain/volume.dart';
-import '../../../domain/date_format.dart';
+import '../../../l10n/app_texts.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/history_view_model.dart';
 import 'history_chart.dart';
@@ -20,16 +20,22 @@ class HistoryScreen extends ConsumerWidget {
         (ref.watch(settingsViewModelProvider).value ?? const ReminderSettings())
             .dailyGoalMl;
     return Scaffold(
-      appBar: AppBar(title: const Text('Histórico')),
+      appBar: AppBar(title: Text(context.l10n.history)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             SegmentedButton<HistoryPeriod>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: HistoryPeriod.week, label: Text('Semana')),
-                ButtonSegment(value: HistoryPeriod.month, label: Text('Mês')),
+              segments: [
+                ButtonSegment(
+                  value: HistoryPeriod.week,
+                  label: Text(context.l10n.week),
+                ),
+                ButtonSegment(
+                  value: HistoryPeriod.month,
+                  label: Text(context.l10n.month),
+                ),
               ],
               selected: {range.period},
               onSelectionChanged: (selection) =>
@@ -44,11 +50,9 @@ class HistoryScreen extends ConsumerWidget {
                 history: value,
                 goalMl: goalMl,
               ),
-              AsyncError() => const Padding(
+              AsyncError() => Padding(
                 padding: EdgeInsets.all(32),
-                child: Center(
-                  child: Text('Não foi possível carregar o histórico'),
-                ),
+                child: Center(child: Text(context.l10n.historyNotLoaded)),
               ),
               _ => const SizedBox(height: 240),
             },
@@ -71,22 +75,25 @@ class _PeriodBar extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          tooltip: 'Período anterior',
+          tooltip: context.l10n.previousPeriod,
           icon: const Icon(Icons.chevron_left),
           onPressed: () => onMove(-1),
         ),
         Expanded(
           child: Text(
             switch (range.period) {
-              HistoryPeriod.week => formatRange(days.first, days.last),
-              HistoryPeriod.month => formatMonth(range.day),
+              HistoryPeriod.week => context.texts.dayRange(
+                days.first,
+                days.last,
+              ),
+              HistoryPeriod.month => context.texts.month(range.day),
             },
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
         IconButton(
-          tooltip: 'Próximo período',
+          tooltip: context.l10n.nextPeriod,
           icon: const Icon(Icons.chevron_right),
           onPressed: range.isCurrent ? null : () => onMove(1),
         ),
@@ -117,9 +124,9 @@ class _HistoryContentState extends State<_HistoryContent> {
     final history = widget.history;
     final goalMl = widget.goalMl;
     if (history.totals.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(48),
-        child: Center(child: Text('Nenhum registro neste período')),
+        child: Center(child: Text(context.l10n.noDrinksInPeriod)),
       );
     }
     final selected = _selected;
@@ -131,15 +138,18 @@ class _HistoryContentState extends State<_HistoryContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _Figure(
-              value: formatVolume(history.averageMl),
-              label: 'média por dia com registro',
+              value: context.texts.volume(
+                history.averageMl(context.texts.measure),
+              ),
+              label: context.l10n.averagePerDay,
             ),
             const SizedBox(width: 16),
             _Figure(
-              value:
-                  '${history.daysOnGoal(goalMl)} de '
-                  '${history.totals.length}',
-              label: 'dias com a meta batida',
+              value: context.l10n.countOf(
+                history.daysOnGoal(goalMl, context.texts.measure),
+                history.totals.length,
+              ),
+              label: context.l10n.daysOnGoal,
             ),
           ],
         ),
@@ -160,9 +170,9 @@ class _HistoryContentState extends State<_HistoryContent> {
                 const SizedBox(height: 12),
                 Text(
                   selected == null
-                      ? 'Toque em uma barra para ver o dia'
-                      : '${formatDay(selected)}: '
-                            '${formatVolume(history.totalOn(selected))}',
+                      ? context.l10n.tapBar
+                      : '${context.texts.day(selected)}: '
+                            '${context.texts.volume(history.totalOn(selected))}',
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -177,20 +187,24 @@ class _HistoryContentState extends State<_HistoryContent> {
               for (final day in history.days.reversed)
                 if (history.totals[day] case final total?)
                   ListTile(
-                    title: Text(formatDay(day)),
+                    title: Text(context.texts.day(day)),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (total >= goalMl) ...[
-                          const Icon(
+                        if (goalReached(
+                          total,
+                          goalMl,
+                          context.texts.measure,
+                        )) ...[
+                          Icon(
                             Icons.check_circle,
                             size: 20,
-                            semanticLabel: 'Meta batida',
+                            semanticLabel: context.l10n.goalMetLabel,
                           ),
                           const SizedBox(width: 8),
                         ],
                         Text(
-                          formatVolume(total),
+                          context.texts.volume(total),
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       ],

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:home_widget/home_widget.dart';
 
 import '../../domain/goal.dart';
-import '../../domain/volume.dart';
+import '../../l10n/app_texts.dart';
 
 /// What the widget on the home screen shows.
 class WidgetContent {
@@ -30,7 +30,9 @@ abstract interface class HomeWidgetService {
 }
 
 class AndroidHomeWidgetService implements HomeWidgetService {
-  const AndroidHomeWidgetService({required this.onTap});
+  const AndroidHomeWidgetService(this._texts, {required this.onTap});
+
+  final AppTexts _texts;
 
   /// Runs in the background, so it has to be a top-level function.
   final FutureOr<void> Function(Uri?) onTap;
@@ -53,11 +55,11 @@ class AndroidHomeWidgetService implements HomeWidgetService {
     final data = <String, Object>{
       // The widget shows an empty day by itself once this one is over.
       'day': [day.year, day.month, day.day].join('-'),
-      'total': formatVolume(content.totalMl),
-      'empty': formatVolume(0),
-      'goal': 'de ${formatVolume(content.goalMl)}',
+      'total': _texts.volume(content.totalMl),
+      'empty': _texts.volume(0),
+      'goal': _texts.l10n.ofGoal(_texts.volume(content.goalMl)),
       'level': (goalProgress(content.totalMl, content.goalMl) * 10000).round(),
-      'button': '+ ${formatVolume(content.drinkAmountMl)}',
+      'button': '+ ${_texts.volume(content.drinkAmountMl)}',
       'amount': content.drinkAmountMl,
     };
     for (final MapEntry(:key, :value) in data.entries) {

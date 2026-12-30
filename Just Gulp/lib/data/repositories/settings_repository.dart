@@ -1,6 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/reminder_settings.dart';
+import '../../domain/starter_amounts.dart';
+import '../../domain/volume.dart';
 
 abstract class SettingsRepository {
   Future<ReminderSettings> load();
@@ -12,9 +14,10 @@ abstract class SettingsRepository {
 /// Uses the uncached preferences API, so the background isolate and the screen
 /// always read the same values.
 class PrefsSettingsRepository implements SettingsRepository {
-  PrefsSettingsRepository(this._prefs);
+  PrefsSettingsRepository(this._prefs, this._measure);
 
   final SharedPreferencesAsync _prefs;
+  final Measure _measure;
 
   static const _enabled = 'enabled';
   static const _start = 'startMinutes';
@@ -27,19 +30,30 @@ class PrefsSettingsRepository implements SettingsRepository {
   static const _skipAfterDrink = 'skipAfterDrink';
   static const _pausedUntil = 'pausedUntil';
 
+  /// Set once the stored amounts are only those the person chose. Earlier
+  /// versions stored the starting ones too.
+  static const _onlyChosen = 'onlyChosenAmounts';
+
   @override
   Future<ReminderSettings> load() async {
-    const defaults = ReminderSettings();
+    final defaults = ReminderSettings(measure: _measure);
+    final onlyChosen = await _prefs.getBool(_onlyChosen) ?? false;
+    final starter = StarterAmounts.of(Measure.metric);
+    Future<int?> chosen(String key, int starterMl) async {
+      final ml = await _prefs.getInt(key);
+      return !onlyChosen && ml == starterMl ? null : ml;
+    }
+
     final settings = ReminderSettings(
       enabled: await _prefs.getBool(_enabled) ?? defaults.enabled,
       startMinutes: await _prefs.getInt(_start) ?? defaults.startMinutes,
       endMinutes: await _prefs.getInt(_end) ?? defaults.endMinutes,
       intervalMinutes:
           await _prefs.getInt(_interval) ?? defaults.intervalMinutes,
-      defaultAmountMl:
-          await _prefs.getInt(_defaultAmount) ?? defaults.defaultAmountMl,
+      chosenAmountMl: await chosen(_defaultAmount, starter.drinkMl),
       summaryMinutes: await _prefs.getInt(_summary) ?? defaults.summaryMinutes,
-      dailyGoalMl: await _prefs.getInt(_dailyGoal) ?? defaults.dailyGoalMl,
+      chosenGoalMl: await chosen(_dailyGoal, starter.goalMl),
+      measure: _measure,
       stopAtGoal: await _prefs.getBool(_stopAtGoal) ?? defaults.stopAtGoal,
       skipAfterDrink:
           await _prefs.getBool(_skipAfterDrink) ?? defaults.skipAfterDrink,
@@ -58,9 +72,10 @@ class PrefsSettingsRepository implements SettingsRepository {
     await _prefs.setInt(_start, settings.startMinutes);
     await _prefs.setInt(_end, settings.endMinutes);
     await _prefs.setInt(_interval, settings.intervalMinutes);
-    await _prefs.setInt(_defaultAmount, settings.defaultAmountMl);
+    await _saveAmount(_defaultAmount, settings.chosenAmountMl);
     await _prefs.setInt(_summary, settings.summaryMinutes);
-    await _prefs.setInt(_dailyGoal, settings.dailyGoalMl);
+    await _saveAmount(_dailyGoal, settings.chosenGoalMl);
+    await _prefs.setBool(_onlyChosen, true);
     await _prefs.setBool(_stopAtGoal, settings.stopAtGoal);
     await _prefs.setBool(_skipAfterDrink, settings.skipAfterDrink);
     if (settings.pausedUntil case final until?) {
@@ -69,4 +84,7 @@ class PrefsSettingsRepository implements SettingsRepository {
       await _prefs.remove(_pausedUntil);
     }
   }
+
+  Future<void> _saveAmount(String key, int? ml) =>
+      ml == null ? _prefs.remove(key) : _prefs.setInt(key, ml);
 }

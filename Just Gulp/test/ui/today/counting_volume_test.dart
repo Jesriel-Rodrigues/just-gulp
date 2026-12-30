@@ -3,17 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/ui/today/widgets/counting_volume.dart';
 
 import '../../../testing/calm_water.dart';
+import '../../../testing/localized_app.dart';
 
 void main() {
-  Future<void> show(WidgetTester tester, int ml) => tester.pumpWidget(
-    MediaQuery.fromView(
-      view: tester.view,
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: CountingVolume(ml),
-      ),
-    ),
-  );
+  Future<void> show(WidgetTester tester, int ml) =>
+      tester.pumpWidget(LocalizedApp(home: CountingVolume(ml)));
   String text(WidgetTester tester) =>
       tester.widget<Text>(find.byType(Text)).data!;
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../config/providers.dart';
 import '../../../data/services/health_service.dart';
 import '../../../domain/models/app_preferences.dart';
-import '../../../domain/models/reminder_settings.dart';
 import '../../../domain/volume.dart';
+import '../../../domain/models/reminder_settings.dart';
+import '../../../l10n/app_texts.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/preferences_view_model.dart';
@@ -19,13 +21,11 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Configurações')),
+    appBar: AppBar(title: Text(context.l10n.settings)),
     body: SafeArea(
       child: switch (ref.watch(settingsViewModelProvider)) {
         AsyncValue(:final value?) => _SettingsList(value),
-        AsyncError() => const Center(
-          child: Text('Não foi possível carregar as configurações'),
-        ),
+        AsyncError() => Center(child: Text(context.l10n.settingsNotLoaded)),
         _ => const Center(child: CircularProgressIndicator()),
       },
     ),
@@ -46,22 +46,22 @@ class _SettingsList extends ConsumerWidget {
       children: [
         GoalTile(settings),
         SwitchListTile(
-          title: const Text('Lembretes'),
+          title: Text(context.l10n.reminders),
           value: settings.enabled,
           onChanged: (enabled) => save(settings.copyWith(enabled: enabled)),
         ),
         ReminderTimeTiles(settings),
         SwitchListTile(
-          title: const Text('Pular se acabou de beber'),
-          subtitle: const Text('Sem lembrete logo depois de um registro'),
+          title: Text(context.l10n.skipAfterDrink),
+          subtitle: Text(context.l10n.skipAfterDrinkHint),
           value: settings.skipAfterDrink,
           onChanged: settings.enabled
               ? (skip) => save(settings.copyWith(skipAfterDrink: skip))
               : null,
         ),
         SwitchListTile(
-          title: const Text('Parar ao bater a meta'),
-          subtitle: const Text('Sem mais lembretes naquele dia'),
+          title: Text(context.l10n.stopAtGoal),
+          subtitle: Text(context.l10n.stopAtGoalHint),
           value: settings.stopAtGoal,
           onChanged: settings.enabled
               ? (stop) => save(settings.copyWith(stopAtGoal: stop))
@@ -69,7 +69,7 @@ class _SettingsList extends ConsumerWidget {
         ),
         DefaultAmountTile(settings),
         SettingTile(
-          title: 'Resumo do dia',
+          title: context.l10n.dailySummary,
           value: formatMinutes(settings.summaryMinutes),
           onTap: () => changeTime(
             context,
@@ -80,9 +80,11 @@ class _SettingsList extends ConsumerWidget {
         ),
         const _QuickAmountsTile(),
         const _ThemeTile(),
+        const _LanguageTile(),
+        const _MeasureTile(),
         const _HealthTile(),
         ListTile(
-          title: const Text('Os lembretes não chegam?'),
+          title: Text(context.l10n.noReminders),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push('/help'),
         ),
@@ -97,8 +99,9 @@ Future<void> _savePreferences(
   AppPreferences next,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   if (!await ref.read(preferencesProvider.notifier).save(next)) {
-    showMessage(messenger, saveFailed);
+    showMessage(messenger, l10n.saveFailed);
   }
 }
 
@@ -109,16 +112,27 @@ class _QuickAmountsTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
-    final amounts = preferences.quickAmounts;
+    final amounts =
+        preferences.quickAmounts ?? context.texts.starterQuickAmounts;
 
-    Future<void> save(Iterable<int> next) => _savePreferences(
-      context,
-      ref,
-      preferences.copyWith(quickAmounts: {...next}.toList()..sort()),
-    );
+    Future<void> change(Iterable<int> Function(List<int> current) apply) {
+      // Read again, as they may have changed with the dialog open.
+      final preferences = ref.read(preferencesProvider).requireValue;
+      final starter = context.texts.starterQuickAmounts;
+      final next = {...apply(preferences.quickAmounts ?? starter)}.toList()
+        ..sort();
+      return _savePreferences(
+        context,
+        ref,
+        preferences.copyWith(
+          // Going back to the starting ones undoes the choice.
+          quickAmounts: listEquals(next, starter) ? null : next,
+        ),
+      );
+    }
 
     return ListTile(
-      title: const Text('Botões de quantidade'),
+      title: Text(context.l10n.quickAmounts),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Wrap(
@@ -126,20 +140,35 @@ class _QuickAmountsTile extends ConsumerWidget {
           children: [
             for (final amount in amounts)
               InputChip(
-                label: Text(formatVolume(amount)),
-                deleteButtonTooltipMessage: 'Remover ${formatVolume(amount)}',
+                label: Text(context.texts.volume(amount)),
+                deleteButtonTooltipMessage: context.l10n.removeAmount(
+                  context.texts.volume(amount),
+                ),
                 onDeleted: amounts.length == 1
                     ? null
-                    : () => save(amounts.where((other) => other != amount)),
+                    : () => change(
+                        (current) => current.where((other) => other != amount),
+                      ),
               ),
             if (amounts.length < maxQuickAmounts)
               ActionChip(
                 avatar: const Icon(Icons.add),
-                label: const Text('Adicionar'),
+                label: Text(context.l10n.add),
                 onPressed: () async {
                   final amount = await showAmountDialog(context);
                   if (amount != null && context.mounted) {
-                    await save([...amounts, amount]);
+                    final measure = context.texts.measure;
+                    final shown = shownMl(amount, measure);
+                    await change(
+                      (current) => [
+                        ...current,
+                        // Two buttons must not read the same.
+                        if (!current.any(
+                          (other) => shownMl(other, measure) == shown,
+                        ))
+                          amount,
+                      ],
+                    );
                   }
                 },
               ),
@@ -162,27 +191,19 @@ class _HealthTile extends ConsumerWidget {
 
   Future<void> _change(BuildContext context, WidgetRef ref, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final health = ref.read(healthServiceProvider);
     if (on) {
       switch (await health.connect()) {
         case HealthAccess.granted:
           break;
         case HealthAccess.denied:
-          return showMessage(
-            messenger,
-            'Sem a permissão, a água não vai para o Health Connect.',
-          );
+          return showMessage(messenger, l10n.healthDenied);
         case HealthAccess.notInstalled:
           await health.openStore();
-          return showMessage(
-            messenger,
-            'Instale o Health Connect e tente de novo.',
-          );
+          return showMessage(messenger, l10n.healthNotInstalled);
         case HealthAccess.unavailable:
-          return showMessage(
-            messenger,
-            'O Health Connect não funciona neste celular.',
-          );
+          return showMessage(messenger, l10n.healthUnavailable);
       }
     }
     if (!context.mounted) return;
@@ -199,35 +220,94 @@ class _HealthTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
     title: const Text('Health Connect'),
-    subtitle: const Text('Envia a água que você registrar a partir de agora'),
+    subtitle: Text(context.l10n.healthHint),
     value: ref.watch(healthConnectedProvider).value ?? false,
     onChanged: (on) => _change(context, ref, on),
   );
 }
 
-class _ThemeTile extends ConsumerWidget {
+class _ThemeTile extends StatelessWidget {
   const _ThemeTile();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile<AppTheme>(
+    title: context.l10n.look,
+    labels: {
+      AppTheme.system: context.l10n.fromPhone,
+      AppTheme.light: context.l10n.lightLook,
+      AppTheme.dark: context.l10n.darkLook,
+    },
+    read: (preferences) => preferences.theme,
+    apply: (preferences, theme) => preferences.copyWith(theme: theme),
+  );
+}
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile<LanguageChoice>(
+    title: context.l10n.language,
+    // Each language in its own name, to be found from the other one.
+    labels: {
+      LanguageChoice.system: context.l10n.fromPhone,
+      LanguageChoice.portuguese: 'Português',
+      LanguageChoice.english: 'English',
+    },
+    read: (preferences) => preferences.language,
+    apply: (preferences, language) => preferences.copyWith(language: language),
+  );
+}
+
+class _MeasureTile extends StatelessWidget {
+  const _MeasureTile();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile<MeasureChoice>(
+    title: context.l10n.measures,
+    labels: {
+      MeasureChoice.automatic: context.l10n.automatic,
+      MeasureChoice.metric: 'ml',
+      MeasureChoice.fluidOunces: 'fl oz',
+    },
+    read: (preferences) => preferences.measure,
+    apply: (preferences, measure) => preferences.copyWith(measure: measure),
+  );
+}
+
+/// One of a few options about the app, side by side.
+class _ChoiceTile<T extends Object> extends ConsumerWidget {
+  const _ChoiceTile({
+    required this.title,
+    required this.labels,
+    required this.read,
+    required this.apply,
+  });
+
+  final String title;
+  final Map<T, String> labels;
+  final T Function(AppPreferences) read;
+  final AppPreferences Function(AppPreferences, T) apply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
     return ListTile(
-      title: const Text('Aparência'),
+      title: Text(title),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: SegmentedButton<AppTheme>(
+        child: SegmentedButton<T>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: AppTheme.system, label: Text('Celular')),
-            ButtonSegment(value: AppTheme.light, label: Text('Claro')),
-            ButtonSegment(value: AppTheme.dark, label: Text('Escuro')),
+          segments: [
+            for (final MapEntry(:key, :value) in labels.entries)
+              ButtonSegment(value: key, label: Text(value)),
           ],
-          selected: {preferences.theme},
+          selected: {read(preferences)},
           onSelectionChanged: (selection) => _savePreferences(
             context,
             ref,
-            preferences.copyWith(theme: selection.single),
+            apply(preferences, selection.single),
           ),
         ),
       ),

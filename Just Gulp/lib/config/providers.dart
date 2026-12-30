@@ -13,11 +13,13 @@ import '../data/services/local_notification_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/shortcut_service.dart';
 import '../notifications/background_entry.dart';
+import 'texts_provider.dart';
 
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 final notificationServiceProvider = Provider<NotificationService>(
-  (_) => LocalNotificationService(
+  (ref) => LocalNotificationService(
+    ref.watch(textsProvider),
     onBackgroundResponse: onBackgroundNotificationResponse,
   ),
 );
@@ -27,7 +29,10 @@ final shortcutServiceProvider = Provider<ShortcutService>(
 );
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>(
-  (_) => const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
+  (ref) => AndroidHomeWidgetService(
+    ref.watch(textsProvider),
+    onTap: onHomeWidgetTap,
+  ),
 );
 
 final healthServiceProvider = Provider<HealthService>(
@@ -43,7 +48,10 @@ final drinkRepositoryProvider = Provider<DrinkRepository>(
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (_) => PrefsSettingsRepository(SharedPreferencesAsync()),
+  (ref) => PrefsSettingsRepository(
+    SharedPreferencesAsync(),
+    ref.watch(measureProvider),
+  ),
 );
 
 final preferencesRepositoryProvider = Provider<PreferencesRepository>(
@@ -51,5 +59,8 @@ final preferencesRepositoryProvider = Provider<PreferencesRepository>(
 );
 
 final reminderRepositoryProvider = Provider<ReminderRepository>(
-  (ref) => ReminderRepository(ref.watch(notificationServiceProvider)),
+  (ref) => ReminderRepository(
+    ref.watch(notificationServiceProvider),
+    ref.watch(textsProvider),
+  ),
 );
