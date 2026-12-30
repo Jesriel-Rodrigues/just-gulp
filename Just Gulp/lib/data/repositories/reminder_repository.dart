@@ -1,4 +1,5 @@
 import '../../domain/models/reminder_settings.dart';
+import '../../domain/reminder_phrases.dart';
 import '../../domain/reminder_schedule.dart';
 import '../../domain/volume.dart';
 import '../services/notification_service.dart';
@@ -17,6 +18,7 @@ class ReminderRepository {
         _reminder(
           id: reminderBaseId + index,
           at: nextOccurrence(minutes, now),
+          phrase: reminderPhrase(index, now),
           settings: settings,
           repeatsDaily: true,
         ),
@@ -58,7 +60,12 @@ class ReminderRepository {
 
   Future<void> snooze(ReminderSettings settings, DateTime now) =>
       _service.schedule(
-        _reminder(id: snoozeId, at: now.add(_snoozeDelay), settings: settings),
+        _reminder(
+          id: snoozeId,
+          at: now.add(_snoozeDelay),
+          phrase: 'Já se passaram 5 minutos.',
+          settings: settings,
+        ),
       );
 
   Future<void> cancelSnooze() => _service.cancel(snoozeId);
@@ -66,12 +73,13 @@ class ReminderRepository {
   ScheduledNotice _reminder({
     required int id,
     required DateTime at,
+    required String phrase,
     required ReminderSettings settings,
     bool repeatsDaily = false,
   }) => ScheduledNotice(
     id: id,
-    title: 'Just Gulp',
-    body: 'Hora de beber água',
+    title: 'Hora de beber água',
+    body: phrase,
     at: at,
     repeatsDaily: repeatsDaily,
     drinkAmountMl: settings.defaultAmountMl,

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/reminder_repository.dart';
 import 'package:just_gulp/data/services/notification_service.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/domain/reminder_phrases.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 
 import '../../testing/fakes/fake_notification_service.dart';
@@ -27,8 +28,8 @@ void main() {
 
     expect(reminders().length, 15);
     final first = service.scheduled[reminderBaseId]!;
-    expect(first.title, 'Just Gulp');
-    expect(first.body, 'Hora de beber água');
+    expect(first.title, 'Hora de beber água');
+    expect(reminderPhrases, contains(first.body));
     expect(first.at, DateTime(2026, 12, 30, 8));
     expect(first.drinkAmountMl, 200);
     expect(first.expiresAfter, const Duration(hours: 1));
@@ -36,6 +37,20 @@ void main() {
       service.scheduled[reminderBaseId + 8]!.at,
       DateTime(2026, 12, 29, 16),
     );
+  });
+
+  test('neighbouring reminders and days have different phrases', () async {
+    await repository.syncReminders(settings, now);
+    final today = [for (final notice in reminders()) notice.body];
+    for (var i = 1; i < today.length; i++) {
+      expect(today[i], isNot(today[i - 1]));
+    }
+
+    await repository.syncReminders(settings, now.add(const Duration(days: 1)));
+    final tomorrow = [for (final notice in reminders()) notice.body];
+    for (var i = 0; i < today.length; i++) {
+      expect(tomorrow[i], isNot(today[i]));
+    }
   });
 
   test('fewer reminders cancels only unused ids', () async {
