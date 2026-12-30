@@ -12,6 +12,7 @@ import '../../core/pressable.dart';
 import '../../core/time_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/today_view_model.dart';
+import 'counting_volume.dart';
 import 'tide_background.dart';
 
 const _quickAmounts = [200, 300, 500];
@@ -96,8 +97,8 @@ class _TodayContent extends ConsumerWidget {
             key: const Key('today-total'),
             children: [
               FittedBox(
-                child: Text(
-                  formatVolume(today.totalMl),
+                child: CountingVolume(
+                  today.totalMl,
                   style: theme.textTheme.displayLarge?.copyWith(fontSize: 76),
                 ),
               ),

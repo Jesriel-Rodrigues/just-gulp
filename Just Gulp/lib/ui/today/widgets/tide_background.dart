@@ -16,10 +16,10 @@ class TideBackground extends StatefulWidget {
   final double progress;
 
   @override
-  State<TideBackground> createState() => _TideBackgroundState();
+  State<TideBackground> createState() => TideBackgroundState();
 }
 
-class _TideBackgroundState extends State<TideBackground>
+class TideBackgroundState extends State<TideBackground>
     with TickerProviderStateMixin {
   late final _waves = AnimationController(
     vsync: this,
@@ -30,7 +30,17 @@ class _TideBackgroundState extends State<TideBackground>
     duration: const Duration(milliseconds: 1200),
     value: 1,
   );
+  late final _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+    value: 1,
+  );
   late var _from = widget.progress;
+
+  /// How agitated the water is after a drink, from 1 down to 0.
+  @visibleForTesting
+  double get shake =>
+      _shake.isCompleted ? 0 : pow(1 - _shake.value, 2).toDouble();
 
   double get _progress => lerpDouble(
     _from,
@@ -59,8 +69,10 @@ class _TideBackgroundState extends State<TideBackground>
     )!;
     if (MediaQuery.disableAnimationsOf(context)) {
       _rise.value = 1;
+      _shake.value = 1;
     } else {
       _rise.forward(from: 0);
+      _shake.forward(from: 0);
     }
   }
 
@@ -68,6 +80,7 @@ class _TideBackgroundState extends State<TideBackground>
   void dispose() {
     _waves.dispose();
     _rise.dispose();
+    _shake.dispose();
     super.dispose();
   }
 
@@ -82,9 +95,11 @@ class _TideBackgroundState extends State<TideBackground>
 
 class _TidePainter extends CustomPainter {
   _TidePainter(this._tide, this._colors)
-    : super(repaint: Listenable.merge([_tide._waves, _tide._rise]));
+    : super(
+        repaint: Listenable.merge([_tide._waves, _tide._rise, _tide._shake]),
+      );
 
-  final _TideBackgroundState _tide;
+  final TideBackgroundState _tide;
   final TideColors _colors;
 
   @override
@@ -97,8 +112,26 @@ class _TidePainter extends CustomPainter {
     final top = size.height * (1 - waterHeight(_tide._progress));
     // Whole turns only, so the loop has no visible seam.
     final turn = _tide._waves.value * 2 * pi;
-    _drawWave(canvas, size, top - 10, 1.1, -turn * 2, 12, _colors.back);
-    _drawWave(canvas, size, top, 0.9, turn * 3, 9, _colors.front);
+    final shake = _tide.shake;
+    final sway = sin(_tide._shake.value * 7 * pi) * shake;
+    _drawWave(
+      canvas,
+      size,
+      top - 10,
+      1.1,
+      sway * 2 - turn * 2,
+      12 + 16 * shake,
+      _colors.back,
+    );
+    _drawWave(
+      canvas,
+      size,
+      top,
+      0.9,
+      turn * 3 - sway * 2,
+      9 + 20 * shake,
+      _colors.front,
+    );
   }
 
   void _drawWave(

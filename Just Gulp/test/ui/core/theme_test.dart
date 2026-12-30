@@ -36,9 +36,11 @@ void main() {
   }
 
   test('status bar icons contrast with the background', () {
-    Brightness? icons(Brightness brightness) => buildTheme(
-      brightness,
-    ).appBarTheme.systemOverlayStyle?.statusBarIconBrightness;
+    Brightness? icons(Brightness brightness) =>
+        buildTheme(brightness)
+            .appBarTheme
+            .systemOverlayStyle
+            ?.statusBarIconBrightness;
 
     expect(icons(Brightness.light), Brightness.dark);
     expect(icons(Brightness.dark), Brightness.light);

@@ -26,6 +26,26 @@ void main() {
     expect(tester.hasRunningAnimations, isTrue);
   });
 
+  testWidgets('water shakes when it rises and calms down', (tester) async {
+    double shake() =>
+        tester.state<TideBackgroundState>(find.byType(TideBackground)).shake;
+    Future<void> show(double progress) => tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: TideBackground(progress: progress),
+      ),
+    );
+    await show(0.2);
+    expect(shake(), 0);
+
+    await show(0.4);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(shake(), greaterThan(0.3));
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(shake(), 0);
+  });
+
   testWidgets('waves stand still when animations are off', (tester) async {
     calmWater(tester);
     await pump(tester);
