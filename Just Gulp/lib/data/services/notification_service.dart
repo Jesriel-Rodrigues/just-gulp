@@ -12,6 +12,8 @@ class ScheduledNotice {
   final int id;
   final String title;
   final String body;
+
+  /// When it fires, for the first time if it [repeatsDaily].
   final DateTime at;
   final bool repeatsDaily;
 
@@ -25,7 +27,8 @@ class ScheduledNotice {
   /// same, and [drinkAmountOf] reads the amount back.
   String get payload => [
     drinkAmountMl ?? '',
-    repeatsDaily ? 'daily ${at.hour}:${at.minute}' : at.millisecondsSinceEpoch,
+    repeatsDaily ? 'daily' : 'once',
+    at.millisecondsSinceEpoch,
     expiresAfter?.inMinutes ?? '',
     title,
     body,

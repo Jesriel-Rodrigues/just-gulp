@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -62,21 +63,43 @@ class LocalNotificationService implements NotificationService {
   @override
   Future<void> schedule(ScheduledNotice notice) async {
     final amount = notice.drinkAmountMl;
+    final details = amount == null
+        ? _summaryDetails
+        : _reminderDetails(amount, notice.expiresAfter);
+    final mode = await exactAlarmsAllowed()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    if (_android case final android? when notice.repeatsDaily) {
+      // zonedSchedule ignores the date and could fire today. After the phone was
+      // off, it also fires every time that was missed, all at once. This one
+      // counts whole days from the plugin's clock and does neither, but ignores
+      // daylight saving time until the app is opened again.
+      await withClock(
+        Clock.fixed(notice.at),
+        () => android.periodicallyShowWithDuration(
+          id: notice.id,
+          title: notice.title,
+          body: notice.body,
+          repeatDurationInterval: const Duration(days: 1),
+          notificationDetails: details.android,
+          payload: notice.payload,
+          scheduleMode: mode,
+        ),
+      );
+      return;
+    }
     await _plugin.zonedSchedule(
       id: notice.id,
       title: notice.title,
       body: notice.body,
       scheduledDate: tz.TZDateTime.from(notice.at, tz.local),
-      notificationDetails: amount == null
-          ? _summaryDetails
-          : _reminderDetails(amount, notice.expiresAfter),
+      notificationDetails: details,
       payload: notice.payload,
+      // On iPhone this ignores the date too, and nothing there avoids it.
       matchDateTimeComponents: notice.repeatsDaily
           ? DateTimeComponents.time
           : null,
-      androidScheduleMode: await exactAlarmsAllowed()
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: mode,
     );
   }
 

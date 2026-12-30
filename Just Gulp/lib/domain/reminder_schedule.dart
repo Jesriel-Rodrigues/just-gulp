@@ -7,18 +7,13 @@ const summaryDays = 7;
 const reminderBaseId = 1000;
 const _summaryBaseId = 2000;
 const snoozeId = 3000;
-const _laterBaseId = 4000;
 
-/// Days covered by the notices that stand in for a skipped daily reminder.
-const laterDays = 7;
-
-/// The id of reminder [index] on a single day, [daysAhead] from today.
-int laterReminderId(int index, int daysAhead) =>
-    _laterBaseId + 100 * daysAhead + index;
+/// Single reminders of an older version, which may still be scheduled.
+const _oldReminderBaseId = 4000;
 
 bool isReminderId(int id) =>
     id >= reminderBaseId && id < reminderBaseId + maxReminders ||
-    id > _laterBaseId;
+    id > _oldReminderBaseId;
 
 /// Until when today's reminders are skipped, or null when they are not.
 DateTime? quietUntil(
