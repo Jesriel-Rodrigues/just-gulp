@@ -68,6 +68,21 @@ void main() {
     expect(hasMoreToday(), isTrue);
   });
 
+  test('a drink right before a reminder skips only that one', () async {
+    env.now = DateTime(2026, 12, 29, 15, 45);
+    List<int> hoursToday() => [
+      for (final notice in env.notifications.scheduled.values)
+        if (notice.drinkAmountMl != null && notice.at.day == env.now.day)
+          notice.at.hour,
+    ]..sort();
+
+    await viewModel().add(300);
+    expect(hoursToday(), [17, 18, 19, 20, 21, 22]);
+
+    await viewModel().delete(state().entries.single.id);
+    expect(hoursToday().first, 16);
+  });
+
   test('delete updates total and summary', () async {
     await viewModel().add(300);
 

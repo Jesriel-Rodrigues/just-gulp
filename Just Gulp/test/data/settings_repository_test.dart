@@ -29,6 +29,7 @@ void main() {
       summaryMinutes: 1230,
       dailyGoalMl: 2500,
       stopAtGoal: false,
+      skipAfterDrink: false,
     );
 
     await repository.save(settings);

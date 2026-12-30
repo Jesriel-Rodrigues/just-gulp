@@ -117,6 +117,14 @@ class _SettingsList extends ConsumerWidget {
           },
         ),
         SwitchListTile(
+          title: const Text('Pular se acabou de beber'),
+          subtitle: const Text('Sem lembrete logo depois de um registro'),
+          value: settings.skipAfterDrink,
+          onChanged: settings.enabled
+              ? (skip) => save(settings.copyWith(skipAfterDrink: skip))
+              : null,
+        ),
+        SwitchListTile(
           title: const Text('Parar ao bater a meta'),
           subtitle: const Text('Sem mais lembretes naquele dia'),
           value: settings.stopAtGoal,

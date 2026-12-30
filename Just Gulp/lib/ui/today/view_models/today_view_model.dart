@@ -17,7 +17,7 @@ class TodayState {
   /// Newest first.
   final List<DrinkEntry> entries;
 
-  int get totalMl => entries.fold(0, (total, entry) => total + entry.amountMl);
+  int get totalMl => totalOf(entries);
 }
 
 enum ChangeResult {

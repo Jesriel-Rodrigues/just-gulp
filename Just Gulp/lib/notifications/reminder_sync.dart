@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
+import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
 
@@ -71,13 +72,18 @@ class ReminderSync {
   }
 
   Future<void> _syncReminders(ReminderSettings settings, DateTime now) async {
-    final total = await _ref.read(drinkRepositoryProvider).totalOn(now);
+    final today = await _ref.read(drinkRepositoryProvider).entriesOn(now);
     await _ref
         .read(reminderRepositoryProvider)
         .syncReminders(
           settings,
           now,
-          quietUntil: quietUntil(settings, now, totalMl: total),
+          quietUntil: quietUntil(
+            settings,
+            now,
+            totalMl: totalOf(today),
+            lastDrinkAt: today.firstOrNull?.createdAt,
+          ),
         );
   }
 }

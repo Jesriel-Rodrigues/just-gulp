@@ -24,6 +24,9 @@ abstract class ReminderSettings with _$ReminderSettings {
     /// No more reminders on a day whose goal was met.
     @Default(true) bool stopAtGoal,
 
+    /// No reminder right after a drink.
+    @Default(true) bool skipAfterDrink,
+
     /// No reminders before this time, when set.
     DateTime? pausedUntil,
   }) = _ReminderSettings;

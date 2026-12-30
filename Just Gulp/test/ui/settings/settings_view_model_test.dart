@@ -25,7 +25,7 @@ void main() {
       .length;
 
   test('valid change saves and resyncs reminders and summaries', () async {
-    await env.drinks.add(700, env.now);
+    await env.drinks.add(700, DateTime(2026, 12, 29, 10));
 
     final accepted = await viewModel().updateSettings(
       state().copyWith(intervalMinutes: 120, summaryMinutes: 1320),

@@ -28,6 +28,26 @@ void main() {
       );
     });
 
+    test('is half an interval after the last drink', () {
+      final drank = DateTime(2026, 12, 31, 15, 20);
+      DateTime? until(ReminderSettings settings) =>
+          quietUntil(settings, now, totalMl: 200, lastDrinkAt: drank);
+
+      expect(until(settings), DateTime(2026, 12, 31, 15, 50));
+      expect(
+        until(settings.copyWith(intervalMinutes: 180)),
+        DateTime(2026, 12, 31, 16, 50),
+      );
+      expect(until(settings.copyWith(skipAfterDrink: false)), isNull);
+    });
+
+    test('is the latest of its reasons', () {
+      expect(
+        quietUntil(settings, now, totalMl: 2000, lastDrinkAt: now),
+        tomorrow,
+      );
+    });
+
     test('ignores the goal when the option is off', () {
       expect(
         quietUntil(settings.copyWith(stopAtGoal: false), now, totalMl: 2000),

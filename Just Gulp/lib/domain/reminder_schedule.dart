@@ -25,11 +25,14 @@ DateTime? quietUntil(
   ReminderSettings settings,
   DateTime now, {
   required int totalMl,
+  DateTime? lastDrinkAt,
 }) {
   final limits = [
     if (settings.isPausedAt(now)) settings.pausedUntil!,
     if (settings.stopAtGoal && totalMl >= settings.dailyGoalMl)
       atMinutes(now, 0, addDays: 1),
+    if (settings.skipAfterDrink && lastDrinkAt != null)
+      lastDrinkAt.add(Duration(minutes: settings.intervalMinutes ~/ 2)),
   ];
   return limits.isEmpty ? null : limits.reduce((a, b) => a.isAfter(b) ? a : b);
 }

@@ -52,6 +52,15 @@ void main() {
     );
   });
 
+  test('drink skips a reminder that is about to fire', () async {
+    final justBefore = DateTime(2026, 12, 29, 15, 50);
+    await handler.handle(drinkActionId, justBefore, amountMl: 200);
+
+    final times = service.scheduled.values.map((notice) => notice.at);
+    expect(times, isNot(contains(DateTime(2026, 12, 29, 16))));
+    expect(times, contains(DateTime(2026, 12, 29, 17)));
+  });
+
   test('drink without payload uses default amount', () async {
     await handler.handle(drinkActionId, now);
 
