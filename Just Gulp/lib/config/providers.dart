@@ -8,6 +8,7 @@ import '../data/repositories/settings_repository.dart';
 import '../data/services/database_service.dart';
 import '../data/services/local_notification_service.dart';
 import '../data/services/notification_service.dart';
+import '../data/services/shortcut_service.dart';
 import '../notifications/background_entry.dart';
 
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
@@ -16,6 +17,10 @@ final notificationServiceProvider = Provider<NotificationService>(
   (_) => LocalNotificationService(
     onBackgroundResponse: onBackgroundNotificationResponse,
   ),
+);
+
+final shortcutServiceProvider = Provider<ShortcutService>(
+  (_) => AppIconShortcutService(),
 );
 
 final drinkRepositoryProvider = Provider<DrinkRepository>(

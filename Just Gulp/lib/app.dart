@@ -5,11 +5,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'config/providers.dart';
 import 'domain/models/app_preferences.dart';
+import 'domain/volume.dart';
 import 'notifications/reminder_sync.dart';
 import 'routing/router.dart';
+import 'ui/core/messages.dart';
 import 'ui/core/permission_banner.dart';
 import 'ui/core/preferences_view_model.dart';
+import 'ui/core/report_failure.dart';
 import 'ui/core/theme.dart';
+import 'ui/settings/view_models/settings_view_model.dart';
 import 'ui/today/view_models/today_view_model.dart';
 
 class JustGulpApp extends ConsumerStatefulWidget {
@@ -21,12 +25,18 @@ class JustGulpApp extends ConsumerStatefulWidget {
 
 class _JustGulpAppState extends ConsumerState<JustGulpApp> {
   final _router = createRouter();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_refresh()));
+    ref.listenManual(
+      settingsViewModelProvider.select((s) => s.value?.defaultAmountMl),
+      (_, amount) => unawaited(_updateShortcut(amount)),
+      fireImmediately: true,
+    );
     unawaited(_start());
   }
 
@@ -37,7 +47,33 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
     super.dispose();
   }
 
+  Future<void> _updateShortcut(int? amountMl) async {
+    if (amountMl == null) return;
+    try {
+      await ref
+          .read(shortcutServiceProvider)
+          .showDrink(amountMl, 'Bebi ${formatVolume(amountMl)}');
+    } catch (error, stack) {
+      reportFailure(error, stack);
+    }
+  }
+
+  Future<void> _addFromShortcut(int amountMl) async {
+    _router.go('/');
+    final result = await ref
+        .read(todayViewModelProvider.notifier)
+        .add(amountMl);
+    final messenger = _messenger.currentState;
+    if (messenger == null) return;
+    showMessage(messenger, switch (result) {
+      ChangeResult.done => '${formatVolume(amountMl)} registrados',
+      ChangeResult.noticesFailed => noticesFailed,
+      ChangeResult.failed => saveFailed,
+    });
+  }
+
   Future<void> _start() async {
+    unawaited(ref.read(shortcutServiceProvider).init(_addFromShortcut));
     final notifications = ref.read(notificationServiceProvider);
     await ref.read(reminderSyncProvider).syncAll();
     // On the first opening, the welcome steps explain it before asking.
@@ -59,6 +95,7 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'Just Gulp',
+    scaffoldMessengerKey: _messenger,
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
     themeMode: switch (ref.watch(preferencesProvider).value?.theme) {

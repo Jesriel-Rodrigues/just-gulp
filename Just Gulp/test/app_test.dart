@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/app.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
+import 'package:just_gulp/ui/core/messages.dart';
+import 'package:just_gulp/ui/settings/view_models/settings_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../testing/calm_water.dart';
@@ -110,6 +112,45 @@ void main() {
 
     expect(brightness(), Brightness.dark);
     expect(env.preferences.preferences.theme, AppTheme.dark);
+  });
+
+  testWidgets('icon shortcut logs its amount from any screen', (tester) async {
+    await pumpApp(tester);
+    expect(env.shortcuts.labels, ['Bebi 200 ml']);
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+
+    env.shortcuts.onDrink!(200);
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.amountMl, 200);
+    expect(find.text('Hoje'), findsOneWidget);
+    expect(find.text('200 ml registrados'), findsOneWidget);
+  });
+
+  testWidgets('icon shortcut tells when the drink was not saved', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    env.drinks.failing = true;
+
+    env.shortcuts.onDrink!(200);
+    await tester.pumpAndSettle();
+
+    expect(find.text(saveFailed), findsOneWidget);
+  });
+
+  testWidgets('icon shortcut follows the default amount', (tester) async {
+    await pumpApp(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(JustGulpApp)),
+    );
+    await container
+        .read(settingsViewModelProvider.notifier)
+        .updateSettings(env.settings.settings.copyWith(defaultAmountMl: 350));
+    await tester.pumpAndSettle();
+
+    expect(env.shortcuts.labels.last, 'Bebi 350 ml');
   });
 
   testWidgets('help explains how to free the reminders on each brand', (

@@ -4,6 +4,7 @@ import 'package:just_gulp/domain/models/reminder_settings.dart';
 
 import 'fakes/fake_notification_service.dart';
 import 'fakes/fake_repositories.dart';
+import 'fakes/fake_shortcut_service.dart';
 
 /// Fakes shared by the UI tests, with a clock the test can move.
 class TestEnvironment {
@@ -15,6 +16,7 @@ class TestEnvironment {
   final FakeSettingsRepository settings;
   final preferences = FakePreferencesRepository();
   final notifications = FakeNotificationService();
+  final shortcuts = FakeShortcutService();
 
   List<Override> get overrides => [
     clockProvider.overrideWithValue(() => now),
@@ -22,5 +24,6 @@ class TestEnvironment {
     settingsRepositoryProvider.overrideWithValue(settings),
     preferencesRepositoryProvider.overrideWithValue(preferences),
     notificationServiceProvider.overrideWithValue(notifications),
+    shortcutServiceProvider.overrideWithValue(shortcuts),
   ];
 }

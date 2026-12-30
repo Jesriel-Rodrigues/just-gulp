@@ -113,10 +113,7 @@ class _TodayContent extends ConsumerWidget {
           );
         }
       case ChangeResult.noticesFailed:
-        showMessage(
-          messenger,
-          'Água registrada, mas os avisos não foram atualizados.',
-        );
+        showMessage(messenger, noticesFailed);
       case ChangeResult.failed:
         showMessage(messenger, saveFailed);
     }
