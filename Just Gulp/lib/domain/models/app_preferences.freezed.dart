@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppPreferences {
 
- AppTheme get theme;
+ AppTheme get theme;/// Amounts of the buttons on the today screen, from small to large.
+ List<int> get quickAmounts;
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $AppPreferencesCopyWith<AppPreferences> get copyWith => _$AppPreferencesCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as AppPreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppPreferences&&(identical(other.theme, _this.theme) || other.theme == _this.theme));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppPreferences&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&const DeepCollectionEquality().equals(other.quickAmounts, _this.quickAmounts));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppPreferences;
-  return Object.hash(runtimeType,_this.theme);
+  return Object.hash(runtimeType,_this.theme,const DeepCollectionEquality().hash(_this.quickAmounts));
 }
 
 @override
 String toString() {
   final _this = this as AppPreferences;
-  return 'AppPreferences(theme: ${_this.theme})';
+  return 'AppPreferences(theme: ${_this.theme}, quickAmounts: ${_this.quickAmounts})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $AppPreferencesCopyWith<$Res>  {
   factory $AppPreferencesCopyWith(AppPreferences value, $Res Function(AppPreferences) _then) = _$AppPreferencesCopyWithImpl;
 @useResult
 $Res call({
- AppTheme theme
+ AppTheme theme, List<int> quickAmounts
 });
 
 
@@ -68,10 +69,11 @@ class _$AppPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? theme = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? theme = null,Object? quickAmounts = null,}) {
   return _then(AppPreferences(
 theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
-as AppTheme,
+as AppTheme,quickAmounts: null == quickAmounts ? _self.quickAmounts : quickAmounts // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 
@@ -156,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppTheme theme)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppTheme theme,  List<int> quickAmounts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppPreferences() when $default != null:
-return $default(_that.theme);case _:
+return $default(_that.theme,_that.quickAmounts);case _:
   return orElse();
 
 }
@@ -177,10 +179,10 @@ return $default(_that.theme);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppTheme theme)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppTheme theme,  List<int> quickAmounts)  $default,) {final _that = this;
 switch (_that) {
 case _AppPreferences():
-return $default(_that.theme);case _:
+return $default(_that.theme,_that.quickAmounts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +199,10 @@ return $default(_that.theme);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppTheme theme)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppTheme theme,  List<int> quickAmounts)?  $default,) {final _that = this;
 switch (_that) {
 case _AppPreferences() when $default != null:
-return $default(_that.theme);case _:
+return $default(_that.theme,_that.quickAmounts);case _:
   return null;
 
 }
@@ -212,10 +214,19 @@ return $default(_that.theme);case _:
 
 
 class _AppPreferences implements AppPreferences {
-  const _AppPreferences({this.theme = AppTheme.system});
+  const _AppPreferences({this.theme = AppTheme.system,  List<int> quickAmounts = const [200, 300, 500]}): _quickAmounts = quickAmounts;
   
 
 @override@JsonKey() final  AppTheme theme;
+/// Amounts of the buttons on the today screen, from small to large.
+ final  List<int> _quickAmounts;
+/// Amounts of the buttons on the today screen, from small to large.
+@override@JsonKey() List<int> get quickAmounts {
+  if (_quickAmounts is EqualUnmodifiableListView) return _quickAmounts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_quickAmounts);
+}
+
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
@@ -227,18 +238,18 @@ _$AppPreferencesCopyWith<_AppPreferences> get copyWith => __$AppPreferencesCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppPreferences&&(identical(other.theme, theme) || other.theme == theme));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppPreferences&&(identical(other.theme, theme) || other.theme == theme)&&const DeepCollectionEquality().equals(other.quickAmounts, _quickAmounts));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,theme);
+    return Object.hash(runtimeType,theme,const DeepCollectionEquality().hash(_quickAmounts));
 }
 
 @override
 String toString() {
-    return 'AppPreferences(theme: $theme)';
+    return 'AppPreferences(theme: $theme, quickAmounts: $quickAmounts)';
 }
 
 
@@ -249,7 +260,7 @@ abstract mixin class _$AppPreferencesCopyWith<$Res> implements $AppPreferencesCo
   factory _$AppPreferencesCopyWith(_AppPreferences value, $Res Function(_AppPreferences) _then) = __$AppPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- AppTheme theme
+ AppTheme theme, List<int> quickAmounts
 });
 
 
@@ -266,10 +277,11 @@ class __$AppPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? theme = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? theme = null,Object? quickAmounts = null,}) {
   return _then(_AppPreferences(
 theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
-as AppTheme,
+as AppTheme,quickAmounts: null == quickAmounts ? _self._quickAmounts : quickAmounts // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 

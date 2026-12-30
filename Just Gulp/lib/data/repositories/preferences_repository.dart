@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/app_preferences.dart';
+import '../../domain/volume.dart';
 
 abstract class PreferencesRepository {
   Future<AppPreferences> load();
@@ -14,18 +15,30 @@ class PrefsPreferencesRepository implements PreferencesRepository {
   final SharedPreferencesAsync _prefs;
 
   static const _theme = 'theme';
+  static const _quickAmounts = 'quickAmounts';
 
   @override
   Future<AppPreferences> load() async {
     const defaults = AppPreferences();
+    final amounts = [
+      for (final text
+          in await _prefs.getStringList(_quickAmounts) ?? <String>[])
+        if (int.tryParse(text) case final amount? when isValidAmount(amount))
+          amount,
+    ];
     return AppPreferences(
       theme:
           AppTheme.values.asNameMap()[await _prefs.getString(_theme)] ??
           defaults.theme,
+      quickAmounts: amounts.isEmpty ? defaults.quickAmounts : amounts,
     );
   }
 
   @override
-  Future<void> save(AppPreferences preferences) =>
-      _prefs.setString(_theme, preferences.theme.name);
+  Future<void> save(AppPreferences preferences) async {
+    await _prefs.setString(_theme, preferences.theme.name);
+    await _prefs.setStringList(_quickAmounts, [
+      for (final amount in preferences.quickAmounts) '$amount',
+    ]);
+  }
 }

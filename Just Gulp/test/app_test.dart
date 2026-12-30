@@ -103,6 +103,8 @@ void main() {
     await tester.tap(find.byTooltip('Configurações'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Escuro'), 100);
+    await tester.ensureVisible(find.text('Escuro'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Escuro'));
     await tester.pumpAndSettle();
 

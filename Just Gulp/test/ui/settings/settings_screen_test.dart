@@ -27,9 +27,16 @@ void main() {
   testWidgets('shows the current settings', (tester) async {
     await pumpScreen(tester);
 
-    for (final text in ['08:00', '22:00', '1 h', '200 ml', '2 L', '21:00']) {
+    for (final text in ['08:00', '22:00', '1 h', '2 L', '21:00']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Quantidade padrão'),
+        matching: find.text('200 ml'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('interval can be changed', (tester) async {
@@ -102,6 +109,8 @@ void main() {
     env.preferences.failing = true;
 
     await tester.scrollUntilVisible(find.text('Escuro'), 100);
+    await tester.ensureVisible(find.text('Escuro'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Escuro'));
     await tester.pumpAndSettle();
 
@@ -113,6 +122,42 @@ void main() {
     expect(tester.widget<SegmentedButton<AppTheme>>(button).selected, {
       AppTheme.system,
     });
+  });
+
+  Future<void> showAmounts(WidgetTester tester) async {
+    await tester.scrollUntilVisible(find.text('Adicionar'), 100);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('quick amounts can be added in order, without repeats', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    for (final text in ['250', '300']) {
+      await showAmounts(tester);
+      await tester.tap(find.text('Adicionar'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), text);
+      await tester.tap(find.text('Salvar'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(env.preferences.preferences.quickAmounts, [200, 250, 300, 500]);
+  });
+
+  testWidgets('quick amounts can be removed, but one always stays', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    await showAmounts(tester);
+
+    await tester.tap(find.byTooltip('Remover 200 ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remover 300 ml'));
+    await tester.pumpAndSettle();
+
+    expect(env.preferences.preferences.quickAmounts, [500]);
+    expect(find.byTooltip('Remover 500 ml'), findsNothing);
   });
 
   testWidgets('summary before the start shows an error', (tester) async {

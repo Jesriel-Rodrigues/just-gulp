@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/ui/core/theme.dart';
 import 'package:just_gulp/ui/today/widgets/tide_background.dart';
 import 'package:just_gulp/ui/today/widgets/today_screen.dart';
@@ -70,6 +71,14 @@ void main() {
 
     await submitOther(tester, '2', liters: true);
     expect(find.text('2 dias seguidos na meta'), findsOneWidget);
+  });
+
+  testWidgets('uses the chosen quick amounts', (tester) async {
+    env.preferences.preferences = const AppPreferences(quickAmounts: [150]);
+    await pumpScreen(tester);
+
+    expect(find.widgetWithText(FilledButton, '150 ml'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '200 ml'), findsNothing);
   });
 
   testWidgets('water follows the goal', (tester) async {

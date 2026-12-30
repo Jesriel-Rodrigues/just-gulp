@@ -3,12 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/goal.dart';
+import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/confirm_amount_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/permission_banner.dart';
+import '../../core/preferences_view_model.dart';
 import '../../core/pressable.dart';
 import '../../core/time_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
@@ -16,8 +18,6 @@ import '../view_models/streak_provider.dart';
 import '../view_models/today_view_model.dart';
 import 'counting_volume.dart';
 import 'tide_background.dart';
-
-const _quickAmounts = [200, 300, 500];
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -133,6 +133,8 @@ class _TodayContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final goalMl = this.goalMl;
+    final preferences =
+        ref.watch(preferencesProvider).value ?? const AppPreferences();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -172,7 +174,7 @@ class _TodayContent extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final amount in _quickAmounts)
+            for (final amount in preferences.quickAmounts)
               Pressable(
                 onPressed: () => _addQuick(context, ref, amount),
                 builder: (onPressed) => FilledButton.tonal(

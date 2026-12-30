@@ -21,8 +21,20 @@ void main() {
     expect(await repository.load(), const AppPreferences());
   });
 
+  test('ignores stored amounts that make no sense', () async {
+    final prefs = SharedPreferencesAsync();
+    await prefs.setStringList('quickAmounts', ['0', 'x', '250']);
+    expect((await repository.load()).quickAmounts, [250]);
+
+    await prefs.setStringList('quickAmounts', ['x']);
+    expect((await repository.load()).quickAmounts, [200, 300, 500]);
+  });
+
   test('round-trips every field', () async {
-    const preferences = AppPreferences(theme: AppTheme.dark);
+    const preferences = AppPreferences(
+      theme: AppTheme.dark,
+      quickAmounts: [150, 750],
+    );
 
     await repository.save(preferences);
 

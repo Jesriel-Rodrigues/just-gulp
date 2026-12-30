@@ -136,6 +136,7 @@ class _SettingsList extends ConsumerWidget {
             (minutes) => settings.copyWith(summaryMinutes: minutes),
           ),
         ),
+        const _QuickAmountsTile(),
         const _ThemeTile(),
       ],
     );
@@ -170,6 +171,65 @@ Future<int?> _pickInterval(BuildContext context) => showDialog<int>(
   ),
 );
 
+Future<void> _savePreferences(
+  BuildContext context,
+  WidgetRef ref,
+  AppPreferences next,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  if (!await ref.read(preferencesProvider.notifier).save(next)) {
+    showMessage(messenger, saveFailed);
+  }
+}
+
+class _QuickAmountsTile extends ConsumerWidget {
+  const _QuickAmountsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(preferencesProvider).value;
+    if (preferences == null) return const SizedBox.shrink();
+    final amounts = preferences.quickAmounts;
+
+    Future<void> save(Iterable<int> next) => _savePreferences(
+      context,
+      ref,
+      preferences.copyWith(quickAmounts: {...next}.toList()..sort()),
+    );
+
+    return ListTile(
+      title: const Text('Botões de quantidade'),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Wrap(
+          spacing: 8,
+          children: [
+            for (final amount in amounts)
+              InputChip(
+                label: Text(formatVolume(amount)),
+                deleteButtonTooltipMessage: 'Remover ${formatVolume(amount)}',
+                onDeleted: amounts.length == 1
+                    ? null
+                    : () => save(amounts.where((other) => other != amount)),
+              ),
+            if (amounts.length < maxQuickAmounts)
+              ActionChip(
+                avatar: const Icon(Icons.add),
+                label: const Text('Adicionar'),
+                onPressed: () async {
+                  final amount = await showAmountDialog(context);
+                  if (amount != null && context.mounted) {
+                    await save([...amounts, amount]);
+                  }
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ThemeTile extends ConsumerWidget {
   const _ThemeTile();
 
@@ -189,13 +249,11 @@ class _ThemeTile extends ConsumerWidget {
             ButtonSegment(value: AppTheme.dark, label: Text('Escuro')),
           ],
           selected: {preferences.theme},
-          onSelectionChanged: (selection) async {
-            final messenger = ScaffoldMessenger.of(context);
-            final saved = await ref
-                .read(preferencesProvider.notifier)
-                .save(preferences.copyWith(theme: selection.single));
-            if (!saved) showMessage(messenger, saveFailed);
-          },
+          onSelectionChanged: (selection) => _savePreferences(
+            context,
+            ref,
+            preferences.copyWith(theme: selection.single),
+          ),
         ),
       ),
     );
