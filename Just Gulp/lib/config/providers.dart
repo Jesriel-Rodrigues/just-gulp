@@ -48,7 +48,10 @@ final drinkRepositoryProvider = Provider<DrinkRepository>(
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (_) => PrefsSettingsRepository(SharedPreferencesAsync()),
+  (ref) => PrefsSettingsRepository(
+    SharedPreferencesAsync(),
+    ref.watch(measureProvider),
+  ),
 );
 
 final preferencesRepositoryProvider = Provider<PreferencesRepository>(

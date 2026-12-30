@@ -1,6 +1,8 @@
 import 'volume.dart';
 
 /// The amounts the app starts with, round in each measure.
+///
+/// They are never stored, so that changing the measure changes them too.
 class StarterAmounts {
   const StarterAmounts._({
     required this.goalMl,

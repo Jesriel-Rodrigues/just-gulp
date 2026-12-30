@@ -91,4 +91,12 @@ class FakePreferencesRepository implements PreferencesRepository {
     if (failing) throw StateError('disk full');
     this.preferences = preferences;
   }
+
+  ShownTexts? shown;
+
+  @override
+  Future<ShownTexts?> loadShown() async => shown;
+
+  @override
+  Future<void> saveShown(ShownTexts shown) async => this.shown = shown;
 }

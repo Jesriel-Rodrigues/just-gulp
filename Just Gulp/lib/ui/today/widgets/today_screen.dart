@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../config/providers.dart';
 import '../../../domain/goal.dart';
-import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../domain/reminder_schedule.dart';
 import '../../../l10n/app_texts.dart';
@@ -147,8 +146,9 @@ class _TodayContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final goalMl = this.goalMl;
-    final preferences =
-        ref.watch(preferencesProvider).value ?? const AppPreferences();
+    final quickAmounts =
+        ref.watch(preferencesProvider).value?.quickAmounts ??
+        context.texts.starterQuickAmounts;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -189,7 +189,7 @@ class _TodayContent extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final amount in preferences.quickAmounts)
+            for (final amount in quickAmounts)
               Pressable(
                 onPressed: () => _addQuick(context, ref, amount),
                 builder: (onPressed) => FilledButton.tonal(

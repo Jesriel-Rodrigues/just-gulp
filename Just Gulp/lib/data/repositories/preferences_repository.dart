@@ -1,12 +1,24 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/app_preferences.dart';
+import '../../domain/starter_amounts.dart';
 import '../../domain/volume.dart';
+
+/// The language code and measure of the notices.
+typedef ShownTexts = ({String language, Measure measure});
 
 abstract class PreferencesRepository {
   Future<AppPreferences> load();
 
   Future<void> save(AppPreferences preferences);
+
+  /// What the app last wrote the notices in, or null before it first did.
+  ///
+  /// For the background, which may still see the old language of the phone.
+  Future<ShownTexts?> loadShown();
+
+  Future<void> saveShown(ShownTexts shown);
 }
 
 class PrefsPreferencesRepository implements PreferencesRepository {
@@ -17,7 +29,8 @@ class PrefsPreferencesRepository implements PreferencesRepository {
   static const _theme = 'theme';
   static const _language = 'language';
   static const _measure = 'measure';
-  static const _amountsIn = 'amountsIn';
+  static const _shownLanguage = 'shownLanguage';
+  static const _shownMeasure = 'shownMeasure';
   static const _quickAmounts = 'quickAmounts';
   static const _welcomeDone = 'welcomeDone';
   static const _healthConnect = 'healthConnect';
@@ -43,10 +56,12 @@ class PrefsPreferencesRepository implements PreferencesRepository {
       measure:
           MeasureChoice.values.asNameMap()[await _prefs.getString(_measure)] ??
           defaults.measure,
-      amountsIn:
-          Measure.values.asNameMap()[await _prefs.getString(_amountsIn)] ??
-          defaults.amountsIn,
-      quickAmounts: amounts.isEmpty ? defaults.quickAmounts : amounts,
+      // Earlier versions stored the starting ones too.
+      quickAmounts:
+          amounts.isEmpty ||
+              listEquals(amounts, StarterAmounts.of(Measure.metric).quickMl)
+          ? null
+          : amounts,
       welcomeDone: await _prefs.getBool(_welcomeDone) ?? defaults.welcomeDone,
       healthConnect:
           await _prefs.getBool(_healthConnect) ?? defaults.healthConnect,
@@ -58,11 +73,30 @@ class PrefsPreferencesRepository implements PreferencesRepository {
     await _prefs.setString(_theme, preferences.theme.name);
     await _prefs.setString(_language, preferences.language.name);
     await _prefs.setString(_measure, preferences.measure.name);
-    await _prefs.setString(_amountsIn, preferences.amountsIn.name);
     await _prefs.setBool(_welcomeDone, preferences.welcomeDone);
     await _prefs.setBool(_healthConnect, preferences.healthConnect);
-    await _prefs.setStringList(_quickAmounts, [
-      for (final amount in preferences.quickAmounts) '$amount',
-    ]);
+    if (preferences.quickAmounts case final amounts?) {
+      await _prefs.setStringList(_quickAmounts, [
+        for (final amount in amounts) '$amount',
+      ]);
+    } else {
+      await _prefs.remove(_quickAmounts);
+    }
+  }
+
+  @override
+  Future<ShownTexts?> loadShown() async {
+    final language = await _prefs.getString(_shownLanguage);
+    final measure = Measure.values
+        .asNameMap()[await _prefs.getString(_shownMeasure)];
+    return language == null || measure == null
+        ? null
+        : (language: language, measure: measure);
+  }
+
+  @override
+  Future<void> saveShown(ShownTexts shown) async {
+    await _prefs.setString(_shownLanguage, shown.language);
+    await _prefs.setString(_shownMeasure, shown.measure.name);
   }
 }

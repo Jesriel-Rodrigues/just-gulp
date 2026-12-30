@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
+import '../config/texts_provider.dart';
+import '../data/repositories/settings_repository.dart';
 import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
@@ -24,8 +26,16 @@ class ReminderSync {
 
   /// Fails only when [settings] were not saved. Returns whether the notices
   /// were updated too.
-  Future<bool> saveSettings(ReminderSettings settings) => _enqueue(() async {
+  Future<bool> saveSettings(ReminderSettings settings) {
+    // The amounts are in the measure of now, which may change while waiting.
     final repository = _ref.read(settingsRepositoryProvider);
+    return _enqueue(() => _saveSettings(repository, settings));
+  }
+
+  Future<bool> _saveSettings(
+    SettingsRepository repository,
+    ReminderSettings settings,
+  ) async {
     final previous = await repository.load();
     await repository.save(settings);
     try {
@@ -40,7 +50,7 @@ class ReminderSync {
       reportFailure(error, stack);
       return false;
     }
-  });
+  }
 
   Future<void> drinkAdded() => _enqueue(() async {
     await _ref.read(reminderRepositoryProvider).cancelSnooze();
@@ -75,7 +85,21 @@ class ReminderSync {
     );
   }
 
+  Future<void> _saveShown() async {
+    final texts = _ref.read(textsProvider);
+    try {
+      await _ref.read(preferencesRepositoryProvider).saveShown((
+        language: texts.l10n.localeName,
+        measure: texts.measure,
+      ));
+    } catch (error, stack) {
+      // The notices matter more.
+      reportFailure(error, stack);
+    }
+  }
+
   Future<void> _syncAll() async {
+    await _saveShown();
     await _showOnHomeWidget();
     // Also picks up a time zone change made while the app was open.
     await _ref.read(notificationServiceProvider).init();

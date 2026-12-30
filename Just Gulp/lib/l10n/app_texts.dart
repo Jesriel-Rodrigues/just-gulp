@@ -30,6 +30,9 @@ class AppTexts {
   String volume(int ml) =>
       formatVolume(ml, measure: measure, decimalSeparator: decimalSeparator);
 
+  /// The buttons on the today screen while the person has not changed them.
+  List<int> get starterQuickAmounts => StarterAmounts.of(measure).quickMl;
+
   /// The goal suggested in the first steps.
   String get suggestedGoal => switch (measure) {
     Measure.metric => l10n.twoLiters,

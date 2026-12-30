@@ -18,7 +18,7 @@ Melhorias que ficaram para depois da rodada de 30/12/2026.
 ## Idiomas
 
 - **Idioma nas configurações do Android** (pequena): no Android 13 ou mais novo, o celular também deixa escolher o idioma de cada app. Hoje a escolha é feita só dentro do Just Gulp. Com isso, a descrição do widget e a tela de privacidade também seguiriam o idioma do app, em vez do idioma do celular.
-- **Lembretes no idioma novo sem abrir o app** (pequena): quando o idioma do celular muda, os avisos já agendados só mudam na próxima vez que a pessoa abre o app ou registra água pelo aviso ou pelo widget.
+- **Lembretes no idioma novo sem abrir o app** (pequena): quando o idioma do celular muda, os avisos já agendados e o widget só mudam na próxima vez que a pessoa abre o app.
 
 ## Correções
 

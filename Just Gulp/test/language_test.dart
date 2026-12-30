@@ -1,17 +1,43 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/app.dart';
+import 'package:just_gulp/data/repositories/preferences_repository.dart';
+import 'package:just_gulp/data/repositories/settings_repository.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
+import 'package:just_gulp/domain/volume.dart';
+import 'package:just_gulp/ui/settings/view_models/settings_view_model.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../testing/calm_water.dart';
+import '../testing/fakes/fake_storage.dart';
 import '../testing/test_environment.dart';
 
 void main() {
+  late FakeStorage storage;
   late TestEnvironment env;
 
-  setUp(() => env = TestEnvironment());
+  late PreferencesRepository preferences;
+  Future<void> saveGoal(int ml) => PrefsSettingsRepository(
+    SharedPreferencesAsync(),
+    Measure.metric,
+  ).save(ReminderSettings(dailyGoalMl: ml));
+
+  setUp(() async {
+    storage = FakeStorage()..install();
+    env = TestEnvironment(storage: storage);
+    preferences = PrefsPreferencesRepository(SharedPreferencesAsync());
+    await preferences.save(const AppPreferences(welcomeDone: true));
+  });
+
+  ProviderContainer container(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(JustGulpApp)));
+  ReminderSettings settings(WidgetTester tester) =>
+      container(tester).read(settingsViewModelProvider).requireValue;
 
   Future<void> pumpApp(WidgetTester tester) async {
     calmWater(tester);
@@ -61,7 +87,7 @@ void main() {
     await choose(tester, 'English');
 
     expect(find.text('Settings'), findsOneWidget);
-    expect(env.preferences.preferences.language, LanguageChoice.english);
+    expect((await preferences.load()).language, LanguageChoice.english);
     expect(reminderTitle(), 'Time to drink water');
     expect(
       env.notifications.scheduled[summaryId(env.now)]!.title,
@@ -102,8 +128,11 @@ void main() {
   });
 
   testWidgets('keeps the choice when the phone changes', (tester) async {
-    env.preferences.preferences = env.preferences.preferences.copyWith(
-      language: LanguageChoice.portuguese,
+    await preferences.save(
+      const AppPreferences(
+        language: LanguageChoice.portuguese,
+        welcomeDone: true,
+      ),
     );
     env.phoneLocales = const [Locale('en', 'US')];
     await pumpApp(tester);
@@ -152,18 +181,18 @@ void main() {
     });
 
     testWidgets('chosen amounts are kept when switching', (tester) async {
-      env.settings.settings = env.settings.settings.copyWith(dailyGoalMl: 2500);
-      env.preferences.preferences = env.preferences.preferences.copyWith(
-        quickAmounts: [200, 250],
+      await saveGoal(2500);
+      await preferences.save(
+        const AppPreferences(quickAmounts: [200, 250], welcomeDone: true),
       );
       await pumpApp(tester);
       await openSettings(tester);
 
       await choose(tester, 'fl oz');
 
-      expect(env.settings.settings.dailyGoalMl, 2500);
-      expect(env.settings.settings.defaultAmountMl, 240);
-      expect(env.preferences.preferences.quickAmounts, [240, 250]);
+      expect(settings(tester).dailyGoalMl, 2500);
+      expect(settings(tester).defaultAmountMl, 240);
+      expect((await preferences.load()).quickAmounts, [200, 250]);
       expect(find.text('8,3 fl oz'), findsOneWidget);
       expect(env.notifications.scheduled[reminderBaseId]!.drinkAmountMl, 240);
     });
@@ -172,13 +201,13 @@ void main() {
       await pumpApp(tester);
       await openSettings(tester);
       await choose(tester, 'English');
-      expect(env.settings.settings.dailyGoalMl, 1920);
+      expect(settings(tester).dailyGoalMl, 1920);
 
       await choose(tester, 'Português');
 
-      expect(env.settings.settings.dailyGoalMl, 2000);
-      expect(env.settings.settings.defaultAmountMl, 200);
-      expect(env.preferences.preferences.quickAmounts, [200, 300, 500]);
+      expect(settings(tester).dailyGoalMl, 2000);
+      expect(settings(tester).defaultAmountMl, 200);
+      expect(find.byTooltip('Remover 500 ml'), findsOneWidget);
     });
 
     testWidgets('can be ml in English', (tester) async {
@@ -188,7 +217,7 @@ void main() {
 
       await choose(tester, 'ml');
 
-      expect(env.settings.settings.dailyGoalMl, 2000);
+      expect(settings(tester).dailyGoalMl, 2000);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.text('of 2 L'), findsOneWidget);
@@ -199,7 +228,7 @@ void main() {
     ) async {
       await pumpApp(tester);
       await openSettings(tester);
-      env.preferences.failing = true;
+      storage.failingWrites = true;
 
       await choose(tester, 'fl oz');
 
@@ -207,7 +236,7 @@ void main() {
         find.text('Não foi possível salvar. Tente de novo.'),
         findsOneWidget,
       );
-      expect(env.settings.settings.dailyGoalMl, 2000);
+      expect(settings(tester).dailyGoalMl, 2000);
     });
 
     testWidgets('typed amounts are in fluid ounces', (tester) async {
@@ -232,7 +261,7 @@ void main() {
       tester,
     ) async {
       env.phoneLocales = english;
-      env.settings.settings = env.settings.settings.copyWith(dailyGoalMl: 2500);
+      await saveGoal(2500);
       await pumpApp(tester);
       await openSettings(tester);
 
@@ -242,14 +271,14 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
-      expect(env.settings.settings.dailyGoalMl, 2500);
+      expect(settings(tester).dailyGoalMl, 2500);
     });
 
     testWidgets('the first steps suggest the goal in fluid ounces', (
       tester,
     ) async {
       env.phoneLocales = english;
-      env.preferences.preferences = const AppPreferences();
+      await preferences.save(const AppPreferences());
       await pumpApp(tester);
 
       expect(find.textContaining('We suggest 64 fl oz a day'), findsOneWidget);
@@ -269,6 +298,128 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('reviewed cases', () {
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+    }
+
+    for (final (from, to, goal) in [
+      ('Português', 'English', 1920),
+      ('English', 'Português', 2000),
+    ]) {
+      testWidgets('a setting still being saved survives going to $to', (
+        tester,
+      ) async {
+        await pumpApp(tester);
+        await openSettings(tester);
+        await choose(tester, from);
+        final slow = env.notifications.slow = Completer<void>();
+        final viewModel = container(tester)
+            .read(settingsViewModelProvider.notifier);
+        // The first save holds the queue, and the second one waits in it.
+        final saves = [
+          viewModel.updateSettings(
+            settings(tester).copyWith(intervalMinutes: 90),
+          ),
+          viewModel.updateSettings(
+            settings(tester).copyWith(intervalMinutes: 120),
+          ),
+        ];
+        await tester.pump();
+
+        await choose(tester, to);
+        slow.complete();
+        await Future.wait(saves);
+        await tester.pumpAndSettle();
+
+        expect(settings(tester).intervalMinutes, 120);
+        expect(settings(tester).dailyGoalMl, goal);
+      });
+    }
+
+    testWidgets('an added button survives going there and back', (
+      tester,
+    ) async {
+      await preferences.save(
+        const AppPreferences(
+          quickAmounts: [240, 300, 360, 480],
+          welcomeDone: true,
+        ),
+      );
+      await pumpApp(tester);
+      await openSettings(tester);
+
+      await choose(tester, 'English');
+      await choose(tester, 'Português');
+
+      expect((await preferences.load()).quickAmounts, [240, 300, 360, 480]);
+    });
+
+    testWidgets('two choices in a row are both kept', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      await tester.scrollUntilVisible(find.text('fl oz'), 100);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('English'));
+      await tester.pump();
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+
+      final saved = await preferences.load();
+      expect(saved.language, LanguageChoice.english);
+      expect(saved.theme, AppTheme.dark);
+    });
+
+    testWidgets('unreadable preferences do not hold the settings', (
+      tester,
+    ) async {
+      storage.failingReads = true;
+      await pumpApp(tester);
+
+      expect(find.text('Hoje'), findsOneWidget);
+      expect(env.notifications.scheduled, hasLength(15 + 7));
+      final result = await container(tester)
+          .read(settingsViewModelProvider.notifier)
+          .updateSettings(settings(tester).copyWith(dailyGoalMl: 2500));
+      expect(result, SaveResult.saved);
+    });
+
+    testWidgets('a shortcut that opens the app answers in its language', (
+      tester,
+    ) async {
+      await preferences.save(
+        const AppPreferences(
+          language: LanguageChoice.english,
+          welcomeDone: true,
+        ),
+      );
+      env.shortcuts.opensWith = 240;
+      await pumpApp(tester);
+
+      expect(find.text('8 fl oz logged'), findsOneWidget);
+    });
+
+    testWidgets('the background is told the language of the notices', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(await preferences.loadShown(), (
+        language: 'pt',
+        measure: Measure.metric,
+      ));
+      await openSettings(tester);
+
+      await choose(tester, 'English');
+
+      expect(await preferences.loadShown(), (
+        language: 'en',
+        measure: Measure.fluidOunces,
+      ));
     });
   });
 }

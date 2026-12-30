@@ -83,28 +83,38 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
 
   Future<void> _addFromShortcut(int amountMl) async {
     _router.go('/');
-    void show(String text) {
+    // The shortcut may have just opened the app, still without a language or a
+    // screen to show the message on. Only the message waits for them.
+    Future<void> show(String Function(AppTexts texts) message) async {
+      await _loadPreferences();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
       if (_messenger.currentState case final messenger?) {
-        showMessage(messenger, text);
+        showMessage(messenger, message(ref.read(textsProvider)));
       }
     }
 
-    final texts = ref.read(textsProvider);
     final result = await ref
         .read(todayViewModelProvider.notifier)
         .add(
           amountMl,
-          onSaved: () => show(texts.l10n.logged(texts.volume(amountMl))),
+          onSaved: () => unawaited(
+            show((texts) => texts.l10n.logged(texts.volume(amountMl))),
+          ),
         );
-    if (result == ChangeResult.noticesFailed) show(texts.l10n.noticesFailed);
-    if (result == ChangeResult.failed) show(texts.l10n.saveFailed);
+    if (result == ChangeResult.noticesFailed) {
+      await show((texts) => texts.l10n.noticesFailed);
+    }
+    if (result == ChangeResult.failed) {
+      await show((texts) => texts.l10n.saveFailed);
+    }
   }
 
   Future<void> _start() async {
     unawaited(ref.read(shortcutServiceProvider).init(_addFromShortcut));
     unawaited(ref.read(homeWidgetServiceProvider).init());
     final notifications = ref.read(notificationServiceProvider);
-    // Not in vain: until they are loaded, the language may be the wrong one.
+    // Until they are loaded, the language may be the wrong one.
     final preferences = await _loadPreferences();
     if (!mounted) return;
     ref

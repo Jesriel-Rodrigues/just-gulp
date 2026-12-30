@@ -1,7 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../volume.dart';
-
 part 'app_preferences.freezed.dart';
 
 const maxQuickAmounts = 6;
@@ -21,11 +19,9 @@ abstract class AppPreferences with _$AppPreferences {
     @Default(LanguageChoice.system) LanguageChoice language,
     @Default(MeasureChoice.automatic) MeasureChoice measure,
 
-    /// The measure in use when the amounts were last saved.
-    @Default(Measure.metric) Measure amountsIn,
-
-    /// Amounts of the buttons on the today screen, from small to large.
-    @Default([200, 300, 500]) List<int> quickAmounts,
+    /// Amounts of the buttons on the today screen, from small to large. Null
+    /// until the person changes them, for the ones the app starts with.
+    List<int>? quickAmounts,
 
     /// Whether the first steps were already shown.
     @Default(false) bool welcomeDone,

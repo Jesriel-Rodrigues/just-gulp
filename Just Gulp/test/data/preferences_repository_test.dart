@@ -28,7 +28,7 @@ void main() {
     expect((await repository.load()).quickAmounts, [250]);
 
     await prefs.setStringList('quickAmounts', ['x']);
-    expect((await repository.load()).quickAmounts, [200, 300, 500]);
+    expect((await repository.load()).quickAmounts, isNull);
   });
 
   test('round-trips every field', () async {
@@ -36,7 +36,6 @@ void main() {
       theme: AppTheme.dark,
       language: LanguageChoice.english,
       measure: MeasureChoice.metric,
-      amountsIn: Measure.fluidOunces,
       quickAmounts: [150, 750],
       welcomeDone: true,
       healthConnect: true,
@@ -45,5 +44,34 @@ void main() {
     await repository.save(preferences);
 
     expect(await repository.load(), preferences);
+  });
+
+  test(
+    'starting amounts stored by earlier versions count as unchanged',
+    () async {
+      await SharedPreferencesAsync().setStringList('quickAmounts', [
+        '200',
+        '300',
+        '500',
+      ]);
+
+      expect((await repository.load()).quickAmounts, isNull);
+    },
+  );
+
+  test('changed amounts can go back to the starting ones', () async {
+    await repository.save(const AppPreferences(quickAmounts: [250]));
+    await repository.save(const AppPreferences());
+
+    expect((await repository.load()).quickAmounts, isNull);
+  });
+
+  test('remembers what the notices were written in', () async {
+    expect(await repository.loadShown(), isNull);
+
+    const shown = (language: 'en', measure: Measure.fluidOunces);
+    await repository.saveShown(shown);
+
+    expect(await repository.loadShown(), shown);
   });
 }

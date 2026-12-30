@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -110,13 +111,19 @@ class _QuickAmountsTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
-    final amounts = preferences.quickAmounts;
+    final starter = context.texts.starterQuickAmounts;
+    final amounts = preferences.quickAmounts ?? starter;
 
-    Future<void> save(Iterable<int> next) => _savePreferences(
-      context,
-      ref,
-      preferences.copyWith(quickAmounts: {...next}.toList()..sort()),
-    );
+    Future<void> save(Iterable<int> next) {
+      final sorted = {...next}.toList()..sort();
+      return _savePreferences(
+        context,
+        ref,
+        preferences.copyWith(
+          quickAmounts: listEquals(sorted, starter) ? null : sorted,
+        ),
+      );
+    }
 
     return ListTile(
       title: Text(context.l10n.quickAmounts),
