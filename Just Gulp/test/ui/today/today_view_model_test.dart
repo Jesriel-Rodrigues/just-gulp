@@ -1,0 +1,71 @@
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/config/providers.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/domain/reminder_schedule.dart';
+import 'package:just_gulp/notifications/notification_action_handler.dart';
+import 'package:just_gulp/ui/today/view_models/today_view_model.dart';
+
+import '../../../testing/test_environment.dart';
+
+void main() {
+  late TestEnvironment env;
+  late ProviderContainer container;
+
+  setUp(() async {
+    env = TestEnvironment();
+    container = ProviderContainer.test(overrides: env.overrides);
+    await container.read(todayViewModelProvider.future);
+  });
+
+  TodayViewModel viewModel() => container.read(todayViewModelProvider.notifier);
+  TodayState state() => container.read(todayViewModelProvider).requireValue;
+  String todaySummary() =>
+      env.notifications.scheduled[summaryId(env.now)]!.body;
+
+  test('add updates total, summary and cancels snooze', () async {
+    await container
+        .read(reminderRepositoryProvider)
+        .snooze(const ReminderSettings(), env.now);
+
+    await viewModel().add(300);
+    await viewModel().add(500);
+
+    expect(state().totalMl, 800);
+    expect(state().entries.map((entry) => entry.amountMl), [500, 300]);
+    expect(todaySummary(), 'Você bebeu 800 ml hoje.');
+    expect(env.notifications.scheduled.containsKey(snoozeId), isFalse);
+  });
+
+  test('delete updates total and summary', () async {
+    await viewModel().add(300);
+
+    await viewModel().delete(state().entries.single.id);
+
+    expect(state().totalMl, 0);
+    expect(state().entries, isEmpty);
+    expect(todaySummary(), 'Nenhum registro de água hoje.');
+  });
+
+  test('message on drinks port refreshes', () async {
+    await env.drinks.add(200, env.now);
+    expect(state().totalMl, 0);
+
+    IsolateNameServer.lookupPortByName(drinksChangedPort)!.send(null);
+    await pumpEventQueue();
+
+    expect(state().totalMl, 200);
+  });
+
+  test('refresh after midnight shows 0 ml', () async {
+    await viewModel().add(300);
+
+    env.now = DateTime(2026, 12, 30, 0, 1);
+    await viewModel().refresh();
+
+    expect(state().totalMl, 0);
+    expect(state().entries, isEmpty);
+  });
+}

@@ -1,0 +1,100 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/app.dart';
+import 'package:just_gulp/domain/reminder_schedule.dart';
+
+import '../testing/test_environment.dart';
+
+void main() {
+  const notificationsOff = 'As notificações estão desligadas';
+  const mayBeLate = 'Os lembretes podem atrasar';
+  late TestEnvironment env;
+
+  setUp(() => env = TestEnvironment());
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(overrides: env.overrides, child: const JustGulpApp()),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> returnToForeground(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('opening schedules reminders and summaries', (tester) async {
+    await pumpApp(tester);
+
+    expect(env.notifications.scheduled.length, 15 + 7);
+    expect(find.text(notificationsOff), findsNothing);
+    expect(find.text(mayBeLate), findsNothing);
+  });
+
+  testWidgets(
+    'denied notifications shows banner and drinks can still be added',
+    (tester) async {
+      env.notifications.notifications = false;
+      await pumpApp(tester);
+
+      expect(env.notifications.notificationRequests, 1);
+      expect(find.text(notificationsOff), findsOneWidget);
+      await tester.tap(find.text('Abrir configurações'));
+      expect(env.notifications.settingsOpened, 1);
+
+      await tester.tap(find.text('200 ml'));
+      await tester.pumpAndSettle();
+      expect(env.drinks.entries.single.amountMl, 200);
+    },
+  );
+
+  testWidgets(
+    'returning to foreground picks up granted exact alarms and new drinks',
+    (tester) async {
+      env.notifications.exactAlarms = false;
+      await pumpApp(tester);
+      expect(find.text(mayBeLate), findsOneWidget);
+      await tester.tap(find.text('Permitir'));
+      expect(env.notifications.exactAlarmRequests, 1);
+
+      env.notifications.exactAlarms = true;
+      env.notifications.scheduled.clear();
+      await env.drinks.add(300, env.now);
+      await returnToForeground(tester);
+
+      expect(find.text(mayBeLate), findsNothing);
+      expect(env.notifications.scheduled.length, 15 + 7);
+      expect(
+        env.notifications.scheduled[summaryId(env.now)]!.body,
+        'Você bebeu 300 ml hoje.',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('today-total')),
+          matching: find.text('300 ml'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('settings open from the today screen', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quantidade padrão'), findsOneWidget);
+  });
+}

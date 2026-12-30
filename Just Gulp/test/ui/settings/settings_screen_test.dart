@@ -1,0 +1,84 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/ui/settings/widgets/settings_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/test_environment.dart';
+
+void main() {
+  late TestEnvironment env;
+
+  Future<void> pumpScreen(
+    WidgetTester tester, [
+    ReminderSettings settings = const ReminderSettings(),
+  ]) async {
+    env = TestEnvironment(settings: settings);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: env.overrides,
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the current settings', (tester) async {
+    await pumpScreen(tester);
+
+    for (final text in ['08:00', '22:00', '1 h', '200 ml', '21:00']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+  });
+
+  testWidgets('interval can be changed', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Intervalo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 h 30'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 h 30'), findsOneWidget);
+    expect(env.settings.settings.intervalMinutes, 90);
+  });
+
+  testWidgets('default amount can be changed', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Quantidade padrão'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '350');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('350 ml'), findsOneWidget);
+    expect(env.settings.settings.defaultAmountMl, 350);
+  });
+
+  testWidgets('reminders can be turned off', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(env.settings.settings.enabled, isFalse);
+  });
+
+  testWidgets('start after end shows an error and keeps the old value', (
+    tester,
+  ) async {
+    const settings = ReminderSettings(startMinutes: 480, endMinutes: 540);
+    await pumpScreen(tester, settings);
+
+    await tester.tap(find.text('Início'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '10');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('O início precisa ser antes do fim'), findsOneWidget);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(env.settings.settings, settings);
+  });
+}

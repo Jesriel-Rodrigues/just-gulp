@@ -1,0 +1,30 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/repositories/drink_repository.dart';
+import '../data/repositories/reminder_repository.dart';
+import '../data/repositories/settings_repository.dart';
+import '../data/services/database_service.dart';
+import '../data/services/local_notification_service.dart';
+import '../data/services/notification_service.dart';
+import '../notifications/background_entry.dart';
+
+final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
+
+final notificationServiceProvider = Provider<NotificationService>(
+  (_) => LocalNotificationService(
+    onBackgroundResponse: onBackgroundNotificationResponse,
+  ),
+);
+
+final drinkRepositoryProvider = Provider<DrinkRepository>(
+  (_) => SqliteDrinkRepository(DatabaseService()),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (_) => PrefsSettingsRepository(SharedPreferencesAsync()),
+);
+
+final reminderRepositoryProvider = Provider<ReminderRepository>(
+  (ref) => ReminderRepository(ref.watch(notificationServiceProvider)),
+);

@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/ui/today/widgets/today_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/test_environment.dart';
+
+void main() {
+  late TestEnvironment env;
+
+  setUp(() => env = TestEnvironment());
+
+  Future<void> pumpScreen(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: env.overrides,
+        child: const MaterialApp(home: TodayScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder total(String text) => find.descendant(
+    of: find.byKey(const Key('today-total')),
+    matching: find.text(text),
+  );
+
+  Future<void> submitOther(
+    WidgetTester tester,
+    String text, {
+    bool liters = false,
+  }) async {
+    await tester.tap(find.text('Outra quantidade'));
+    await tester.pumpAndSettle();
+    if (liters) {
+      await tester.tap(find.text('L'));
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(find.byType(TextField), text);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows an empty day', (tester) async {
+    await pumpScreen(tester);
+
+    expect(total('0 ml'), findsOneWidget);
+    expect(find.text('Nenhum registro hoje'), findsOneWidget);
+  });
+
+  testWidgets('quick button adds an entry with its time', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, '300 ml'));
+    await tester.pumpAndSettle();
+
+    expect(total('300 ml'), findsOneWidget);
+    expect(find.text('15:30'), findsOneWidget);
+    expect(find.text('Nenhum registro hoje'), findsNothing);
+  });
+
+  testWidgets('other amount accepts liters with comma', (tester) async {
+    await pumpScreen(tester);
+
+    await submitOther(tester, '1,5', liters: true);
+
+    expect(total('1,5 L'), findsOneWidget);
+    expect(env.drinks.entries.single.amountMl, 1500);
+  });
+
+  testWidgets('invalid amount shows an error and saves nothing', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await submitOther(tester, 'abc');
+
+    expect(find.text('Informe de 1 ml a 5 L'), findsOneWidget);
+    expect(env.drinks.entries, isEmpty);
+  });
+
+  testWidgets('delete button removes the entry', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+    expect(total('500 ml'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+
+    expect(total('0 ml'), findsOneWidget);
+    expect(env.drinks.entries, isEmpty);
+  });
+
+  testWidgets('fits a small screen with large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await env.drinks.add(500, env.now);
+
+    await pumpScreen(tester);
+
+    expect(tester.takeException(), isNull);
+  });
+}

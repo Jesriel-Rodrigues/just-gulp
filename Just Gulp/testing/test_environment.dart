@@ -1,0 +1,24 @@
+import 'package:flutter_riverpod/misc.dart';
+import 'package:just_gulp/config/providers.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
+
+import 'fakes/fake_notification_service.dart';
+import 'fakes/fake_repositories.dart';
+
+/// Fakes shared by the UI tests, with a clock the test can move.
+class TestEnvironment {
+  TestEnvironment({ReminderSettings settings = const ReminderSettings()})
+    : settings = FakeSettingsRepository(settings);
+
+  DateTime now = DateTime(2026, 12, 29, 15, 30);
+  final drinks = FakeDrinkRepository();
+  final FakeSettingsRepository settings;
+  final notifications = FakeNotificationService();
+
+  List<Override> get overrides => [
+    clockProvider.overrideWithValue(() => now),
+    drinkRepositoryProvider.overrideWithValue(drinks),
+    settingsRepositoryProvider.overrideWithValue(settings),
+    notificationServiceProvider.overrideWithValue(notifications),
+  ];
+}

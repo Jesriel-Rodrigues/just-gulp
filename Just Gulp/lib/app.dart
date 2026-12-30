@@ -1,0 +1,64 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'config/providers.dart';
+import 'notifications/reminder_sync.dart';
+import 'routing/router.dart';
+import 'ui/core/permission_banner.dart';
+import 'ui/core/theme.dart';
+import 'ui/today/view_models/today_view_model.dart';
+
+class JustGulpApp extends ConsumerStatefulWidget {
+  const JustGulpApp({super.key});
+
+  @override
+  ConsumerState<JustGulpApp> createState() => _JustGulpAppState();
+}
+
+class _JustGulpAppState extends ConsumerState<JustGulpApp> {
+  final _router = createRouter();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_refresh()));
+    unawaited(_start());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _router.dispose();
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    final notifications = ref.read(notificationServiceProvider);
+    await ref.read(reminderSyncProvider).syncAll();
+    if (!await notifications.notificationsAllowed()) {
+      await notifications.requestNotifications();
+      if (mounted) ref.invalidate(permissionStateProvider);
+    }
+  }
+
+  /// The day, the permissions or the drinks may have changed while away.
+  Future<void> _refresh() async {
+    ref.invalidate(permissionStateProvider);
+    await ref.read(todayViewModelProvider.notifier).refresh();
+    await ref.read(reminderSyncProvider).syncAll();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: 'Just Gulp',
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    locale: const Locale('pt', 'BR'),
+    supportedLocales: const [Locale('pt', 'BR')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    routerConfig: _router,
+  );
+}

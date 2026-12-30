@@ -1,0 +1,129 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../domain/models/drink_entry.dart';
+import '../../../domain/volume.dart';
+import '../../core/amount_dialog.dart';
+import '../../core/permission_banner.dart';
+import '../../core/time_format.dart';
+import '../view_models/today_view_model.dart';
+
+const _quickAmounts = [200, 300, 500];
+
+class TodayScreen extends ConsumerWidget {
+  const TodayScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayViewModelProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Hoje'),
+        actions: [
+          IconButton(
+            tooltip: 'Configurações',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: switch (today) {
+          AsyncValue(:final value?) => _TodayContent(value),
+          AsyncError() => const Center(
+            child: Text('Não foi possível carregar os registros'),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ),
+    );
+  }
+}
+
+class _TodayContent extends ConsumerWidget {
+  const _TodayContent(this.today);
+
+  final TodayState today;
+
+  Future<void> _addOther(BuildContext context, WidgetRef ref) async {
+    final viewModel = ref.read(todayViewModelProvider.notifier);
+    final amount = await showAmountDialog(context);
+    if (amount != null) await viewModel.add(amount);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewModel = ref.read(todayViewModelProvider.notifier);
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const PermissionBanner(),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32),
+          child: Column(
+            key: const Key('today-total'),
+            children: [
+              FittedBox(
+                child: Text(
+                  formatVolume(today.totalMl),
+                  style: theme.textTheme.displayLarge?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+              const Text('de água hoje'),
+            ],
+          ),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final amount in _quickAmounts)
+              FilledButton.tonal(
+                style: FilledButton.styleFrom(minimumSize: const Size(96, 48)),
+                onPressed: () => viewModel.add(amount),
+                child: Text(formatVolume(amount)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48)),
+            onPressed: () => _addOther(context, ref),
+            child: const Text('Outra quantidade'),
+          ),
+        ),
+        const SizedBox(height: 24),
+        if (today.entries.isEmpty)
+          const Center(child: Text('Nenhum registro hoje'))
+        else
+          for (final entry in today.entries)
+            _EntryTile(entry, onDelete: () => viewModel.delete(entry.id)),
+      ],
+    );
+  }
+}
+
+class _EntryTile extends StatelessWidget {
+  const _EntryTile(this.entry, {required this.onDelete});
+
+  final DrinkEntry entry;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: const Icon(Icons.water_drop_outlined),
+    title: Text(formatVolume(entry.amountMl)),
+    subtitle: Text(formatTime(entry.createdAt)),
+    trailing: IconButton(
+      tooltip: 'Apagar registro',
+      icon: const Icon(Icons.close),
+      onPressed: onDelete,
+    ),
+  );
+}

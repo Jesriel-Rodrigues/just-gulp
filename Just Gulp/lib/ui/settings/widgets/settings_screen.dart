@@ -1,0 +1,176 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../domain/models/reminder_settings.dart';
+import '../../../domain/volume.dart';
+import '../../core/amount_dialog.dart';
+import '../../core/time_format.dart';
+import '../view_models/settings_view_model.dart';
+
+String _formatInterval(int minutes) => switch ((minutes ~/ 60, minutes % 60)) {
+  (0, final rest) => '$rest min',
+  (final hours, 0) => '$hours h',
+  (final hours, final rest) => '$hours h $rest',
+};
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: AppBar(title: const Text('Configurações')),
+    body: SafeArea(
+      child: switch (ref.watch(settingsViewModelProvider)) {
+        AsyncValue(:final value?) => _SettingsList(value),
+        AsyncError() => const Center(
+          child: Text('Não foi possível carregar as configurações'),
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    ),
+  );
+}
+
+class _SettingsList extends ConsumerWidget {
+  const _SettingsList(this.settings);
+
+  final ReminderSettings settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewModel = ref.read(settingsViewModelProvider.notifier);
+
+    Future<void> changeTime(
+      int current,
+      ReminderSettings Function(int minutes) apply,
+    ) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final minutes = await _pickTime(context, current);
+      if (minutes == null) return;
+      if (!await viewModel.updateSettings(apply(minutes))) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('O início precisa ser antes do fim')),
+          );
+      }
+    }
+
+    return ListView(
+      children: [
+        SwitchListTile(
+          title: const Text('Lembretes'),
+          value: settings.enabled,
+          onChanged: (enabled) =>
+              viewModel.updateSettings(settings.copyWith(enabled: enabled)),
+        ),
+        _SettingTile(
+          title: 'Início',
+          value: formatMinutes(settings.startMinutes),
+          enabled: settings.enabled,
+          onTap: () => changeTime(
+            settings.startMinutes,
+            (minutes) => settings.copyWith(startMinutes: minutes),
+          ),
+        ),
+        _SettingTile(
+          title: 'Fim',
+          value: formatMinutes(settings.endMinutes),
+          enabled: settings.enabled,
+          onTap: () => changeTime(
+            settings.endMinutes,
+            (minutes) => settings.copyWith(endMinutes: minutes),
+          ),
+        ),
+        _SettingTile(
+          title: 'Intervalo',
+          value: _formatInterval(settings.intervalMinutes),
+          enabled: settings.enabled,
+          onTap: () async {
+            final interval = await _pickInterval(context);
+            if (interval == null) return;
+            await viewModel.updateSettings(
+              settings.copyWith(intervalMinutes: interval),
+            );
+          },
+        ),
+        _SettingTile(
+          title: 'Quantidade padrão',
+          subtitle: 'Usada no botão "Bebi" da notificação',
+          value: formatVolume(settings.defaultAmountMl),
+          onTap: () async {
+            final amount = await showAmountDialog(
+              context,
+              initialMl: settings.defaultAmountMl,
+            );
+            if (amount == null) return;
+            await viewModel.updateSettings(
+              settings.copyWith(defaultAmountMl: amount),
+            );
+          },
+        ),
+        _SettingTile(
+          title: 'Resumo do dia',
+          value: formatMinutes(settings.summaryMinutes),
+          onTap: () => changeTime(
+            settings.summaryMinutes,
+            (minutes) => settings.copyWith(summaryMinutes: minutes),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Future<int?> _pickTime(BuildContext context, int current) async {
+  final time = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    initialEntryMode: TimePickerEntryMode.input,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
+  );
+  return time == null ? null : time.hour * 60 + time.minute;
+}
+
+Future<int?> _pickInterval(BuildContext context) => showDialog<int>(
+  context: context,
+  builder: (context) => SimpleDialog(
+    title: const Text('Avisar a cada'),
+    children: [
+      for (final interval in allowedIntervals)
+        SimpleDialogOption(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          onPressed: () => Navigator.of(context).pop(interval),
+          child: Text(_formatInterval(interval)),
+        ),
+    ],
+  ),
+);
+
+class _SettingTile extends StatelessWidget {
+  const _SettingTile({
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.subtitle,
+    this.enabled = true,
+  });
+
+  final String title;
+  final String value;
+  final String? subtitle;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(title),
+    subtitle: subtitle == null ? null : Text(subtitle!),
+    trailing: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+    enabled: enabled,
+    onTap: onTap,
+  );
+}
