@@ -4,15 +4,19 @@ import '../../domain/volume.dart';
 import 'pressable.dart';
 
 /// Asks for an amount and returns it in ml, or null when cancelled.
-Future<int?> showAmountDialog(BuildContext context, {int? initialMl}) =>
-    showDialog<int>(
-      context: context,
-      builder: (_) => _AmountDialog(initialMl: initialMl),
-    );
+Future<int?> showAmountDialog(
+  BuildContext context, {
+  int? initialMl,
+  String title = 'Quantidade',
+}) => showDialog<int>(
+  context: context,
+  builder: (_) => _AmountDialog(title: title, initialMl: initialMl),
+);
 
 class _AmountDialog extends StatefulWidget {
-  const _AmountDialog({this.initialMl});
+  const _AmountDialog({required this.title, this.initialMl});
 
+  final String title;
   final int? initialMl;
 
   @override
@@ -43,7 +47,7 @@ class _AmountDialogState extends State<_AmountDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Quantidade'),
+    title: Text(widget.title),
     scrollable: true,
     content: Column(
       mainAxisSize: MainAxisSize.min,

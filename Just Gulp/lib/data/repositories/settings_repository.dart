@@ -22,6 +22,7 @@ class PrefsSettingsRepository implements SettingsRepository {
   static const _interval = 'intervalMinutes';
   static const _defaultAmount = 'defaultAmountMl';
   static const _summary = 'summaryMinutes';
+  static const _dailyGoal = 'dailyGoalMl';
 
   @override
   Future<ReminderSettings> load() async {
@@ -35,6 +36,7 @@ class PrefsSettingsRepository implements SettingsRepository {
       defaultAmountMl:
           await _prefs.getInt(_defaultAmount) ?? defaults.defaultAmountMl,
       summaryMinutes: await _prefs.getInt(_summary) ?? defaults.summaryMinutes,
+      dailyGoalMl: await _prefs.getInt(_dailyGoal) ?? defaults.dailyGoalMl,
     );
     return settings.isValid ? settings : defaults;
   }
@@ -48,5 +50,6 @@ class PrefsSettingsRepository implements SettingsRepository {
     await _prefs.setInt(_interval, settings.intervalMinutes);
     await _prefs.setInt(_defaultAmount, settings.defaultAmountMl);
     await _prefs.setInt(_summary, settings.summaryMinutes);
+    await _prefs.setInt(_dailyGoal, settings.dailyGoalMl);
   }
 }

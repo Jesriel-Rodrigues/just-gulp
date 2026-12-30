@@ -26,7 +26,7 @@ void main() {
   testWidgets('shows the current settings', (tester) async {
     await pumpScreen(tester);
 
-    for (final text in ['08:00', '22:00', '1 h', '200 ml', '21:00']) {
+    for (final text in ['08:00', '22:00', '1 h', '200 ml', '2 L', '21:00']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
   });
@@ -54,6 +54,19 @@ void main() {
 
     expect(find.text('350 ml'), findsOneWidget);
     expect(env.settings.settings.defaultAmountMl, 350);
+  });
+
+  testWidgets('daily goal can be changed', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Meta diária'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '2500');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2,5 L'), findsOneWidget);
+    expect(env.settings.settings.dailyGoalMl, 2500);
   });
 
   testWidgets('reminders can be turned off', (tester) async {

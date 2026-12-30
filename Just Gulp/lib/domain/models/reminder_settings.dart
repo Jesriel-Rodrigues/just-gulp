@@ -19,6 +19,7 @@ abstract class ReminderSettings with _$ReminderSettings {
     @Default(60) int intervalMinutes,
     @Default(200) int defaultAmountMl,
     @Default(1260) int summaryMinutes,
+    @Default(2000) int dailyGoalMl,
   }) = _ReminderSettings;
 
   bool get isValid =>
@@ -27,6 +28,7 @@ abstract class ReminderSettings with _$ReminderSettings {
       endMinutes < _minutesPerDay &&
       allowedIntervals.contains(intervalMinutes) &&
       isValidAmount(defaultAmountMl) &&
+      isValidAmount(dailyGoalMl) &&
       // A summary right after midnight would describe a day just begun.
       summaryMinutes > startMinutes &&
       summaryMinutes < _minutesPerDay;

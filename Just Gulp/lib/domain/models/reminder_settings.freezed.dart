@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ReminderSettings {
 
- bool get enabled; int get startMinutes; int get endMinutes; int get intervalMinutes; int get defaultAmountMl; int get summaryMinutes;
+ bool get enabled; int get startMinutes; int get endMinutes; int get intervalMinutes; int get defaultAmountMl; int get summaryMinutes; int get dailyGoalMl;
 /// Create a copy of ReminderSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ReminderSettingsCopyWith<ReminderSettings> get copyWith => _$ReminderSettingsCo
 @override
 bool operator ==(Object other) {
   final _this = this as ReminderSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReminderSettings&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.startMinutes, _this.startMinutes) || other.startMinutes == _this.startMinutes)&&(identical(other.endMinutes, _this.endMinutes) || other.endMinutes == _this.endMinutes)&&(identical(other.intervalMinutes, _this.intervalMinutes) || other.intervalMinutes == _this.intervalMinutes)&&(identical(other.defaultAmountMl, _this.defaultAmountMl) || other.defaultAmountMl == _this.defaultAmountMl)&&(identical(other.summaryMinutes, _this.summaryMinutes) || other.summaryMinutes == _this.summaryMinutes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReminderSettings&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.startMinutes, _this.startMinutes) || other.startMinutes == _this.startMinutes)&&(identical(other.endMinutes, _this.endMinutes) || other.endMinutes == _this.endMinutes)&&(identical(other.intervalMinutes, _this.intervalMinutes) || other.intervalMinutes == _this.intervalMinutes)&&(identical(other.defaultAmountMl, _this.defaultAmountMl) || other.defaultAmountMl == _this.defaultAmountMl)&&(identical(other.summaryMinutes, _this.summaryMinutes) || other.summaryMinutes == _this.summaryMinutes)&&(identical(other.dailyGoalMl, _this.dailyGoalMl) || other.dailyGoalMl == _this.dailyGoalMl));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ReminderSettings;
-  return Object.hash(runtimeType,_this.enabled,_this.startMinutes,_this.endMinutes,_this.intervalMinutes,_this.defaultAmountMl,_this.summaryMinutes);
+  return Object.hash(runtimeType,_this.enabled,_this.startMinutes,_this.endMinutes,_this.intervalMinutes,_this.defaultAmountMl,_this.summaryMinutes,_this.dailyGoalMl);
 }
 
 @override
 String toString() {
   final _this = this as ReminderSettings;
-  return 'ReminderSettings(enabled: ${_this.enabled}, startMinutes: ${_this.startMinutes}, endMinutes: ${_this.endMinutes}, intervalMinutes: ${_this.intervalMinutes}, defaultAmountMl: ${_this.defaultAmountMl}, summaryMinutes: ${_this.summaryMinutes})';
+  return 'ReminderSettings(enabled: ${_this.enabled}, startMinutes: ${_this.startMinutes}, endMinutes: ${_this.endMinutes}, intervalMinutes: ${_this.intervalMinutes}, defaultAmountMl: ${_this.defaultAmountMl}, summaryMinutes: ${_this.summaryMinutes}, dailyGoalMl: ${_this.dailyGoalMl})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ReminderSettingsCopyWith<$Res>  {
   factory $ReminderSettingsCopyWith(ReminderSettings value, $Res Function(ReminderSettings) _then) = _$ReminderSettingsCopyWithImpl;
 @useResult
 $Res call({
- bool enabled, int startMinutes, int endMinutes, int intervalMinutes, int defaultAmountMl, int summaryMinutes
+ bool enabled, int startMinutes, int endMinutes, int intervalMinutes, int defaultAmountMl, int summaryMinutes, int dailyGoalMl
 });
 
 
@@ -68,7 +68,7 @@ class _$ReminderSettingsCopyWithImpl<$Res>
 
 /// Create a copy of ReminderSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? startMinutes = null,Object? endMinutes = null,Object? intervalMinutes = null,Object? defaultAmountMl = null,Object? summaryMinutes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? startMinutes = null,Object? endMinutes = null,Object? intervalMinutes = null,Object? defaultAmountMl = null,Object? summaryMinutes = null,Object? dailyGoalMl = null,}) {
   return _then(ReminderSettings(
 enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,startMinutes: null == startMinutes ? _self.startMinutes : startMinutes // ignore: cast_nullable_to_non_nullable
@@ -76,6 +76,7 @@ as int,endMinutes: null == endMinutes ? _self.endMinutes : endMinutes // ignore:
 as int,intervalMinutes: null == intervalMinutes ? _self.intervalMinutes : intervalMinutes // ignore: cast_nullable_to_non_nullable
 as int,defaultAmountMl: null == defaultAmountMl ? _self.defaultAmountMl : defaultAmountMl // ignore: cast_nullable_to_non_nullable
 as int,summaryMinutes: null == summaryMinutes ? _self.summaryMinutes : summaryMinutes // ignore: cast_nullable_to_non_nullable
+as int,dailyGoalMl: null == dailyGoalMl ? _self.dailyGoalMl : dailyGoalMl // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  int startMinutes,  int endMinutes,  int intervalMinutes,  int defaultAmountMl,  int summaryMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  int startMinutes,  int endMinutes,  int intervalMinutes,  int defaultAmountMl,  int summaryMinutes,  int dailyGoalMl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReminderSettings() when $default != null:
-return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.intervalMinutes,_that.defaultAmountMl,_that.summaryMinutes);case _:
+return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.intervalMinutes,_that.defaultAmountMl,_that.summaryMinutes,_that.dailyGoalMl);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.interval
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  int startMinutes,  int endMinutes,  int intervalMinutes,  int defaultAmountMl,  int summaryMinutes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  int startMinutes,  int endMinutes,  int intervalMinutes,  int defaultAmountMl,  int summaryMinutes,  int dailyGoalMl)  $default,) {final _that = this;
 switch (_that) {
 case _ReminderSettings():
-return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.intervalMinutes,_that.defaultAmountMl,_that.summaryMinutes);case _:
+return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.intervalMinutes,_that.defaultAmountMl,_that.summaryMinutes,_that.dailyGoalMl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.interval
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  int startMinutes,  int endMinutes,  int intervalMinutes,  int defaultAmountMl,  int summaryMinutes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  int startMinutes,  int endMinutes,  int intervalMinutes,  int defaultAmountMl,  int summaryMinutes,  int dailyGoalMl)?  $default,) {final _that = this;
 switch (_that) {
 case _ReminderSettings() when $default != null:
-return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.intervalMinutes,_that.defaultAmountMl,_that.summaryMinutes);case _:
+return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.intervalMinutes,_that.defaultAmountMl,_that.summaryMinutes,_that.dailyGoalMl);case _:
   return null;
 
 }
@@ -217,7 +218,7 @@ return $default(_that.enabled,_that.startMinutes,_that.endMinutes,_that.interval
 
 
 class _ReminderSettings extends ReminderSettings {
-  const _ReminderSettings({this.enabled = true, this.startMinutes = 480, this.endMinutes = 1320, this.intervalMinutes = 60, this.defaultAmountMl = 200, this.summaryMinutes = 1260}): super._();
+  const _ReminderSettings({this.enabled = true, this.startMinutes = 480, this.endMinutes = 1320, this.intervalMinutes = 60, this.defaultAmountMl = 200, this.summaryMinutes = 1260, this.dailyGoalMl = 2000}): super._();
   
 
 @override@JsonKey() final  bool enabled;
@@ -226,6 +227,7 @@ class _ReminderSettings extends ReminderSettings {
 @override@JsonKey() final  int intervalMinutes;
 @override@JsonKey() final  int defaultAmountMl;
 @override@JsonKey() final  int summaryMinutes;
+@override@JsonKey() final  int dailyGoalMl;
 
 /// Create a copy of ReminderSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +239,18 @@ _$ReminderSettingsCopyWith<_ReminderSettings> get copyWith => __$ReminderSetting
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReminderSettings&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.startMinutes, startMinutes) || other.startMinutes == startMinutes)&&(identical(other.endMinutes, endMinutes) || other.endMinutes == endMinutes)&&(identical(other.intervalMinutes, intervalMinutes) || other.intervalMinutes == intervalMinutes)&&(identical(other.defaultAmountMl, defaultAmountMl) || other.defaultAmountMl == defaultAmountMl)&&(identical(other.summaryMinutes, summaryMinutes) || other.summaryMinutes == summaryMinutes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReminderSettings&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.startMinutes, startMinutes) || other.startMinutes == startMinutes)&&(identical(other.endMinutes, endMinutes) || other.endMinutes == endMinutes)&&(identical(other.intervalMinutes, intervalMinutes) || other.intervalMinutes == intervalMinutes)&&(identical(other.defaultAmountMl, defaultAmountMl) || other.defaultAmountMl == defaultAmountMl)&&(identical(other.summaryMinutes, summaryMinutes) || other.summaryMinutes == summaryMinutes)&&(identical(other.dailyGoalMl, dailyGoalMl) || other.dailyGoalMl == dailyGoalMl));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,enabled,startMinutes,endMinutes,intervalMinutes,defaultAmountMl,summaryMinutes);
+    return Object.hash(runtimeType,enabled,startMinutes,endMinutes,intervalMinutes,defaultAmountMl,summaryMinutes,dailyGoalMl);
 }
 
 @override
 String toString() {
-    return 'ReminderSettings(enabled: $enabled, startMinutes: $startMinutes, endMinutes: $endMinutes, intervalMinutes: $intervalMinutes, defaultAmountMl: $defaultAmountMl, summaryMinutes: $summaryMinutes)';
+    return 'ReminderSettings(enabled: $enabled, startMinutes: $startMinutes, endMinutes: $endMinutes, intervalMinutes: $intervalMinutes, defaultAmountMl: $defaultAmountMl, summaryMinutes: $summaryMinutes, dailyGoalMl: $dailyGoalMl)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$ReminderSettingsCopyWith<$Res> implements $ReminderSettin
   factory _$ReminderSettingsCopyWith(_ReminderSettings value, $Res Function(_ReminderSettings) _then) = __$ReminderSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- bool enabled, int startMinutes, int endMinutes, int intervalMinutes, int defaultAmountMl, int summaryMinutes
+ bool enabled, int startMinutes, int endMinutes, int intervalMinutes, int defaultAmountMl, int summaryMinutes, int dailyGoalMl
 });
 
 
@@ -276,7 +278,7 @@ class __$ReminderSettingsCopyWithImpl<$Res>
 
 /// Create a copy of ReminderSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? startMinutes = null,Object? endMinutes = null,Object? intervalMinutes = null,Object? defaultAmountMl = null,Object? summaryMinutes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? startMinutes = null,Object? endMinutes = null,Object? intervalMinutes = null,Object? defaultAmountMl = null,Object? summaryMinutes = null,Object? dailyGoalMl = null,}) {
   return _then(_ReminderSettings(
 enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,startMinutes: null == startMinutes ? _self.startMinutes : startMinutes // ignore: cast_nullable_to_non_nullable
@@ -284,6 +286,7 @@ as int,endMinutes: null == endMinutes ? _self.endMinutes : endMinutes // ignore:
 as int,intervalMinutes: null == intervalMinutes ? _self.intervalMinutes : intervalMinutes // ignore: cast_nullable_to_non_nullable
 as int,defaultAmountMl: null == defaultAmountMl ? _self.defaultAmountMl : defaultAmountMl // ignore: cast_nullable_to_non_nullable
 as int,summaryMinutes: null == summaryMinutes ? _self.summaryMinutes : summaryMinutes // ignore: cast_nullable_to_non_nullable
+as int,dailyGoalMl: null == dailyGoalMl ? _self.dailyGoalMl : dailyGoalMl // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

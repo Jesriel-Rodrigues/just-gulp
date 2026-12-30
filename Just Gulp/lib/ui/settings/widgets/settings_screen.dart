@@ -65,6 +65,21 @@ class _SettingsList extends ConsumerWidget {
 
     return ListView(
       children: [
+        _SettingTile(
+          title: 'Meta diária',
+          value: formatVolume(settings.dailyGoalMl),
+          onTap: () async {
+            final goal = await showAmountDialog(
+              context,
+              title: 'Meta diária',
+              initialMl: settings.dailyGoalMl,
+            );
+            if (goal == null) return;
+            await viewModel.updateSettings(
+              settings.copyWith(dailyGoalMl: goal),
+            );
+          },
+        ),
         SwitchListTile(
           title: const Text('Lembretes'),
           value: settings.enabled,

@@ -48,6 +48,14 @@ void main() {
     expect(find.text('Nenhum registro hoje'), findsOneWidget);
   });
 
+  testWidgets('shows how much is missing for the goal', (tester) async {
+    await env.drinks.add(900, env.now);
+    await pumpScreen(tester);
+
+    expect(total('de 2 L'), findsOneWidget);
+    expect(total('faltam 1,1 L'), findsOneWidget);
+  });
+
   testWidgets('quick button adds an entry only after confirming', (
     tester,
   ) async {

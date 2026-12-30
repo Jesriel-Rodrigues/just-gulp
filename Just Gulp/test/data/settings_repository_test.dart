@@ -26,6 +26,7 @@ void main() {
       intervalMinutes: 90,
       defaultAmountMl: 350,
       summaryMinutes: 1230,
+      dailyGoalMl: 2500,
     );
 
     await repository.save(settings);
