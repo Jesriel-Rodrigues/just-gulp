@@ -6,6 +6,9 @@ class FakeNotificationService implements NotificationService {
   final List<int> cancelled = [];
   bool notifications = true;
   bool exactAlarms = true;
+
+  /// Makes scheduling fail, as Android does past its alarm limit.
+  bool failing = false;
   int notificationRequests = 0;
   int exactAlarmRequests = 0;
   int settingsOpened = 0;
@@ -14,8 +17,10 @@ class FakeNotificationService implements NotificationService {
   Future<void> init() async {}
 
   @override
-  Future<void> schedule(ScheduledNotice notice) async =>
-      scheduled[notice.id] = notice;
+  Future<void> schedule(ScheduledNotice notice) async {
+    if (failing) throw StateError('too many alarms');
+    scheduled[notice.id] = notice;
+  }
 
   @override
   Future<void> cancel(int id) async {

@@ -7,6 +7,9 @@ import 'package:just_gulp/domain/models/reminder_settings.dart';
 
 class FakeDrinkRepository implements DrinkRepository {
   final List<DrinkEntry> entries = [];
+
+  /// Makes every change fail, like a full disk would.
+  bool failing = false;
   int _nextId = 1;
 
   static bool _sameDay(DateTime a, DateTime b) =>
@@ -14,14 +17,17 @@ class FakeDrinkRepository implements DrinkRepository {
 
   @override
   Future<DrinkEntry> add(int amountMl, DateTime at) async {
+    if (failing) throw StateError('disk full');
     final entry = DrinkEntry(id: _nextId++, amountMl: amountMl, createdAt: at);
     entries.add(entry);
     return entry;
   }
 
   @override
-  Future<void> delete(int id) async =>
-      entries.removeWhere((entry) => entry.id == id);
+  Future<void> delete(int id) async {
+    if (failing) throw StateError('disk full');
+    entries.removeWhere((entry) => entry.id == id);
+  }
 
   @override
   Future<List<DrinkEntry>> entriesOn(DateTime day) async => [
@@ -39,22 +45,28 @@ class FakeSettingsRepository implements SettingsRepository {
   FakeSettingsRepository([this.settings = const ReminderSettings()]);
 
   ReminderSettings settings;
+  bool failing = false;
 
   @override
   Future<ReminderSettings> load() async => settings;
 
   @override
-  Future<void> save(ReminderSettings settings) async =>
-      this.settings = settings;
+  Future<void> save(ReminderSettings settings) async {
+    if (failing) throw StateError('disk full');
+    this.settings = settings;
+  }
 }
 
 class FakePreferencesRepository implements PreferencesRepository {
   AppPreferences preferences = const AppPreferences();
+  bool failing = false;
 
   @override
   Future<AppPreferences> load() async => preferences;
 
   @override
-  Future<void> save(AppPreferences preferences) async =>
-      this.preferences = preferences;
+  Future<void> save(AppPreferences preferences) async {
+    if (failing) throw StateError('disk full');
+    this.preferences = preferences;
+  }
 }

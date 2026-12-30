@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/providers.dart';
 import '../../domain/models/app_preferences.dart';
+import 'report_failure.dart';
 
 final preferencesProvider =
     AsyncNotifierProvider<PreferencesViewModel, AppPreferences>(
@@ -13,8 +14,16 @@ class PreferencesViewModel extends AsyncNotifier<AppPreferences> {
   Future<AppPreferences> build() =>
       ref.watch(preferencesRepositoryProvider).load();
 
-  Future<void> save(AppPreferences next) async {
+  /// Returns false, going back to what is stored, when saving fails.
+  Future<bool> save(AppPreferences next) async {
     state = AsyncData(next);
-    await ref.read(preferencesRepositoryProvider).save(next);
+    try {
+      await ref.read(preferencesRepositoryProvider).save(next);
+      return true;
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      ref.invalidateSelf();
+      return false;
+    }
   }
 }

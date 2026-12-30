@@ -164,6 +164,51 @@ void main() {
     expect(find.text('Desfazer'), findsNothing);
   });
 
+  testWidgets('says so when a drink cannot be saved', (tester) async {
+    await pumpScreen(tester);
+    env.drinks.failing = true;
+
+    await submitOther(tester, '300');
+
+    expect(
+      find.text('Não foi possível salvar. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(total('0 ml'), findsOneWidget);
+  });
+
+  testWidgets('says so when an entry cannot be deleted', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+    env.drinks.failing = true;
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Não foi possível apagar. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Desfazer'), findsNothing);
+    expect(total('500 ml'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a saved drink is not reported as lost when only the notices fail',
+    (tester) async {
+      await pumpScreen(tester);
+      env.notifications.failing = true;
+
+      await submitOther(tester, '300');
+
+      expect(total('300 ml'), findsOneWidget);
+      expect(
+        find.text('Água registrada, mas os avisos não foram atualizados.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('fits a small screen with large text', (tester) async {
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;

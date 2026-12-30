@@ -15,3 +15,6 @@ void showMessage(
       persist: false,
     ),
   );
+
+const saveFailed = 'Não foi possível salvar. Tente de novo.';
+const deleteFailed = 'Não foi possível apagar. Tente de novo.';

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/ui/settings/widgets/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,6 +77,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(env.settings.settings.enabled, isFalse);
+  });
+
+  testWidgets('a change that cannot be saved is undone and explained', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    env.settings.failing = true;
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Não foi possível salvar. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+  });
+
+  testWidgets('a look that cannot be saved is undone and explained', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    env.preferences.failing = true;
+
+    await tester.scrollUntilVisible(find.text('Escuro'), 100);
+    await tester.tap(find.text('Escuro'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Não foi possível salvar. Tente de novo.'),
+      findsOneWidget,
+    );
+    final button = find.byType(SegmentedButton<AppTheme>);
+    expect(tester.widget<SegmentedButton<AppTheme>>(button).selected, {
+      AppTheme.system,
+    });
   });
 
   testWidgets('summary before the start shows an error', (tester) async {

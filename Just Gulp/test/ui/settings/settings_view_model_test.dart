@@ -31,7 +31,7 @@ void main() {
       state().copyWith(intervalMinutes: 120, summaryMinutes: 1320),
     );
 
-    expect(accepted, isTrue);
+    expect(accepted, SaveResult.saved);
     expect(env.settings.settings.intervalMinutes, 120);
     expect(reminderCount(), 8);
     final summary = env.notifications.scheduled[summaryId(env.now)]!;
@@ -44,7 +44,7 @@ void main() {
       state().copyWith(startMinutes: 1380),
     );
 
-    expect(accepted, isFalse);
+    expect(accepted, SaveResult.invalid);
     expect(state(), const ReminderSettings());
     expect(env.settings.settings, const ReminderSettings());
     expect(env.notifications.scheduled, isEmpty);

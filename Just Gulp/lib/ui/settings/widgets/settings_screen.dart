@@ -41,24 +41,30 @@ class _SettingsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final viewModel = ref.read(settingsViewModelProvider.notifier);
+    Future<void> save(ReminderSettings next) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final viewModel = ref.read(settingsViewModelProvider.notifier);
+      switch (await viewModel.updateSettings(next)) {
+        case SaveResult.saved:
+          break;
+        case SaveResult.invalid:
+          showMessage(
+            messenger,
+            next.startMinutes >= next.endMinutes
+                ? 'O início precisa ser antes do fim'
+                : 'O resumo precisa ser depois do início',
+          );
+        case SaveResult.failed:
+          showMessage(messenger, saveFailed);
+      }
+    }
 
     Future<void> changeTime(
       int current,
       ReminderSettings Function(int minutes) apply,
     ) async {
-      final messenger = ScaffoldMessenger.of(context);
       final minutes = await _pickTime(context, current);
-      if (minutes == null) return;
-      final next = apply(minutes);
-      if (!await viewModel.updateSettings(next)) {
-        showMessage(
-          messenger,
-          next.startMinutes >= next.endMinutes
-              ? 'O início precisa ser antes do fim'
-              : 'O resumo precisa ser depois do início',
-        );
-      }
+      if (minutes != null) await save(apply(minutes));
     }
 
     return ListView(
@@ -73,16 +79,13 @@ class _SettingsList extends ConsumerWidget {
               initialMl: settings.dailyGoalMl,
             );
             if (goal == null) return;
-            await viewModel.updateSettings(
-              settings.copyWith(dailyGoalMl: goal),
-            );
+            await save(settings.copyWith(dailyGoalMl: goal));
           },
         ),
         SwitchListTile(
           title: const Text('Lembretes'),
           value: settings.enabled,
-          onChanged: (enabled) =>
-              viewModel.updateSettings(settings.copyWith(enabled: enabled)),
+          onChanged: (enabled) => save(settings.copyWith(enabled: enabled)),
         ),
         _SettingTile(
           title: 'Início',
@@ -109,9 +112,7 @@ class _SettingsList extends ConsumerWidget {
           onTap: () async {
             final interval = await _pickInterval(context);
             if (interval == null) return;
-            await viewModel.updateSettings(
-              settings.copyWith(intervalMinutes: interval),
-            );
+            await save(settings.copyWith(intervalMinutes: interval));
           },
         ),
         _SettingTile(
@@ -124,9 +125,7 @@ class _SettingsList extends ConsumerWidget {
               initialMl: settings.defaultAmountMl,
             );
             if (amount == null) return;
-            await viewModel.updateSettings(
-              settings.copyWith(defaultAmountMl: amount),
-            );
+            await save(settings.copyWith(defaultAmountMl: amount));
           },
         ),
         _SettingTile(
@@ -190,9 +189,13 @@ class _ThemeTile extends ConsumerWidget {
             ButtonSegment(value: AppTheme.dark, label: Text('Escuro')),
           ],
           selected: {preferences.theme},
-          onSelectionChanged: (selection) => ref
-              .read(preferencesProvider.notifier)
-              .save(preferences.copyWith(theme: selection.single)),
+          onSelectionChanged: (selection) async {
+            final messenger = ScaffoldMessenger.of(context);
+            final saved = await ref
+                .read(preferencesProvider.notifier)
+                .save(preferences.copyWith(theme: selection.single));
+            if (!saved) showMessage(messenger, saveFailed);
+          },
         ),
       ),
     );

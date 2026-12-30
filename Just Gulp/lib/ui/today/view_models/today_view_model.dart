@@ -4,9 +4,11 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
+import '../../../data/repositories/drink_repository.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../notifications/notification_action_handler.dart';
 import '../../../notifications/reminder_sync.dart';
+import '../../core/report_failure.dart';
 
 class TodayState {
   const TodayState(this.entries);
@@ -15,6 +17,14 @@ class TodayState {
   final List<DrinkEntry> entries;
 
   int get totalMl => entries.fold(0, (total, entry) => total + entry.amountMl);
+}
+
+enum ChangeResult {
+  done,
+
+  /// The drink was changed, but the notices still use the old total.
+  noticesFailed,
+  failed,
 }
 
 final todayViewModelProvider =
@@ -27,26 +37,41 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
     return _load();
   }
 
-  Future<void> add(int amountMl) async {
-    final now = ref.read(clockProvider)();
-    await ref.read(drinkRepositoryProvider).add(amountMl, now);
-    await refresh();
-    await ref.read(reminderSyncProvider).drinkAdded();
-  }
+  DrinkRepository get _drinks => ref.read(drinkRepositoryProvider);
+  ReminderSync get _sync => ref.read(reminderSyncProvider);
 
-  Future<void> delete(int id) async {
-    await ref.read(drinkRepositoryProvider).delete(id);
-    await refresh();
-    await ref.read(reminderSyncProvider).updateTodaySummary();
-  }
+  Future<ChangeResult> add(int amountMl) => _change(
+    () => _drinks.add(amountMl, ref.read(clockProvider)()),
+    _sync.drinkAdded,
+  );
+
+  Future<ChangeResult> delete(int id) =>
+      _change(() => _drinks.delete(id), _sync.updateTodaySummary);
 
   /// Saves a deleted entry again, at the time it was drunk.
-  Future<void> restore(DrinkEntry entry) async {
-    await ref
-        .read(drinkRepositoryProvider)
-        .add(entry.amountMl, entry.createdAt);
-    await refresh();
-    await ref.read(reminderSyncProvider).updateTodaySummary();
+  Future<ChangeResult> restore(DrinkEntry entry) => _change(
+    () => _drinks.add(entry.amountMl, entry.createdAt),
+    _sync.updateTodaySummary,
+  );
+
+  Future<ChangeResult> _change(
+    Future<void> Function() change,
+    Future<void> Function() updateNotices,
+  ) async {
+    try {
+      await change();
+      await refresh();
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      return ChangeResult.failed;
+    }
+    try {
+      await updateNotices();
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      return ChangeResult.noticesFailed;
+    }
+    return ChangeResult.done;
   }
 
   Future<void> refresh() async {

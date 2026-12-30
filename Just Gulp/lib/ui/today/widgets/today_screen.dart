@@ -73,14 +73,29 @@ class _TodayContent extends ConsumerWidget {
     WidgetRef ref,
     int amount,
   ) async {
-    final viewModel = ref.read(todayViewModelProvider.notifier);
-    if (await confirmAmount(context, amount)) await viewModel.add(amount);
+    if (await confirmAmount(context, amount) && context.mounted) {
+      await _add(context, ref, amount);
+    }
   }
 
   Future<void> _addOther(BuildContext context, WidgetRef ref) async {
-    final viewModel = ref.read(todayViewModelProvider.notifier);
     final amount = await showAmountDialog(context);
-    if (amount != null) await viewModel.add(amount);
+    if (amount != null && context.mounted) await _add(context, ref, amount);
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref, int amount) async {
+    final messenger = ScaffoldMessenger.of(context);
+    switch (await ref.read(todayViewModelProvider.notifier).add(amount)) {
+      case ChangeResult.done:
+        break;
+      case ChangeResult.noticesFailed:
+        showMessage(
+          messenger,
+          'Água registrada, mas os avisos não foram atualizados.',
+        );
+      case ChangeResult.failed:
+        showMessage(messenger, saveFailed);
+    }
   }
 
   Future<void> _delete(
@@ -90,13 +105,20 @@ class _TodayContent extends ConsumerWidget {
   ) async {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    await viewModel.delete(entry.id);
+    if (await viewModel.delete(entry.id) == ChangeResult.failed) {
+      showMessage(messenger, deleteFailed);
+      return;
+    }
     showMessage(
       messenger,
       '${formatVolume(entry.amountMl)} apagados',
       action: SnackBarAction(
         label: 'Desfazer',
-        onPressed: () => viewModel.restore(entry),
+        onPressed: () async {
+          if (await viewModel.restore(entry) == ChangeResult.failed) {
+            showMessage(messenger, saveFailed);
+          }
+        },
       ),
     );
   }
