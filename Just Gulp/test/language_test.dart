@@ -25,7 +25,7 @@ void main() {
   Future<void> saveGoal(int ml) => PrefsSettingsRepository(
     SharedPreferencesAsync(),
     Measure.metric,
-  ).save(ReminderSettings(dailyGoalMl: ml));
+  ).save(ReminderSettings(chosenGoalMl: ml));
 
   setUp(() async {
     storage = FakeStorage()..install();
@@ -385,7 +385,7 @@ void main() {
       expect(env.notifications.scheduled, hasLength(15 + 7));
       final result = await container(tester)
           .read(settingsViewModelProvider.notifier)
-          .updateSettings(settings(tester).copyWith(dailyGoalMl: 2500));
+          .updateSettings(settings(tester).copyWith(chosenGoalMl: 2500));
       expect(result, SaveResult.saved);
     });
 
@@ -420,6 +420,126 @@ void main() {
         language: 'en',
         measure: Measure.fluidOunces,
       ));
+    });
+
+    testWidgets('an amount chosen in ml stays chosen when it is round in '
+        'fluid ounces', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      for (final (tile, amount) in [
+        ('Quantidade padrão', '240'),
+        ('Meta diária', '1920'),
+      ]) {
+        await tester.scrollUntilVisible(find.text(tile), -100);
+        await tester.tap(find.text(tile));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), amount);
+        await tester.tap(find.text('Salvar'));
+        await tester.pumpAndSettle();
+      }
+      await choose(tester, 'fl oz');
+
+      await container(tester)
+          .read(settingsViewModelProvider.notifier)
+          .updateSettings(settings(tester).copyWith(intervalMinutes: 90));
+      await choose(tester, 'ml');
+
+      expect(settings(tester).defaultAmountMl, 240);
+      expect(settings(tester).dailyGoalMl, 1920);
+    });
+
+    testWidgets('a dialog left open while the phone changes saves only what '
+        'it asked', (tester) async {
+      env.phoneLocales = const [Locale('en', 'US')];
+      await pumpApp(tester);
+      await openSettings(tester);
+      await tester.tap(find.text('Interval'));
+      await tester.pumpAndSettle();
+
+      env.phoneLocales = const [Locale('pt', 'BR')];
+      tester.binding.handleLocaleChanged();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('30 min'));
+      await tester.pumpAndSettle();
+
+      expect(settings(tester).intervalMinutes, 30);
+      expect(settings(tester).dailyGoalMl, 2000);
+      expect(settings(tester).defaultAmountMl, 200);
+    });
+
+    testWidgets('a button added while the phone changes joins the new ones', (
+      tester,
+    ) async {
+      env.phoneLocales = const [Locale('en', 'US')];
+      await pumpApp(tester);
+      await openSettings(tester);
+      await choose(tester, 'Add');
+
+      env.phoneLocales = const [Locale('pt', 'BR')];
+      tester.binding.handleLocaleChanged();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '20');
+      await tester.tap(find.text('Salvar'));
+      await tester.pumpAndSettle();
+
+      expect((await preferences.load()).quickAmounts, [200, 300, 500, 600]);
+    });
+
+    testWidgets('preferences that could not be read are read again', (
+      tester,
+    ) async {
+      await preferences.save(
+        const AppPreferences(
+          language: LanguageChoice.english,
+          welcomeDone: true,
+        ),
+      );
+      storage.failingReads = true;
+      await pumpApp(tester);
+      expect(find.text('Hoje'), findsOneWidget);
+      storage.failingReads = false;
+      // The background must not take the language of the phone for the chosen.
+      expect(await preferences.loadShown(), isNull);
+
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.text('Today'), findsOneWidget);
+      expect(reminderTitle(), 'Time to drink water');
+      expect((await preferences.loadShown())?.language, 'en');
+    });
+
+    testWidgets('drinking the goal shown on screen reaches it', (tester) async {
+      env.phoneLocales = const [Locale('en', 'US')];
+      await saveGoal(2500);
+      await pumpApp(tester);
+      expect(find.text('of 83.3 fl oz'), findsOneWidget);
+
+      // 80 and 3.3 fl oz.
+      for (final amount in [2400, 99]) {
+        env.shortcuts.onDrink!(amount);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('83.3 fl oz'), findsOneWidget);
+      expect(find.text('Goal reached!'), findsOneWidget);
+      expect(
+        env.notifications.scheduled[summaryId(env.now)]!.body,
+        isNot(contains('of 83.3')),
+      );
+      await tester.tap(find.byIcon(Icons.bar_chart));
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 1'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
   });
 }

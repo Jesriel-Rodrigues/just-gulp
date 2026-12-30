@@ -28,9 +28,9 @@ void main() {
       startMinutes: 420,
       endMinutes: 1200,
       intervalMinutes: 90,
-      defaultAmountMl: 350,
+      chosenAmountMl: 350,
       summaryMinutes: 1230,
-      dailyGoalMl: 2500,
+      chosenGoalMl: 2500,
       stopAtGoal: false,
       skipAfterDrink: false,
     );
@@ -91,7 +91,7 @@ void main() {
 
     test('are replaced by chosen ones in any measure', () async {
       await repository.save(
-        const ReminderSettings(dailyGoalMl: 2500, defaultAmountMl: 250),
+        const ReminderSettings(chosenGoalMl: 2500, chosenAmountMl: 250),
       );
 
       expect(await amountsIn(Measure.metric), (2500, 250));

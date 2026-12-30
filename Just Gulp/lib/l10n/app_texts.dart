@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import '../domain/goal.dart';
 import '../domain/starter_amounts.dart';
 import '../domain/volume.dart';
 import 'app_localizations.dart';
@@ -60,9 +61,12 @@ class AppTexts {
   /// The first letter of the weekday, as in calendars.
   String weekdayLetter(DateTime day) => _date('EEEEE', day);
 
-  String goalLabel(int totalMl, int goalMl) => totalMl >= goalMl
+  String goalLabel(int totalMl, int goalMl) =>
+      goalReached(totalMl, goalMl, measure)
       ? l10n.goalMet
-      : l10n.missingForGoal(volume(goalMl - totalMl));
+      : l10n.missingForGoal(
+          volume(shownMl(goalMl, measure) - shownMl(totalMl, measure)),
+        );
 
   late final reminderPhrases = [
     l10n.phrase1,

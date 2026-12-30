@@ -35,6 +35,10 @@ class PrefsPreferencesRepository implements PreferencesRepository {
   static const _welcomeDone = 'welcomeDone';
   static const _healthConnect = 'healthConnect';
 
+  /// Set once the stored amounts are only those the person chose. Earlier
+  /// versions stored the starting ones too.
+  static const _onlyChosen = 'onlyChosenQuickAmounts';
+
   @override
   Future<AppPreferences> load() async {
     const defaults = AppPreferences();
@@ -44,6 +48,7 @@ class PrefsPreferencesRepository implements PreferencesRepository {
         if (int.tryParse(text) case final amount? when isValidAmount(amount))
           amount,
     ];
+    final onlyChosen = await _prefs.getBool(_onlyChosen) ?? false;
     return AppPreferences(
       theme:
           AppTheme.values.asNameMap()[await _prefs.getString(_theme)] ??
@@ -56,10 +61,10 @@ class PrefsPreferencesRepository implements PreferencesRepository {
       measure:
           MeasureChoice.values.asNameMap()[await _prefs.getString(_measure)] ??
           defaults.measure,
-      // Earlier versions stored the starting ones too.
       quickAmounts:
           amounts.isEmpty ||
-              listEquals(amounts, StarterAmounts.of(Measure.metric).quickMl)
+              !onlyChosen &&
+                  listEquals(amounts, StarterAmounts.of(Measure.metric).quickMl)
           ? null
           : amounts,
       welcomeDone: await _prefs.getBool(_welcomeDone) ?? defaults.welcomeDone,
@@ -82,6 +87,7 @@ class PrefsPreferencesRepository implements PreferencesRepository {
     } else {
       await _prefs.remove(_quickAmounts);
     }
+    await _prefs.setBool(_onlyChosen, true);
   }
 
   @override

@@ -144,6 +144,9 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
 
   /// The day, the permissions or the drinks may have changed while away.
   Future<void> _refresh() async {
+    if (ref.read(preferencesProvider).hasError) {
+      ref.invalidate(preferencesProvider);
+    }
     ref
       ..invalidate(permissionStateProvider)
       ..invalidate(healthConnectedProvider);

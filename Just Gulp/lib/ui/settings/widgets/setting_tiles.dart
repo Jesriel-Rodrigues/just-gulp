@@ -63,7 +63,7 @@ class GoalTile extends ConsumerWidget {
         initialMl: settings.dailyGoalMl,
       );
       if (goal == null || !context.mounted) return;
-      await saveSettings(context, ref, settings.copyWith(dailyGoalMl: goal));
+      await saveSettings(context, ref, settings.withDailyGoal(goal));
     },
   );
 }
@@ -84,11 +84,7 @@ class DefaultAmountTile extends ConsumerWidget {
         initialMl: settings.defaultAmountMl,
       );
       if (amount == null || !context.mounted) return;
-      await saveSettings(
-        context,
-        ref,
-        settings.copyWith(defaultAmountMl: amount),
-      );
+      await saveSettings(context, ref, settings.withDefaultAmount(amount));
     },
   );
 }

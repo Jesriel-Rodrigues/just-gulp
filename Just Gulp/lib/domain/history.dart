@@ -1,3 +1,6 @@
+import 'goal.dart';
+import 'volume.dart';
+
 enum HistoryPeriod { week, month }
 
 DateTime dateOnly(DateTime time) => DateTime(time.year, time.month, time.day);
@@ -43,6 +46,7 @@ class History {
       : (totals.values.reduce((a, b) => a + b) / totals.length / 10).round() *
             10;
 
-  int daysOnGoal(int goalMl) =>
-      totals.values.where((total) => total >= goalMl).length;
+  int daysOnGoal(int goalMl, Measure measure) => totals.values
+      .where((total) => goalReached(total, goalMl, measure))
+      .length;
 }

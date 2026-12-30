@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/domain/history.dart';
+import 'package:just_gulp/domain/volume.dart';
 
 void main() {
   // A Tuesday.
@@ -40,7 +41,7 @@ void main() {
     );
 
     expect(history.averageMl, 1550);
-    expect(history.daysOnGoal(2000), 1);
+    expect(history.daysOnGoal(2000, Measure.metric), 1);
     expect(history.totalOn(DateTime(2026, 12, 27)), 0);
   });
 
@@ -64,6 +65,6 @@ void main() {
     );
 
     expect(history.averageMl, 0);
-    expect(history.daysOnGoal(2000), 0);
+    expect(history.daysOnGoal(2000, Measure.metric), 0);
   });
 }

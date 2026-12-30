@@ -52,7 +52,7 @@ void main() {
 
   test('tells a setting not saved from reminders not updated', () async {
     env.notifications.failing = true;
-    final changed = state().copyWith(dailyGoalMl: 3000);
+    final changed = state().copyWith(chosenGoalMl: 3000);
 
     expect(await viewModel().updateSettings(changed), SaveResult.noticesFailed);
     expect(env.settings.settings.dailyGoalMl, 3000);
@@ -60,7 +60,7 @@ void main() {
 
     env.settings.failing = true;
     expect(
-      await viewModel().updateSettings(changed.copyWith(dailyGoalMl: 1000)),
+      await viewModel().updateSettings(changed.copyWith(chosenGoalMl: 1000)),
       SaveResult.failed,
     );
     await container.read(settingsViewModelProvider.future);
@@ -68,7 +68,7 @@ void main() {
   });
 
   test('changing default amount reschedules with new button amount', () async {
-    await viewModel().updateSettings(state().copyWith(defaultAmountMl: 350));
+    await viewModel().updateSettings(state().copyWith(chosenAmountMl: 350));
 
     expect(env.notifications.scheduled[reminderBaseId]!.drinkAmountMl, 350);
   });

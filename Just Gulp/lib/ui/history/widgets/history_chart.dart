@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/goal.dart';
 import '../../../domain/history.dart';
 import '../../../l10n/app_texts.dart';
 import '../../core/theme.dart';
@@ -55,7 +56,12 @@ class HistoryChart extends StatelessWidget {
                           '${texts.day(day)}: '
                           '${texts.volume(history.totalOn(day))}',
                       height: _plotHeight * history.totalOn(day) / highest,
-                      color: history.totalOn(day) >= goalMl
+                      color:
+                          goalReached(
+                            history.totalOn(day),
+                            goalMl,
+                            texts.measure,
+                          )
                           ? tide.barOnGoal
                           : tide.bar,
                       highlighted: day == selected,

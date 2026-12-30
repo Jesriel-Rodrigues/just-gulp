@@ -32,10 +32,20 @@ String formatVolume(
   return decimals.isEmpty ? '$liters L' : '$liters$decimalSeparator$decimals L';
 }
 
+/// [ml] as precisely as it is shown: exact, or in tenths of a fluid ounce.
+int shownMl(int ml, Measure measure) => switch (measure) {
+  Measure.metric => ml,
+  Measure.fluidOunces => _shownTenths(ml) * _mlPerTenth,
+};
+
 /// Rounds to one decimal, but never down to nothing.
+int _shownTenths(int ml) {
+  final tenths = (ml / _mlPerTenth).round();
+  return tenths == 0 && ml > 0 ? 1 : tenths;
+}
+
 String formatFluidOunces(int ml, String decimalSeparator) {
-  var tenths = (ml / _mlPerTenth).round();
-  if (tenths == 0 && ml > 0) tenths = 1;
+  final tenths = _shownTenths(ml);
   final whole = '${tenths ~/ 10}';
   return tenths % 10 == 0 ? whole : '$whole$decimalSeparator${tenths % 10}';
 }

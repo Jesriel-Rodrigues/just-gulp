@@ -208,7 +208,7 @@ void main() {
 
       service.scheduleCalls.clear();
       await repository.syncReminders(
-        settings.copyWith(defaultAmountMl: 350),
+        settings.copyWith(chosenAmountMl: 350),
         now,
         onlyChanges: true,
       );

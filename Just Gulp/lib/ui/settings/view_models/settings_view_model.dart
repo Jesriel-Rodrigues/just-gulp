@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
+import '../../../config/texts_provider.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../notifications/reminder_sync.dart';
 import '../../core/report_failure.dart';
@@ -24,8 +25,10 @@ class SettingsViewModel extends AsyncNotifier<ReminderSettings> {
   Future<ReminderSettings> build() =>
       ref.watch(settingsRepositoryProvider).load();
 
-  /// Keeps the current settings when [next] is not valid or cannot be saved.
-  Future<SaveResult> updateSettings(ReminderSettings next) async {
+  /// Keeps the current settings when [settings] is not valid or cannot be saved.
+  Future<SaveResult> updateSettings(ReminderSettings settings) async {
+    // A dialog may have been open since before the measure changed.
+    final next = settings.copyWith(measure: ref.read(measureProvider));
     if (!next.isValid) return SaveResult.invalid;
     state = AsyncData(next);
     try {

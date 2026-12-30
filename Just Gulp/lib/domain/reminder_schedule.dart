@@ -1,3 +1,4 @@
+import 'goal.dart';
 import 'models/reminder_settings.dart';
 
 const maxReminders = 48;
@@ -24,7 +25,8 @@ DateTime? quietUntil(
 }) {
   final limits = [
     if (settings.isPausedAt(now)) settings.pausedUntil!,
-    if (settings.stopAtGoal && totalMl >= settings.dailyGoalMl)
+    if (settings.stopAtGoal &&
+        goalReached(totalMl, settings.dailyGoalMl, settings.measure))
       atMinutes(now, 0, addDays: 1),
     if (settings.skipAfterDrink && lastDrinkAt != null)
       lastDrinkAt.add(Duration(minutes: settings.intervalMinutes ~/ 2)),

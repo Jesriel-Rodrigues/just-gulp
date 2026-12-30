@@ -1,3 +1,4 @@
+import '../../domain/goal.dart';
 import '../../domain/models/reminder_settings.dart';
 import '../../domain/reminder_schedule.dart';
 import '../../l10n/app_texts.dart';
@@ -136,9 +137,8 @@ class ReminderRepository {
     title: _texts.l10n.summaryOf(_texts.day(at)),
     body: switch (totalMl) {
       0 => _texts.l10n.summaryEmpty,
-      _ when totalMl >= settings.dailyGoalMl => _texts.l10n.summaryGoalMet(
-        _texts.volume(totalMl),
-      ),
+      _ when goalReached(totalMl, settings.dailyGoalMl, _texts.measure) =>
+        _texts.l10n.summaryGoalMet(_texts.volume(totalMl)),
       _ => _texts.l10n.summaryBelowGoal(
         _texts.volume(totalMl),
         _texts.volume(settings.dailyGoalMl),

@@ -132,7 +132,7 @@ void main() {
     );
     await container
         .read(settingsViewModelProvider.notifier)
-        .updateSettings(env.settings.settings.copyWith(dailyGoalMl: 3000));
+        .updateSettings(env.settings.settings.copyWith(chosenGoalMl: 3000));
     expect(env.homeWidget.shown!.goalMl, 3000);
   });
 
@@ -231,7 +231,7 @@ void main() {
     );
     await container
         .read(settingsViewModelProvider.notifier)
-        .updateSettings(env.settings.settings.copyWith(defaultAmountMl: 350));
+        .updateSettings(env.settings.settings.copyWith(chosenAmountMl: 350));
     await tester.pumpAndSettle();
 
     expect(env.shortcuts.labels.last, 'Bebi 350 ml');

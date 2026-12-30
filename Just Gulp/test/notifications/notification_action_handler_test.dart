@@ -24,7 +24,7 @@ void main() {
     reminders = ReminderRepository(service, ptTexts);
     handler = NotificationActionHandler(
       drinks,
-      FakeSettingsRepository(const ReminderSettings(defaultAmountMl: 250)),
+      FakeSettingsRepository(const ReminderSettings(chosenAmountMl: 250)),
       reminders,
       homeWidget,
     );

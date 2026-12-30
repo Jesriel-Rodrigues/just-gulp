@@ -74,4 +74,14 @@ void main() {
 
     expect(await repository.loadShown(), shown);
   });
+
+  test(
+    'amounts chosen now are kept even when they are starting ones',
+    () async {
+      const chosen = AppPreferences(quickAmounts: [200, 300, 500]);
+      await repository.save(chosen);
+
+      expect(await repository.load(), chosen);
+    },
+  );
 }

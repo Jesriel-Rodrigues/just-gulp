@@ -111,16 +111,21 @@ class _QuickAmountsTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
-    final starter = context.texts.starterQuickAmounts;
-    final amounts = preferences.quickAmounts ?? starter;
+    final amounts =
+        preferences.quickAmounts ?? context.texts.starterQuickAmounts;
 
-    Future<void> save(Iterable<int> next) {
-      final sorted = {...next}.toList()..sort();
+    Future<void> change(Iterable<int> Function(List<int> current) apply) {
+      // Read again, as they may have changed with the dialog open.
+      final preferences = ref.read(preferencesProvider).requireValue;
+      final starter = context.texts.starterQuickAmounts;
+      final next = {...apply(preferences.quickAmounts ?? starter)}.toList()
+        ..sort();
       return _savePreferences(
         context,
         ref,
         preferences.copyWith(
-          quickAmounts: listEquals(sorted, starter) ? null : sorted,
+          // Going back to the starting ones undoes the choice.
+          quickAmounts: listEquals(next, starter) ? null : next,
         ),
       );
     }
@@ -140,7 +145,9 @@ class _QuickAmountsTile extends ConsumerWidget {
                 ),
                 onDeleted: amounts.length == 1
                     ? null
-                    : () => save(amounts.where((other) => other != amount)),
+                    : () => change(
+                        (current) => current.where((other) => other != amount),
+                      ),
               ),
             if (amounts.length < maxQuickAmounts)
               ActionChip(
@@ -149,7 +156,7 @@ class _QuickAmountsTile extends ConsumerWidget {
                 onPressed: () async {
                   final amount = await showAmountDialog(context);
                   if (amount != null && context.mounted) {
-                    await save([...amounts, amount]);
+                    await change((current) => [...current, amount]);
                   }
                 },
               ),

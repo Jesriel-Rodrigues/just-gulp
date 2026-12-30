@@ -8,12 +8,14 @@ import 'today_view_model.dart';
 final streakProvider = FutureProvider<int>((ref) async {
   // Counts again whenever today's drinks or the goal change.
   ref.watch(todayViewModelProvider);
-  final goalMl = await ref.watch(
-    settingsViewModelProvider.selectAsync((settings) => settings.dailyGoalMl),
+  final (goalMl, measure) = await ref.watch(
+    settingsViewModelProvider.selectAsync(
+      (settings) => (settings.dailyGoalMl, settings.measure),
+    ),
   );
   final now = ref.read(clockProvider)();
   final totals = await ref
       .read(drinkRepositoryProvider)
       .dailyTotals(DateTime(2020), now);
-  return goalStreak(totals, goalMl, now);
+  return goalStreak(totals, goalMl, now, measure: measure);
 });

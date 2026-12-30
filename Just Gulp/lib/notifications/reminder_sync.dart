@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
 import '../config/texts_provider.dart';
-import '../data/repositories/settings_repository.dart';
 import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
@@ -26,16 +25,8 @@ class ReminderSync {
 
   /// Fails only when [settings] were not saved. Returns whether the notices
   /// were updated too.
-  Future<bool> saveSettings(ReminderSettings settings) {
-    // The amounts are in the measure of now, which may change while waiting.
+  Future<bool> saveSettings(ReminderSettings settings) => _enqueue(() async {
     final repository = _ref.read(settingsRepositoryProvider);
-    return _enqueue(() => _saveSettings(repository, settings));
-  }
-
-  Future<bool> _saveSettings(
-    SettingsRepository repository,
-    ReminderSettings settings,
-  ) async {
     final previous = await repository.load();
     await repository.save(settings);
     try {
@@ -50,7 +41,7 @@ class ReminderSync {
       reportFailure(error, stack);
       return false;
     }
-  }
+  });
 
   Future<void> drinkAdded() => _enqueue(() async {
     await _ref.read(reminderRepositoryProvider).cancelSnooze();
@@ -86,6 +77,8 @@ class ReminderSync {
   }
 
   Future<void> _saveShown() async {
+    // A language that is only a guess must not replace the last one known.
+    if (!_ref.read(preferencesProvider).hasValue) return;
     final texts = _ref.read(textsProvider);
     try {
       await _ref.read(preferencesRepositoryProvider).saveShown((
