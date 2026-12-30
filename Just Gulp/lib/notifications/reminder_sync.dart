@@ -4,6 +4,7 @@ import '../config/providers.dart';
 import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
+import '../ui/core/report_failure.dart';
 import 'show_on_home_widget.dart';
 
 final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
@@ -20,16 +21,24 @@ class ReminderSync {
 
   Future<void> syncAll() => _enqueue(_syncAll);
 
-  Future<void> saveSettings(ReminderSettings settings) => _enqueue(() async {
+  /// Fails only when [settings] were not saved. Returns whether the notices
+  /// were updated too.
+  Future<bool> saveSettings(ReminderSettings settings) => _enqueue(() async {
     final repository = _ref.read(settingsRepositoryProvider);
     final previous = await repository.load();
     await repository.save(settings);
-    if (settings.summaryMinutes != previous.summaryMinutes) {
-      await _ref
-          .read(reminderRepositoryProvider)
-          .cancelTodaySummary(_ref.read(clockProvider)());
+    try {
+      if (settings.summaryMinutes != previous.summaryMinutes) {
+        await _ref
+            .read(reminderRepositoryProvider)
+            .cancelTodaySummary(_ref.read(clockProvider)());
+      }
+      await _syncAll();
+      return true;
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      return false;
     }
-    await _syncAll();
   });
 
   Future<void> drinkAdded() => _enqueue(() async {
@@ -40,9 +49,9 @@ class ReminderSync {
   /// After any other change to the drinks.
   Future<void> drinksChanged() => _enqueue(_syncToday);
 
-  Future<void> _enqueue(Future<void> Function() task) {
+  Future<T> _enqueue<T>(Future<T> Function() task) {
     final result = _last.then((_) => task());
-    _last = result.catchError((_) {});
+    _last = result.then((_) {}, onError: (_) {});
     return result;
   }
 

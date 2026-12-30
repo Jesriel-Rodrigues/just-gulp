@@ -20,6 +20,8 @@ Future<void> saveSettings(
   switch (await viewModel.updateSettings(next)) {
     case SaveResult.saved:
       break;
+    case SaveResult.noticesFailed:
+      showMessage(messenger, settingNoticesFailed);
     case SaveResult.invalid:
       showMessage(
         messenger,

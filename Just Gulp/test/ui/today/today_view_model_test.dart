@@ -83,6 +83,19 @@ void main() {
     expect(hoursToday().first, 16);
   });
 
+  test('a drink that was saved is never reported as not saved', () async {
+    var saved = 0;
+    env.drinks.failingReads = 1;
+
+    final result = await viewModel().add(300, onSaved: () => saved++);
+
+    expect(result, ChangeResult.done);
+    expect(saved, 1);
+    expect(env.drinks.entries, hasLength(1));
+    expect(todaySummary(), 'Você bebeu 300 ml de 2 L.');
+    expect((await container.read(todayViewModelProvider.future)).totalMl, 300);
+  });
+
   test('delete updates total and summary', () async {
     await viewModel().add(300);
 

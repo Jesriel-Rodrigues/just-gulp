@@ -29,42 +29,32 @@ class ReminderRepository {
     final used = <int>{};
     Future<void> schedule(ScheduledNotice notice) async {
       used.add(notice.id);
-      if (onlyChanges && scheduled[notice.id] == notice.payload) return;
+      if (onlyChanges && notice.isScheduledAs(scheduled[notice.id], now)) {
+        return;
+      }
       await _service.schedule(notice);
     }
 
     for (final (index, minutes) in times.indexed) {
       final today = atMinutes(now, minutes);
-      final skipped =
+      final skipsToday =
           quietUntil != null &&
           today.isAfter(now) &&
           today.isBefore(quietUntil);
-      if (!skipped) {
-        await schedule(
-          _reminder(
-            id: reminderBaseId + index,
-            at: nextOccurrence(minutes, now),
-            phrase: reminderPhrase(index, now),
-            settings: settings,
-            repeatsDaily: true,
-          ),
-        );
-        continue;
-      }
-      // A daily notice cannot start tomorrow: Android fires it on the next time
-      // of day, which is today. Single ones cover the next days instead, until
-      // a later sync brings the daily one back.
-      for (var day = 1; day <= laterDays; day++) {
-        final at = atMinutes(now, minutes, addDays: day);
-        await schedule(
-          _reminder(
-            id: laterReminderId(index, day),
-            at: at,
-            phrase: reminderPhrase(index, at),
-            settings: settings,
-          ),
-        );
-      }
+      final at = skipsToday
+          ? atMinutes(now, minutes, addDays: 1)
+          : nextOccurrence(minutes, now);
+      // Always the same id, so that each time of day has exactly one notice,
+      // even when Android ends the app halfway through.
+      await schedule(
+        _reminder(
+          id: reminderBaseId + index,
+          at: at,
+          phrase: reminderPhrase(index, skipsToday ? at : now),
+          settings: settings,
+          repeatsDaily: true,
+        ),
+      );
     }
     // Ids still in use are not cancelled: that would dismiss a visible notice.
     for (final id in scheduled.keys) {

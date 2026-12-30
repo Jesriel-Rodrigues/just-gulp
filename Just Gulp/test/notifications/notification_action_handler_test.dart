@@ -51,11 +51,13 @@ void main() {
 
     expect(
       service.scheduled.values.where(
-        (notice) =>
-            notice.drinkAmountMl != null &&
-            (notice.repeatsDaily && notice.at.day == now.day),
+        (notice) => notice.drinkAmountMl != null && notice.at.day == now.day,
       ),
       isEmpty,
+    );
+    expect(
+      service.scheduled.values.where((notice) => notice.repeatsDaily),
+      hasLength(15),
     );
   });
 

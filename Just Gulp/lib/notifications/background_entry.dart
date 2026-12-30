@@ -40,16 +40,19 @@ Future<void> _handle(String? actionId, int? amountMl) async {
   await notifications.init();
   final preferences = SharedPreferencesAsync();
 
+  final drinks = HealthDrinkRepository(
+    SqliteDrinkRepository(_database),
+    PrefsPreferencesRepository(preferences),
+    HealthConnectService(),
+  );
   await NotificationActionHandler(
-    HealthDrinkRepository(
-      SqliteDrinkRepository(_database),
-      PrefsPreferencesRepository(preferences),
-      HealthConnectService(),
-    ),
+    drinks,
     PrefsSettingsRepository(preferences),
     ReminderRepository(notifications),
     const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
   ).handle(actionId, DateTime.now(), amountMl: amountMl);
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);
+  // Health Connect may never answer.
+  await drinks.sent.timeout(const Duration(seconds: 10), onTimeout: () {});
 }

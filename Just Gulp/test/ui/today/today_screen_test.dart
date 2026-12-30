@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/ui/core/messages.dart';
 import 'package:just_gulp/ui/core/theme.dart';
 import 'package:just_gulp/ui/today/widgets/tide_background.dart';
 import 'package:just_gulp/ui/today/widgets/today_screen.dart';
@@ -87,7 +88,12 @@ void main() {
     expect(find.widgetWithText(FilledButton, '200 ml'), findsNothing);
   });
 
-  Future<void> submitAt(WidgetTester tester, int hour, int minute) async {
+  Future<void> submitAt(
+    WidgetTester tester,
+    int hour,
+    int minute, {
+    Duration takes = Duration.zero,
+  }) async {
     await tester.tap(find.text('Outra quantidade'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '300');
@@ -99,6 +105,7 @@ void main() {
     );
     await tester.enterText(fields.first, '$hour');
     await tester.enterText(fields.last, '$minute');
+    env.now = env.now.add(takes);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
   }
@@ -114,6 +121,33 @@ void main() {
     expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 29, 12, 15));
     expect(find.text('12:15'), findsOneWidget);
     expect(total('300 ml'), findsOneWidget);
+  });
+
+  testWidgets('the current time is today, however long the dialog was open', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await submitAt(tester, 15, 31, takes: const Duration(minutes: 1));
+    expect(find.text('Hoje, 15:31'), findsOneWidget);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 29, 15, 31));
+    expect(total('300 ml'), findsOneWidget);
+  });
+
+  testWidgets('pausing says when only the reminders failed', (tester) async {
+    await pumpScreen(tester);
+    env.notifications.failing = true;
+
+    await tester.tap(find.byTooltip('Pausar lembretes por hoje'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pausar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(settingNoticesFailed), findsOneWidget);
+    expect(find.text(saveFailed), findsNothing);
   });
 
   testWidgets('a time still to come means yesterday, and says so', (
