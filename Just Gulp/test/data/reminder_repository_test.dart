@@ -31,6 +31,7 @@ void main() {
     expect(first.body, 'Hora de beber água');
     expect(first.at, DateTime(2026, 12, 30, 8));
     expect(first.drinkAmountMl, 200);
+    expect(first.expiresAfter, const Duration(hours: 1));
     expect(
       service.scheduled[reminderBaseId + 8]!.at,
       DateTime(2026, 12, 29, 16),
@@ -74,6 +75,7 @@ void main() {
       expect(notices.first.title, 'Resumo do dia');
       expect(notices.first.body, 'Você bebeu 1,4 L hoje.');
       expect(notices.first.drinkAmountMl, isNull);
+      expect(notices.first.expiresAfter, isNull);
       expect(notices.last.at, DateTime(2027, 1, 4, 21));
       expect(
         notices.skip(1).map((notice) => notice.body),

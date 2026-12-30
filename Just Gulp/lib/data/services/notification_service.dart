@@ -6,6 +6,7 @@ class ScheduledNotice {
     required this.at,
     this.repeatsDaily = false,
     this.drinkAmountMl,
+    this.expiresAfter,
   });
 
   final int id;
@@ -16,6 +17,9 @@ class ScheduledNotice {
 
   /// When set, the notice shows the "Bebi" and "Lembrar em 5 min" buttons.
   final int? drinkAmountMl;
+
+  /// When set, the notice leaves the shade by itself after this time.
+  final Duration? expiresAfter;
 }
 
 abstract class NotificationService {

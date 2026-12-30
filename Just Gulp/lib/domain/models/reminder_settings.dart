@@ -27,6 +27,7 @@ abstract class ReminderSettings with _$ReminderSettings {
       endMinutes < _minutesPerDay &&
       allowedIntervals.contains(intervalMinutes) &&
       isValidAmount(defaultAmountMl) &&
-      summaryMinutes >= 0 &&
+      // A summary right after midnight would describe a day just begun.
+      summaryMinutes > startMinutes &&
       summaryMinutes < _minutesPerDay;
 }

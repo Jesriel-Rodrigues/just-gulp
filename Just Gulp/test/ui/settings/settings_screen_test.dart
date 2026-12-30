@@ -65,6 +65,19 @@ void main() {
     expect(env.settings.settings.enabled, isFalse);
   });
 
+  testWidgets('summary before the start shows an error', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Resumo do dia'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '0');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('O resumo precisa ser depois do início'), findsOneWidget);
+    expect(env.settings.settings.summaryMinutes, 1260);
+  });
+
   testWidgets('start after end shows an error and keeps the old value', (
     tester,
   ) async {

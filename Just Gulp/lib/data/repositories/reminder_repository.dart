@@ -75,6 +75,8 @@ class ReminderRepository {
     at: at,
     repeatsDaily: repeatsDaily,
     drinkAmountMl: settings.defaultAmountMl,
+    // Unanswered reminders would pile up, each with its own buttons.
+    expiresAfter: Duration(minutes: settings.intervalMinutes),
   );
 
   ScheduledNotice _summary(DateTime at, int totalMl) => ScheduledNotice(

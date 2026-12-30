@@ -23,6 +23,8 @@ void main() {
       ReminderSettings(defaultAmountMl: 0),
       ReminderSettings(defaultAmountMl: 5001),
       ReminderSettings(summaryMinutes: 1440),
+      ReminderSettings(summaryMinutes: 0),
+      ReminderSettings(startMinutes: 480, summaryMinutes: 480),
     ];
     for (final settings in invalid) {
       expect(settings.isValid, isFalse, reason: '$settings');

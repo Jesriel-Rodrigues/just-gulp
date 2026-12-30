@@ -47,11 +47,18 @@ class _SettingsList extends ConsumerWidget {
       final messenger = ScaffoldMessenger.of(context);
       final minutes = await _pickTime(context, current);
       if (minutes == null) return;
-      if (!await viewModel.updateSettings(apply(minutes))) {
+      final next = apply(minutes);
+      if (!await viewModel.updateSettings(next)) {
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('O início precisa ser antes do fim')),
+            SnackBar(
+              content: Text(
+                next.startMinutes >= next.endMinutes
+                    ? 'O início precisa ser antes do fim'
+                    : 'O resumo precisa ser depois do início',
+              ),
+            ),
           );
       }
     }

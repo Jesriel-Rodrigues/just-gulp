@@ -47,9 +47,10 @@ class ReminderSync {
     await _ref.read(notificationServiceProvider).init();
     final now = _ref.read(clockProvider)();
     final settings = await _ref.read(settingsRepositoryProvider).load();
-    final total = await _ref.read(drinkRepositoryProvider).totalOn(now);
     final reminders = _ref.read(reminderRepositoryProvider);
     await reminders.syncReminders(settings, now);
+    // Read last: a notification button may have just added a drink.
+    final total = await _ref.read(drinkRepositoryProvider).totalOn(now);
     await reminders.syncSummaries(settings, total, now);
   }
 

@@ -57,6 +57,8 @@ void main() {
     await pumpEventQueue();
 
     expect(state().totalMl, 200);
+    // A sync running at the same time may have used the old total.
+    expect(todaySummary(), 'Você bebeu 200 ml hoje.');
   });
 
   test('refresh after midnight shows 0 ml', () async {

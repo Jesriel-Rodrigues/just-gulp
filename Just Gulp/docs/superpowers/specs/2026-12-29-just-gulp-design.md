@@ -41,8 +41,9 @@ Notificação
 - Valores iniciais: das 8h às 22h, a cada 1h, quantidade padrão de 200 ml, resumo às 21h.
 - A quantidade padrão pode ser alterada nas configurações e vale para o botão da notificação. O texto do botão mostra o valor atual.
 - Tocar em um dos botões fecha a notificação. Um registro feito por engano pode ser apagado no app.
+- Um lembrete sem resposta some sozinho depois de um intervalo, para não acumular avisos.
 - "Lembrar em 5 min" repete o aviso uma vez, com os mesmos botões, e pode ser usado de novo. Só existe um adiamento por vez. Registrar água cancela o adiamento pendente.
-- Intervalos disponíveis: 30 min, 1h, 1h30, 2h e 3h. O início precisa ser antes do fim, no mesmo dia.
+- Intervalos disponíveis: 30 min, 1h, 1h30, 2h e 3h. O início precisa ser antes do fim, no mesmo dia. O resumo precisa ser depois do início.
 - Cada registro aceita de 1 ml a 5.000 ml. O valor é guardado em ml.
 - O dia vira à meia-noite, no horário do celular.
 - Totais a partir de 1.000 ml aparecem em litros. Abaixo disso, em ml.

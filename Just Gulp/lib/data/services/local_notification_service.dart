@@ -69,7 +69,7 @@ class LocalNotificationService implements NotificationService {
       scheduledDate: tz.TZDateTime.from(notice.at, tz.local),
       notificationDetails: amount == null
           ? _summaryDetails
-          : _reminderDetails(amount),
+          : _reminderDetails(amount, notice.expiresAfter),
       payload: amount?.toString(),
       matchDateTimeComponents: notice.repeatsDaily
           ? DateTimeComponents.time
@@ -89,27 +89,28 @@ class LocalNotificationService implements NotificationService {
     iOS: DarwinNotificationDetails(),
   );
 
-  static NotificationDetails _reminderDetails(int amountMl) =>
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          'reminders',
-          'Lembretes',
-          channelDescription: 'Avisos para beber água',
-          importance: Importance.high,
-          priority: Priority.high,
-          category: AndroidNotificationCategory.reminder,
-          actions: [
-            AndroidNotificationAction(
-              drinkActionId,
-              'Bebi ${formatVolume(amountMl)}',
-            ),
-            const AndroidNotificationAction(snoozeActionId, _snoozeLabel),
-          ],
+  static NotificationDetails _reminderDetails(
+    int amountMl,
+    Duration? expiresAfter,
+  ) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      'reminders',
+      'Lembretes',
+      channelDescription: 'Avisos para beber água',
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      timeoutAfter: expiresAfter?.inMilliseconds,
+      actions: [
+        AndroidNotificationAction(
+          drinkActionId,
+          'Bebi ${formatVolume(amountMl)}',
         ),
-        iOS: const DarwinNotificationDetails(
-          categoryIdentifier: _reminderCategory,
-        ),
-      );
+        const AndroidNotificationAction(snoozeActionId, _snoozeLabel),
+      ],
+    ),
+    iOS: const DarwinNotificationDetails(categoryIdentifier: _reminderCategory),
+  );
 
   @override
   Future<void> cancel(int id) => _plugin.cancel(id: id);

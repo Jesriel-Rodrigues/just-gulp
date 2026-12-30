@@ -50,10 +50,17 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
     return TodayState(await ref.read(drinkRepositoryProvider).entriesOn(now));
   }
 
+  /// Rewrites the summary too, as a sync running meanwhile may have scheduled it
+  /// with the total from before this drink.
+  Future<void> _onBackgroundChange() async {
+    await refresh();
+    if (ref.mounted) await ref.read(reminderSyncProvider).updateTodaySummary();
+  }
+
   /// Notification buttons save drinks from another isolate, which then sends a
   /// message to this port.
   void _listenToBackgroundChanges() {
-    final port = ReceivePort()..listen((_) => refresh());
+    final port = ReceivePort()..listen((_) => _onBackgroundChange());
     IsolateNameServer.removePortNameMapping(drinksChangedPort);
     IsolateNameServer.registerPortWithName(port.sendPort, drinksChangedPort);
     ref.onDispose(port.close);
