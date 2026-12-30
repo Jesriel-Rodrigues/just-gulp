@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
 import '../../../data/repositories/drink_repository.dart';
+import '../../../domain/history.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../notifications/notification_action_handler.dart';
 import '../../../notifications/reminder_sync.dart';
@@ -40,10 +41,17 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
   DrinkRepository get _drinks => ref.read(drinkRepositoryProvider);
   ReminderSync get _sync => ref.read(reminderSyncProvider);
 
-  Future<ChangeResult> add(int amountMl) => _change(
-    () => _drinks.add(amountMl, ref.read(clockProvider)()),
-    _sync.drinkAdded,
-  );
+  /// Saves a drink at [at], or now when it is not given.
+  Future<ChangeResult> add(int amountMl, {DateTime? at}) {
+    final now = ref.read(clockProvider)();
+    final time = at ?? now;
+    return _change(
+      () => _drinks.add(amountMl, time),
+      dateOnly(time) == dateOnly(now)
+          ? _sync.drinkAdded
+          : _sync.updateTodaySummary,
+    );
+  }
 
   Future<ChangeResult> delete(int id) =>
       _change(() => _drinks.delete(id), _sync.updateTodaySummary);

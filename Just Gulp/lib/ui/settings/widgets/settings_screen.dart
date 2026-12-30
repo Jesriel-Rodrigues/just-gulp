@@ -8,6 +8,7 @@ import '../../core/amount_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/preferences_view_model.dart';
 import '../../core/time_format.dart';
+import '../../core/time_picker.dart';
 import '../view_models/settings_view_model.dart';
 
 String _formatInterval(int minutes) => switch ((minutes ~/ 60, minutes % 60)) {
@@ -63,7 +64,7 @@ class _SettingsList extends ConsumerWidget {
       int current,
       ReminderSettings Function(int minutes) apply,
     ) async {
-      final minutes = await _pickTime(context, current);
+      final minutes = await showMinutesPicker(context, current);
       if (minutes != null) await save(apply(minutes));
     }
 
@@ -141,19 +142,6 @@ class _SettingsList extends ConsumerWidget {
       ],
     );
   }
-}
-
-Future<int?> _pickTime(BuildContext context, int current) async {
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
-    initialEntryMode: TimePickerEntryMode.input,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-      child: child!,
-    ),
-  );
-  return time == null ? null : time.hour * 60 + time.minute;
 }
 
 Future<int?> _pickInterval(BuildContext context) => showDialog<int>(

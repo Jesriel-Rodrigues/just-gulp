@@ -1,22 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/reminder_schedule.dart';
 import '../../domain/volume.dart';
 import 'pressable.dart';
+import 'time_format.dart';
+import 'time_picker.dart';
+
+typedef DrinkInput = ({int amountMl, DateTime? at});
+
+/// Asks for an amount and when it was drunk. A null time means now.
+Future<DrinkInput?> showDrinkDialog(BuildContext context, DateTime now) =>
+    showDialog<DrinkInput>(
+      context: context,
+      builder: (_) => _AmountDialog(title: 'Quantidade', now: now),
+    );
 
 /// Asks for an amount and returns it in ml, or null when cancelled.
 Future<int?> showAmountDialog(
   BuildContext context, {
   int? initialMl,
   String title = 'Quantidade',
-}) => showDialog<int>(
-  context: context,
-  builder: (_) => _AmountDialog(title: title, initialMl: initialMl),
-);
+}) async {
+  final input = await showDialog<DrinkInput>(
+    context: context,
+    builder: (_) => _AmountDialog(title: title, initialMl: initialMl),
+  );
+  return input?.amountMl;
+}
 
 class _AmountDialog extends StatefulWidget {
-  const _AmountDialog({required this.title, this.initialMl});
+  const _AmountDialog({required this.title, this.initialMl, this.now});
 
   final String title;
+
+  /// When set, the dialog also asks for the time.
+  final DateTime? now;
   final int? initialMl;
 
   @override
@@ -29,6 +47,7 @@ class _AmountDialogState extends State<_AmountDialog> {
   );
   var _unit = VolumeUnit.ml;
   String? _error;
+  DateTime? _at;
 
   @override
   void dispose() {
@@ -41,8 +60,22 @@ class _AmountDialogState extends State<_AmountDialog> {
     if (amount == null) {
       setState(() => _error = 'Informe de 1 ml a 5 L');
     } else {
-      Navigator.of(context).pop(amount);
+      Navigator.of(context).pop((amountMl: amount, at: _at));
     }
+  }
+
+  Future<void> _pickTime(DateTime now) async {
+    final current = _at ?? now;
+    final minutes = await showMinutesPicker(
+      context,
+      current.hour * 60 + current.minute,
+    );
+    if (minutes == null || !mounted) return;
+    final today = atMinutes(now, minutes);
+    setState(() {
+      // A time still to come can only have been yesterday.
+      _at = today.isAfter(now) ? atMinutes(now, minutes, addDays: -1) : today;
+    });
   }
 
   @override
@@ -75,6 +108,21 @@ class _AmountDialogState extends State<_AmountDialog> {
           ),
           onSubmitted: (_) => _submit(),
         ),
+        if (widget.now case final now?) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              icon: const Icon(Icons.schedule),
+              label: Text(switch (_at) {
+                null => 'Agora',
+                final at when at.day == now.day => 'Hoje, ${formatTime(at)}',
+                final at => 'Ontem, ${formatTime(at)}',
+              }),
+              onPressed: () => _pickTime(now),
+            ),
+          ),
+        ],
       ],
     ),
     actions: [

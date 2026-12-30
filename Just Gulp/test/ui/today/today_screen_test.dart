@@ -81,6 +81,50 @@ void main() {
     expect(find.widgetWithText(FilledButton, '200 ml'), findsNothing);
   });
 
+  Future<void> submitAt(WidgetTester tester, int hour, int minute) async {
+    await tester.tap(find.text('Outra quantidade'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '300');
+    await tester.tap(find.text('Agora'));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.first, '$hour');
+    await tester.enterText(fields.last, '$minute');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a drink can be logged at an earlier time', (tester) async {
+    await pumpScreen(tester);
+
+    await submitAt(tester, 12, 15);
+    expect(find.text('Hoje, 12:15'), findsOneWidget);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 29, 12, 15));
+    expect(find.text('12:15'), findsOneWidget);
+    expect(total('300 ml'), findsOneWidget);
+  });
+
+  testWidgets('a time still to come means yesterday, and says so', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await submitAt(tester, 23, 10);
+    expect(find.text('Ontem, 23:10'), findsOneWidget);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 28, 23, 10));
+    expect(total('0 ml'), findsOneWidget);
+    expect(find.text('300 ml registrados ontem, às 23:10'), findsOneWidget);
+  });
+
   testWidgets('water follows the goal', (tester) async {
     double progress() =>
         tester.widget<TideBackground>(find.byType(TideBackground)).progress;

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../config/providers.dart';
 import '../../../domain/goal.dart';
 import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/drink_entry.dart';
@@ -85,15 +86,30 @@ class _TodayContent extends ConsumerWidget {
   }
 
   Future<void> _addOther(BuildContext context, WidgetRef ref) async {
-    final amount = await showAmountDialog(context);
-    if (amount != null && context.mounted) await _add(context, ref, amount);
+    final now = ref.read(clockProvider)();
+    final drink = await showDrinkDialog(context, now);
+    if (drink != null && context.mounted) {
+      await _add(context, ref, drink.amountMl, at: drink.at);
+    }
   }
 
-  Future<void> _add(BuildContext context, WidgetRef ref, int amount) async {
+  Future<void> _add(
+    BuildContext context,
+    WidgetRef ref,
+    int amount, {
+    DateTime? at,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
-    switch (await ref.read(todayViewModelProvider.notifier).add(amount)) {
+    final viewModel = ref.read(todayViewModelProvider.notifier);
+    switch (await viewModel.add(amount, at: at)) {
       case ChangeResult.done:
-        break;
+        // Otherwise nothing on this screen would show that it was saved.
+        if (at != null && at.day != ref.read(clockProvider)().day) {
+          showMessage(
+            messenger,
+            '${formatVolume(amount)} registrados ontem, às ${formatTime(at)}',
+          );
+        }
       case ChangeResult.noticesFailed:
         showMessage(
           messenger,

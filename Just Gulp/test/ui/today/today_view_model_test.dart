@@ -39,6 +39,21 @@ void main() {
     expect(env.notifications.scheduled.containsKey(snoozeId), isFalse);
   });
 
+  test(
+    'a drink from yesterday changes neither the total nor the snooze',
+    () async {
+      await container
+          .read(reminderRepositoryProvider)
+          .snooze(const ReminderSettings(), env.now);
+
+      await viewModel().add(300, at: DateTime(2026, 12, 28, 23));
+
+      expect(state().totalMl, 0);
+      expect(todaySummary(), 'Nenhum registro de água hoje.');
+      expect(env.notifications.scheduled.containsKey(snoozeId), isTrue);
+    },
+  );
+
   test('delete updates total and summary', () async {
     await viewModel().add(300);
 
