@@ -1,0 +1,32 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../volume.dart';
+
+part 'reminder_settings.freezed.dart';
+
+const allowedIntervals = [30, 60, 90, 120, 180];
+const _minutesPerDay = 24 * 60;
+
+/// Times are minutes since midnight.
+@freezed
+abstract class ReminderSettings with _$ReminderSettings {
+  const ReminderSettings._();
+
+  const factory ReminderSettings({
+    @Default(true) bool enabled,
+    @Default(480) int startMinutes,
+    @Default(1320) int endMinutes,
+    @Default(60) int intervalMinutes,
+    @Default(200) int defaultAmountMl,
+    @Default(1260) int summaryMinutes,
+  }) = _ReminderSettings;
+
+  bool get isValid =>
+      startMinutes >= 0 &&
+      startMinutes < endMinutes &&
+      endMinutes < _minutesPerDay &&
+      allowedIntervals.contains(intervalMinutes) &&
+      isValidAmount(defaultAmountMl) &&
+      summaryMinutes >= 0 &&
+      summaryMinutes < _minutesPerDay;
+}
