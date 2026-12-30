@@ -270,7 +270,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Histórico'));
     await tester.pumpAndSettle();
-    expect(find.text('ter., 29/12'), findsOneWidget);
+    expect(find.text('ter, 29 dez'), findsOneWidget);
   });
 
   testWidgets('settings open from the today screen', (tester) async {

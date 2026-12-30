@@ -40,8 +40,9 @@ class AppTexts {
     Measure.fluidOunces => volume(StarterAmounts.of(measure).goalMl),
   };
 
+  /// Without the dots Portuguese puts in short names, such as 'ter.' and 'dez.'.
   String _date(String pattern, DateTime day) =>
-      DateFormat(pattern, l10n.localeName).format(day);
+      DateFormat(pattern, l10n.localeName).format(day).replaceAll('.', '');
 
   String day(DateTime day) => _date(l10n.dayPattern, day);
 

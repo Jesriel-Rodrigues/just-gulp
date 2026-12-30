@@ -22,13 +22,13 @@
   "yesterdayAt": "Ontem, {time}",
   "@yesterdayAt": {"placeholders": {"time": {"type": "String"}}},
 
-  "dayPattern": "EEE, d/M",
-  "@dayPattern": {"description": "Date pattern of a day, such as 'ter., 29/12'."},
-  "shortDayPattern": "d/M",
-  "@shortDayPattern": {"description": "Date pattern of the ends of a week, such as '29/12'."},
+  "dayPattern": "EEE, d MMM",
+  "@dayPattern": {"description": "Date pattern of a day, such as 'ter, 29 dez'."},
+  "shortDayPattern": "d MMM",
+  "@shortDayPattern": {"description": "Date pattern of the ends of a week, such as '29 dez'."},
   "monthOfYear": "{month} de {year}",
   "@monthOfYear": {"placeholders": {"month": {"type": "String"}, "year": {"type": "String"}}},
-  "dayRange": "{first} a {last}",
+  "dayRange": "{first} – {last}",
   "@dayRange": {"placeholders": {"first": {"type": "String"}, "last": {"type": "String"}}},
 
   "ofGoal": "de {goal}",

@@ -62,10 +62,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get dayPattern => 'EEE, d/M';
+  String get dayPattern => 'EEE, d MMM';
 
   @override
-  String get shortDayPattern => 'd/M';
+  String get shortDayPattern => 'd MMM';
 
   @override
   String monthOfYear(String month, String year) {
@@ -74,7 +74,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String dayRange(String first, String last) {
-    return '$first a $last';
+    return '$first – $last';
   }
 
   @override
