@@ -112,6 +112,24 @@ void main() {
     expect(env.preferences.preferences.theme, AppTheme.dark);
   });
 
+  testWidgets('help explains how to free the reminders on each brand', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Os lembretes não chegam?'), 100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Os lembretes não chegam?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sem restrições'), findsNothing);
+
+    await tester.tap(find.text('Xiaomi, Redmi e POCO'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Sem restrições'), findsOneWidget);
+  });
+
   testWidgets('history opens and includes a drink added later', (tester) async {
     await pumpApp(tester);
 

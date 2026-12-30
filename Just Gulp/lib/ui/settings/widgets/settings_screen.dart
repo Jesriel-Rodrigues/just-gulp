@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/app_preferences.dart';
@@ -155,6 +156,11 @@ class _SettingsList extends ConsumerWidget {
         ),
         const _QuickAmountsTile(),
         const _ThemeTile(),
+        ListTile(
+          title: const Text('Os lembretes não chegam?'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/help'),
+        ),
       ],
     );
   }
