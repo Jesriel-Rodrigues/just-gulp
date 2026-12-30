@@ -63,6 +63,15 @@ void main() {
     expect(total('faltam 1,1 L'), findsOneWidget);
   });
 
+  testWidgets('shows the streak from two days on', (tester) async {
+    await env.drinks.add(2000, env.now.subtract(const Duration(days: 1)));
+    await pumpScreen(tester);
+    expect(find.textContaining('dias seguidos'), findsNothing);
+
+    await submitOther(tester, '2', liters: true);
+    expect(find.text('2 dias seguidos na meta'), findsOneWidget);
+  });
+
   testWidgets('water follows the goal', (tester) async {
     double progress() =>
         tester.widget<TideBackground>(find.byType(TideBackground)).progress;

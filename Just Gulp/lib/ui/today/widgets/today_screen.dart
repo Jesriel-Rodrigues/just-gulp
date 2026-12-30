@@ -12,6 +12,7 @@ import '../../core/permission_banner.dart';
 import '../../core/pressable.dart';
 import '../../core/time_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
+import '../view_models/streak_provider.dart';
 import '../view_models/today_view_model.dart';
 import 'counting_volume.dart';
 import 'tide_background.dart';
@@ -157,6 +158,11 @@ class _TodayContent extends ConsumerWidget {
                   goalLabel(today.totalMl, goalMl),
                   style: theme.textTheme.bodyLarge,
                 ),
+                if (ref.watch(streakProvider).value case final streak?
+                    when streak > 1) ...[
+                  const SizedBox(height: 12),
+                  _StreakBadge(streak),
+                ],
               ],
             ],
           ),
@@ -206,6 +212,34 @@ class _TodayContent extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _StreakBadge extends StatelessWidget {
+  const _StreakBadge(this.days);
+
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: colors.surfaceContainerLow,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.local_fire_department, size: 20),
+            const SizedBox(width: 6),
+            Flexible(child: Text('$days dias seguidos na meta')),
+          ],
+        ),
+      ),
     );
   }
 }
