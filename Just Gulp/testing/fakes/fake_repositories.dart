@@ -1,10 +1,16 @@
 import 'package:just_gulp/data/repositories/drink_repository.dart';
+import 'package:just_gulp/data/repositories/preferences_repository.dart';
 import 'package:just_gulp/data/repositories/settings_repository.dart';
+import 'package:just_gulp/domain/history.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 
 class FakeDrinkRepository implements DrinkRepository {
   final List<DrinkEntry> entries = [];
+
+  /// Makes every change fail, like a full disk would.
+  bool failing = false;
   int _nextId = 1;
 
   static bool _sameDay(DateTime a, DateTime b) =>
@@ -12,20 +18,35 @@ class FakeDrinkRepository implements DrinkRepository {
 
   @override
   Future<DrinkEntry> add(int amountMl, DateTime at) async {
+    if (failing) throw StateError('disk full');
     final entry = DrinkEntry(id: _nextId++, amountMl: amountMl, createdAt: at);
     entries.add(entry);
     return entry;
   }
 
   @override
-  Future<void> delete(int id) async =>
-      entries.removeWhere((entry) => entry.id == id);
+  Future<void> delete(DrinkEntry entry) async {
+    if (failing) throw StateError('disk full');
+    entries.removeWhere((other) => other.id == entry.id);
+  }
 
   @override
   Future<List<DrinkEntry>> entriesOn(DateTime day) async => [
     for (final entry in entries.reversed)
       if (_sameDay(entry.createdAt, day)) entry,
   ];
+
+  @override
+  Future<Map<DateTime, int>> dailyTotals(DateTime first, DateTime last) async {
+    final totals = <DateTime, int>{};
+    for (final entry in entries) {
+      final day = dateOnly(entry.createdAt);
+      if (!day.isBefore(dateOnly(first)) && !day.isAfter(dateOnly(last))) {
+        totals[day] = (totals[day] ?? 0) + entry.amountMl;
+      }
+    }
+    return totals;
+  }
 
   @override
   Future<int> totalOn(DateTime day) async =>
@@ -37,11 +58,28 @@ class FakeSettingsRepository implements SettingsRepository {
   FakeSettingsRepository([this.settings = const ReminderSettings()]);
 
   ReminderSettings settings;
+  bool failing = false;
 
   @override
   Future<ReminderSettings> load() async => settings;
 
   @override
-  Future<void> save(ReminderSettings settings) async =>
-      this.settings = settings;
+  Future<void> save(ReminderSettings settings) async {
+    if (failing) throw StateError('disk full');
+    this.settings = settings;
+  }
+}
+
+class FakePreferencesRepository implements PreferencesRepository {
+  AppPreferences preferences = const AppPreferences(welcomeDone: true);
+  bool failing = false;
+
+  @override
+  Future<AppPreferences> load() async => preferences;
+
+  @override
+  Future<void> save(AppPreferences preferences) async {
+    if (failing) throw StateError('disk full');
+    this.preferences = preferences;
+  }
 }

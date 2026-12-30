@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/reminder_repository.dart';
 import 'package:just_gulp/data/services/notification_service.dart';
+import 'package:just_gulp/domain/history.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/domain/reminder_phrases.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 
 import '../../testing/fakes/fake_notification_service.dart';
@@ -27,8 +29,8 @@ void main() {
 
     expect(reminders().length, 15);
     final first = service.scheduled[reminderBaseId]!;
-    expect(first.title, 'Just Gulp');
-    expect(first.body, 'Hora de beber água');
+    expect(first.title, 'Hora de beber água');
+    expect(reminderPhrases, contains(first.body));
     expect(first.at, DateTime(2026, 12, 30, 8));
     expect(first.drinkAmountMl, 200);
     expect(first.expiresAfter, const Duration(hours: 1));
@@ -36,6 +38,20 @@ void main() {
       service.scheduled[reminderBaseId + 8]!.at,
       DateTime(2026, 12, 29, 16),
     );
+  });
+
+  test('neighbouring reminders and days have different phrases', () async {
+    await repository.syncReminders(settings, now);
+    final today = [for (final notice in reminders()) notice.body];
+    for (var i = 1; i < today.length; i++) {
+      expect(today[i], isNot(today[i - 1]));
+    }
+
+    await repository.syncReminders(settings, now.add(const Duration(days: 1)));
+    final tomorrow = [for (final notice in reminders()) notice.body];
+    for (var i = 0; i < today.length; i++) {
+      expect(tomorrow[i], isNot(today[i]));
+    }
   });
 
   test('fewer reminders cancels only unused ids', () async {
@@ -49,6 +65,62 @@ void main() {
 
     expect(reminders().length, 8);
     expect(service.cancelled, everyElement(greaterThan(reminderBaseId + 7)));
+  });
+
+  group('quiet for the rest of the day', () {
+    final tomorrow = DateTime(2026, 12, 30);
+
+    test('nothing more fires today, and every time fires tomorrow', () async {
+      await repository.syncReminders(settings, now);
+
+      await repository.syncReminders(settings, now, quietUntil: tomorrow);
+
+      // The plugin fires a daily notice on its next time of day, whatever date
+      // it is given, so none may be left for the times still to come today.
+      for (final notice in reminders()) {
+        expect(notice.at.hour, lessThan(16));
+      }
+      final onTomorrow = [
+        for (final notice in service.scheduled.values)
+          if (dateOnly(notice.at) == tomorrow) notice.at.hour,
+      ]..sort();
+      expect(onTomorrow, [for (var hour = 8; hour <= 22; hour++) hour]);
+    });
+
+    test('a week is covered in case the app is not opened again', () async {
+      await repository.syncReminders(settings, now, quietUntil: tomorrow);
+
+      for (var day = 1; day <= 7; day++) {
+        final last = DateTime(2026, 12, 29 + day, 22);
+        expect(
+          service.scheduled.values.where((notice) => notice.at == last),
+          hasLength(1),
+          reason: '$last',
+        );
+      }
+    });
+
+    test('ending it goes back to the daily reminders', () async {
+      await repository.syncReminders(settings, now, quietUntil: tomorrow);
+      await repository.syncReminders(settings, now);
+
+      expect(service.scheduled.length, 15);
+      expect(reminders().length, 15);
+    });
+
+    test('only the times before the limit are skipped', () async {
+      await repository.syncReminders(
+        settings,
+        now,
+        quietUntil: DateTime(2026, 12, 29, 16, 30),
+      );
+
+      final skipped = DateTime(2026, 12, 29, 16);
+      final times = service.scheduled.values.map((notice) => notice.at);
+      expect(times, isNot(contains(skipped)));
+      expect(times, contains(DateTime(2026, 12, 29, 17)));
+      expect(times, contains(DateTime(2026, 12, 30, 16)));
+    });
   });
 
   test('disabled cancels all reminders and snooze, keeps summaries', () async {
@@ -72,17 +144,76 @@ void main() {
         ..sort((a, b) => a.at.compareTo(b.at));
       expect(notices.length, 7);
       expect(notices.first.at, DateTime(2026, 12, 29, 21));
-      expect(notices.first.title, 'Resumo do dia');
-      expect(notices.first.body, 'Você bebeu 1,4 L hoje.');
+      expect(notices.first.title, 'Resumo de ter., 29/12');
+      expect(notices.last.title, 'Resumo de seg., 4/1');
+      expect(notices.first.body, 'Você bebeu 1,4 L de 2 L.');
       expect(notices.first.drinkAmountMl, isNull);
       expect(notices.first.expiresAfter, isNull);
       expect(notices.last.at, DateTime(2027, 1, 4, 21));
       expect(
         notices.skip(1).map((notice) => notice.body),
-        everyElement('Nenhum registro de água hoje.'),
+        everyElement('Nenhum registro de água.'),
       );
     },
   );
+
+  test('summary celebrates a goal that was met', () async {
+    await repository.syncSummaries(settings, 2100, now);
+
+    expect(
+      service.scheduled[summaryId(now)]!.body,
+      'Meta batida! Você bebeu 2,1 L.',
+    );
+  });
+
+  test(
+    'onlyChanges leaves alone the reminders that are already right',
+    () async {
+      await repository.syncReminders(settings, now);
+      service.scheduleCalls.clear();
+
+      await repository.syncReminders(settings, now, onlyChanges: true);
+      expect(service.scheduleCalls, isEmpty);
+
+      await repository.syncReminders(
+        settings,
+        now,
+        quietUntil: now.add(const Duration(minutes: 31)),
+        onlyChanges: true,
+      );
+      expect(service.scheduleCalls, hasLength(laterDays));
+
+      service.scheduleCalls.clear();
+      await repository.syncReminders(
+        settings.copyWith(defaultAmountMl: 350),
+        now,
+        onlyChanges: true,
+      );
+      expect(service.scheduleCalls, hasLength(reminderTimes(settings).length));
+    },
+  );
+
+  test('without onlyChanges every reminder is scheduled again', () async {
+    await repository.syncReminders(settings, now);
+    service.scheduleCalls.clear();
+
+    await repository.syncReminders(settings, now);
+
+    expect(service.scheduleCalls, hasLength(reminderTimes(settings).length));
+  });
+
+  test('payload carries the amount and accepts the old format', () {
+    final notice = ScheduledNotice(
+      id: 1,
+      title: 'a',
+      body: 'b',
+      at: now,
+      drinkAmountMl: 350,
+    );
+    expect(drinkAmountOf(notice.payload), 350);
+    expect(drinkAmountOf('200'), 200);
+    expect(drinkAmountOf(null), isNull);
+  });
 
   test('updateTodaySummary replaces only today', () async {
     await repository.syncSummaries(settings, 0, now);
@@ -91,7 +222,7 @@ void main() {
     await repository.updateTodaySummary(settings, 300, now);
 
     final today = summaryId(now);
-    expect(service.scheduled[today]!.body, 'Você bebeu 300 ml hoje.');
+    expect(service.scheduled[today]!.body, 'Você bebeu 300 ml de 2 L.');
     expect(service.scheduled.length, 7);
     for (final id in before.keys.where((id) => id != today)) {
       expect(service.scheduled[id], same(before[id]));

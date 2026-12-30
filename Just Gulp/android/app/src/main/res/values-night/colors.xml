@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_background">#04202D</color>
+    <color name="widget_water">#0B5975</color>
+    <color name="widget_text">#E4F6FB</color>
+</resources>

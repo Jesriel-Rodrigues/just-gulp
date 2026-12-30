@@ -10,3 +10,6 @@ abstract class DrinkEntry with _$DrinkEntry {
     required DateTime createdAt,
   }) = _DrinkEntry;
 }
+
+int totalOf(Iterable<DrinkEntry> entries) =>
+    entries.fold(0, (total, entry) => total + entry.amountMl);

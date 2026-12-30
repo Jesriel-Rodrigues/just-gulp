@@ -4,9 +4,12 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
+import '../../../data/repositories/drink_repository.dart';
+import '../../../domain/history.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../notifications/notification_action_handler.dart';
 import '../../../notifications/reminder_sync.dart';
+import '../../core/report_failure.dart';
 
 class TodayState {
   const TodayState(this.entries);
@@ -14,7 +17,15 @@ class TodayState {
   /// Newest first.
   final List<DrinkEntry> entries;
 
-  int get totalMl => entries.fold(0, (total, entry) => total + entry.amountMl);
+  int get totalMl => totalOf(entries);
+}
+
+enum ChangeResult {
+  done,
+
+  /// The drink was changed, but the notices still use the old total.
+  noticesFailed,
+  failed,
 }
 
 final todayViewModelProvider =
@@ -27,17 +38,55 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
     return _load();
   }
 
-  Future<void> add(int amountMl) async {
+  DrinkRepository get _drinks => ref.read(drinkRepositoryProvider);
+  ReminderSync get _sync => ref.read(reminderSyncProvider);
+
+  /// Saves a drink at [at], or now when it is not given.
+  ///
+  /// [onSaved] runs before the notices are updated, which can take seconds.
+  Future<ChangeResult> add(
+    int amountMl, {
+    DateTime? at,
+    void Function()? onSaved,
+  }) {
     final now = ref.read(clockProvider)();
-    await ref.read(drinkRepositoryProvider).add(amountMl, now);
-    await refresh();
-    await ref.read(reminderSyncProvider).drinkAdded();
+    final time = at ?? now;
+    return _change(
+      () => _drinks.add(amountMl, time),
+      dateOnly(time) == dateOnly(now) ? _sync.drinkAdded : _sync.drinksChanged,
+      onSaved,
+    );
   }
 
-  Future<void> delete(int id) async {
-    await ref.read(drinkRepositoryProvider).delete(id);
-    await refresh();
-    await ref.read(reminderSyncProvider).updateTodaySummary();
+  Future<ChangeResult> delete(DrinkEntry entry, {void Function()? onSaved}) =>
+      _change(() => _drinks.delete(entry), _sync.drinksChanged, onSaved);
+
+  /// Saves a deleted entry again, at the time it was drunk.
+  Future<ChangeResult> restore(DrinkEntry entry) => _change(
+    () => _drinks.add(entry.amountMl, entry.createdAt),
+    _sync.drinksChanged,
+  );
+
+  Future<ChangeResult> _change(
+    Future<void> Function() change,
+    Future<void> Function() updateNotices, [
+    void Function()? onSaved,
+  ]) async {
+    try {
+      await change();
+      await refresh();
+      onSaved?.call();
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      return ChangeResult.failed;
+    }
+    try {
+      await updateNotices();
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      return ChangeResult.noticesFailed;
+    }
+    return ChangeResult.done;
   }
 
   Future<void> refresh() async {
@@ -54,7 +103,7 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
   /// with the total from before this drink.
   Future<void> _onBackgroundChange() async {
     await refresh();
-    if (ref.mounted) await ref.read(reminderSyncProvider).updateTodaySummary();
+    if (ref.mounted) await ref.read(reminderSyncProvider).drinksChanged();
   }
 
   /// Notification buttons save drinks from another isolate, which then sends a

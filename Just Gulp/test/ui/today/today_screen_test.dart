@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/ui/core/theme.dart';
+import 'package:just_gulp/ui/today/widgets/tide_background.dart';
 import 'package:just_gulp/ui/today/widgets/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/calm_water.dart';
 import '../../../testing/test_environment.dart';
 
 void main() {
@@ -11,10 +18,14 @@ void main() {
   setUp(() => env = TestEnvironment());
 
   Future<void> pumpScreen(WidgetTester tester) async {
+    calmWater(tester);
     await tester.pumpWidget(
       ProviderScope(
         overrides: env.overrides,
-        child: const MaterialApp(home: TodayScreen()),
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: const TodayScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -46,6 +57,122 @@ void main() {
 
     expect(total('0 ml'), findsOneWidget);
     expect(find.text('Nenhum registro hoje'), findsOneWidget);
+  });
+
+  testWidgets('shows how much is missing for the goal', (tester) async {
+    await env.drinks.add(900, env.now);
+    await pumpScreen(tester);
+
+    expect(total('de 2 L'), findsOneWidget);
+    expect(total('faltam 1,1 L'), findsOneWidget);
+  });
+
+  testWidgets('shows the streak from two days on', (tester) async {
+    await env.drinks.add(2000, env.now.subtract(const Duration(days: 1)));
+    await pumpScreen(tester);
+    expect(find.textContaining('dias seguidos'), findsNothing);
+
+    await submitOther(tester, '2', liters: true);
+    expect(find.text('2 dias seguidos na meta'), findsOneWidget);
+  });
+
+  testWidgets('uses the chosen quick amounts', (tester) async {
+    env.preferences.preferences = const AppPreferences(
+      welcomeDone: true,
+      quickAmounts: [150],
+    );
+    await pumpScreen(tester);
+
+    expect(find.widgetWithText(FilledButton, '150 ml'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '200 ml'), findsNothing);
+  });
+
+  Future<void> submitAt(WidgetTester tester, int hour, int minute) async {
+    await tester.tap(find.text('Outra quantidade'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '300');
+    await tester.tap(find.text('Agora'));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.first, '$hour');
+    await tester.enterText(fields.last, '$minute');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a drink can be logged at an earlier time', (tester) async {
+    await pumpScreen(tester);
+
+    await submitAt(tester, 12, 15);
+    expect(find.text('Hoje, 12:15'), findsOneWidget);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 29, 12, 15));
+    expect(find.text('12:15'), findsOneWidget);
+    expect(total('300 ml'), findsOneWidget);
+  });
+
+  testWidgets('a time still to come means yesterday, and says so', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await submitAt(tester, 23, 10);
+    expect(find.text('Ontem, 23:10'), findsOneWidget);
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 28, 23, 10));
+    expect(total('0 ml'), findsOneWidget);
+    expect(find.text('300 ml registrados ontem, às 23:10'), findsOneWidget);
+  });
+
+  testWidgets('reminders can be paused for today and resumed', (tester) async {
+    bool hasMoreToday() => env.notifications.scheduled.values.any(
+      (notice) => notice.drinkAmountMl != null && notice.at.day == env.now.day,
+    );
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Pausar lembretes por hoje'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pausar os lembretes até amanhã?'), findsOneWidget);
+    await tester.tap(find.text('Pausar'));
+    await tester.pumpAndSettle();
+
+    expect(env.settings.settings.pausedUntil, DateTime(2026, 12, 30));
+    expect(hasMoreToday(), isFalse);
+    expect(find.text('Lembretes pausados até amanhã'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Retomar lembretes'));
+    await tester.pumpAndSettle();
+    expect(env.settings.settings.pausedUntil, isNull);
+    expect(hasMoreToday(), isTrue);
+  });
+
+  testWidgets('a pause from yesterday is over', (tester) async {
+    env.settings.settings = ReminderSettings(
+      pausedUntil: DateTime(2026, 12, 29),
+    );
+    await pumpScreen(tester);
+
+    expect(find.byTooltip('Pausar lembretes por hoje'), findsOneWidget);
+  });
+
+  testWidgets('water follows the goal', (tester) async {
+    double progress() =>
+        tester.widget<TideBackground>(find.byType(TideBackground)).progress;
+    await pumpScreen(tester);
+    expect(progress(), 0);
+
+    await submitOther(tester, '500');
+    expect(progress(), 0.25);
+
+    await submitOther(tester, '4', liters: true);
+    expect(progress(), 1);
   });
 
   testWidgets('quick button adds an entry only after confirming', (
@@ -109,6 +236,90 @@ void main() {
     expect(total('0 ml'), findsOneWidget);
     expect(env.drinks.entries, isEmpty);
   });
+
+  testWidgets('a deleted entry can be brought back', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    expect(find.text('500 ml apagados'), findsOneWidget);
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect(total('500 ml'), findsOneWidget);
+    expect(env.drinks.entries.single.createdAt, env.now);
+  });
+
+  testWidgets('the undo message does not wait for the notices', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+    final slow = env.notifications.slow = Completer();
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desfazer'), findsOneWidget);
+
+    slow.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the undo message goes away by itself', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desfazer'), findsNothing);
+  });
+
+  testWidgets('says so when a drink cannot be saved', (tester) async {
+    await pumpScreen(tester);
+    env.drinks.failing = true;
+
+    await submitOther(tester, '300');
+
+    expect(
+      find.text('Não foi possível salvar. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(total('0 ml'), findsOneWidget);
+  });
+
+  testWidgets('says so when an entry cannot be deleted', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+    env.drinks.failing = true;
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Não foi possível apagar. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Desfazer'), findsNothing);
+    expect(total('500 ml'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a saved drink is not reported as lost when only the notices fail',
+    (tester) async {
+      await pumpScreen(tester);
+      env.notifications.failing = true;
+
+      await submitOther(tester, '300');
+
+      expect(total('300 ml'), findsOneWidget);
+      expect(
+        find.text('Água registrada, mas os avisos não foram atualizados.'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('fits a small screen with large text', (tester) async {
     tester.view.physicalSize = const Size(320, 480);

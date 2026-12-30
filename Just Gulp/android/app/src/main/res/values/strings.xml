@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Mostra a água de hoje e registra mais um copo</string>
+    <string name="widget_empty">0 ml</string>
+    <string name="widget_button">+ 200 ml</string>
+    <string name="privacy_text">O Just Gulp grava no Health Connect só a água que você registra no app. Ele não lê nenhum dado de saúde e não envia nada para a internet.\n\nPara parar, desligue a opção nas configurações do app ou tire a permissão no Health Connect.</string>
+</resources>

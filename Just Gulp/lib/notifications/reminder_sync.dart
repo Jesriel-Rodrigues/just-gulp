@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
+import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
+import '../domain/reminder_schedule.dart';
+import 'show_on_home_widget.dart';
 
 final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
 
-/// Keeps scheduled notices in line with the saved settings and drinks.
+/// Keeps scheduled notices and the home widget in line with the saved settings and drinks.
 ///
 /// Requests run one at a time, so overlapping changes cannot leave a mix of
 /// old and new times scheduled.
@@ -31,10 +34,11 @@ class ReminderSync {
 
   Future<void> drinkAdded() => _enqueue(() async {
     await _ref.read(reminderRepositoryProvider).cancelSnooze();
-    await _updateTodaySummary();
+    await _syncToday();
   });
 
-  Future<void> updateTodaySummary() => _enqueue(_updateTodaySummary);
+  /// After any other change to the drinks.
+  Future<void> drinksChanged() => _enqueue(_syncToday);
 
   Future<void> _enqueue(Future<void> Function() task) {
     final result = _last.then((_) => task());
@@ -42,26 +46,62 @@ class ReminderSync {
     return result;
   }
 
+  Future<void> _showOnHomeWidget() async {
+    final now = _ref.read(clockProvider)();
+    await showOnHomeWidget(
+      _ref.read(homeWidgetServiceProvider),
+      await _ref.read(settingsRepositoryProvider).load(),
+      await _ref.read(drinkRepositoryProvider).totalOn(now),
+      now,
+    );
+  }
+
   Future<void> _syncAll() async {
+    await _showOnHomeWidget();
     // Also picks up a time zone change made while the app was open.
     await _ref.read(notificationServiceProvider).init();
     final now = _ref.read(clockProvider)();
     final settings = await _ref.read(settingsRepositoryProvider).load();
     final reminders = _ref.read(reminderRepositoryProvider);
-    await reminders.syncReminders(settings, now);
+    await _syncReminders(settings, now);
     // Read last: a notification button may have just added a drink.
     final total = await _ref.read(drinkRepositoryProvider).totalOn(now);
     await reminders.syncSummaries(settings, total, now);
   }
 
-  Future<void> _updateTodaySummary() async {
+  /// The total decides which reminders are left today, besides the summary.
+  Future<void> _syncToday() async {
+    await _showOnHomeWidget();
     final now = _ref.read(clockProvider)();
+    final settings = await _ref.read(settingsRepositoryProvider).load();
     await _ref
         .read(reminderRepositoryProvider)
         .updateTodaySummary(
-          await _ref.read(settingsRepositoryProvider).load(),
+          settings,
           await _ref.read(drinkRepositoryProvider).totalOn(now),
           now,
+        );
+    await _syncReminders(settings, now, onlyChanges: true);
+  }
+
+  Future<void> _syncReminders(
+    ReminderSettings settings,
+    DateTime now, {
+    bool onlyChanges = false,
+  }) async {
+    final today = await _ref.read(drinkRepositoryProvider).entriesOn(now);
+    await _ref
+        .read(reminderRepositoryProvider)
+        .syncReminders(
+          settings,
+          now,
+          onlyChanges: onlyChanges,
+          quietUntil: quietUntil(
+            settings,
+            now,
+            totalMl: totalOf(today),
+            lastDrinkAt: today.firstOrNull?.createdAt,
+          ),
         );
   }
 }

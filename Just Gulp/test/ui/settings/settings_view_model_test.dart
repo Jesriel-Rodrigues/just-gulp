@@ -25,18 +25,18 @@ void main() {
       .length;
 
   test('valid change saves and resyncs reminders and summaries', () async {
-    await env.drinks.add(700, env.now);
+    await env.drinks.add(700, DateTime(2026, 12, 29, 10));
 
     final accepted = await viewModel().updateSettings(
       state().copyWith(intervalMinutes: 120, summaryMinutes: 1320),
     );
 
-    expect(accepted, isTrue);
+    expect(accepted, SaveResult.saved);
     expect(env.settings.settings.intervalMinutes, 120);
     expect(reminderCount(), 8);
     final summary = env.notifications.scheduled[summaryId(env.now)]!;
     expect(summary.at, DateTime(2026, 12, 29, 22));
-    expect(summary.body, 'Você bebeu 700 ml hoje.');
+    expect(summary.body, 'Você bebeu 700 ml de 2 L.');
   });
 
   test('invalid change keeps old value', () async {
@@ -44,7 +44,7 @@ void main() {
       state().copyWith(startMinutes: 1380),
     );
 
-    expect(accepted, isFalse);
+    expect(accepted, SaveResult.invalid);
     expect(state(), const ReminderSettings());
     expect(env.settings.settings, const ReminderSettings());
     expect(env.notifications.scheduled, isEmpty);

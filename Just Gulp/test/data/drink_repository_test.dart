@@ -29,6 +29,22 @@ void main() {
     expect(late.createdAt, DateTime(2026, 12, 29, 14, 10));
   });
 
+  test('daily totals group by local day and leave out empty ones', () async {
+    await repository.add(200, DateTime(2026, 12, 27, 23, 59));
+    await repository.add(300, DateTime(2026, 12, 28));
+    await repository.add(400, DateTime(2026, 12, 28, 23, 59));
+    await repository.add(500, DateTime(2026, 12, 30));
+    await repository.add(900, DateTime(2026, 12, 31));
+
+    expect(
+      await repository.dailyTotals(
+        DateTime(2026, 12, 28),
+        DateTime(2026, 12, 30, 8),
+      ),
+      {DateTime(2026, 12, 28): 700, DateTime(2026, 12, 30): 500},
+    );
+  });
+
   test('total sums only that day', () async {
     await repository.add(200, DateTime(2026, 12, 29));
     await repository.add(300, DateTime(2026, 12, 29, 23, 59));
@@ -42,7 +58,7 @@ void main() {
     final entry = await repository.add(200, DateTime(2026, 12, 29, 9));
     await repository.add(300, DateTime(2026, 12, 29, 10));
 
-    await repository.delete(entry.id);
+    await repository.delete(entry);
 
     expect(await repository.totalOn(day), 300);
   });

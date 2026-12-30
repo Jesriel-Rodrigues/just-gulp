@@ -6,10 +6,15 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/drink_repository.dart';
+import '../data/repositories/health_drink_repository.dart';
+import '../data/repositories/preferences_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/database_service.dart';
+import '../data/services/health_service.dart';
+import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
+import '../data/services/notification_service.dart';
 import 'notification_action_handler.dart';
 
 final _database = DatabaseService();
@@ -18,9 +23,14 @@ final _database = DatabaseService();
 /// app closed.
 @pragma('vm:entry-point')
 void onBackgroundNotificationResponse(NotificationResponse response) =>
-    unawaited(_handle(response));
+    unawaited(_handle(response.actionId, drinkAmountOf(response.payload)));
 
-Future<void> _handle(NotificationResponse response) async {
+/// Runs in its own isolate when the button on the home widget is tapped.
+@pragma('vm:entry-point')
+Future<void> onHomeWidgetTap(Uri? uri) =>
+    _handle(drinkActionId, AndroidHomeWidgetService.amountOf(uri));
+
+Future<void> _handle(String? actionId, int? amountMl) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
@@ -28,16 +38,18 @@ Future<void> _handle(NotificationResponse response) async {
     onBackgroundResponse: onBackgroundNotificationResponse,
   );
   await notifications.init();
+  final preferences = SharedPreferencesAsync();
 
   await NotificationActionHandler(
-    SqliteDrinkRepository(_database),
-    PrefsSettingsRepository(SharedPreferencesAsync()),
+    HealthDrinkRepository(
+      SqliteDrinkRepository(_database),
+      PrefsPreferencesRepository(preferences),
+      HealthConnectService(),
+    ),
+    PrefsSettingsRepository(preferences),
     ReminderRepository(notifications),
-  ).handle(
-    response.actionId,
-    DateTime.now(),
-    amountMl: int.tryParse(response.payload ?? ''),
-  );
+    const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
+  ).handle(actionId, DateTime.now(), amountMl: amountMl);
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);
 }

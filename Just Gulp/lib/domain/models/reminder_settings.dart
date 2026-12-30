@@ -19,7 +19,19 @@ abstract class ReminderSettings with _$ReminderSettings {
     @Default(60) int intervalMinutes,
     @Default(200) int defaultAmountMl,
     @Default(1260) int summaryMinutes,
+    @Default(2000) int dailyGoalMl,
+
+    /// No more reminders on a day whose goal was met.
+    @Default(true) bool stopAtGoal,
+
+    /// No reminder right after a drink.
+    @Default(true) bool skipAfterDrink,
+
+    /// No reminders before this time, when set.
+    DateTime? pausedUntil,
   }) = _ReminderSettings;
+
+  bool isPausedAt(DateTime now) => pausedUntil?.isAfter(now) ?? false;
 
   bool get isValid =>
       startMinutes >= 0 &&
@@ -27,6 +39,7 @@ abstract class ReminderSettings with _$ReminderSettings {
       endMinutes < _minutesPerDay &&
       allowedIntervals.contains(intervalMinutes) &&
       isValidAmount(defaultAmountMl) &&
+      isValidAmount(dailyGoalMl) &&
       // A summary right after midnight would describe a day just begun.
       summaryMinutes > startMinutes &&
       summaryMinutes < _minutesPerDay;

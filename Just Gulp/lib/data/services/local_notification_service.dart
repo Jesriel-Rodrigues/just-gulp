@@ -70,7 +70,7 @@ class LocalNotificationService implements NotificationService {
       notificationDetails: amount == null
           ? _summaryDetails
           : _reminderDetails(amount, notice.expiresAfter),
-      payload: amount?.toString(),
+      payload: notice.payload,
       matchDateTimeComponents: notice.repeatsDaily
           ? DateTimeComponents.time
           : null,
@@ -114,6 +114,12 @@ class LocalNotificationService implements NotificationService {
 
   @override
   Future<void> cancel(int id) => _plugin.cancel(id: id);
+
+  @override
+  Future<Map<int, String>> scheduledPayloads() async => {
+    for (final request in await _plugin.pendingNotificationRequests())
+      request.id: request.payload ?? '',
+  };
 
   @override
   Future<bool> notificationsAllowed() async {

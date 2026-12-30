@@ -1,3 +1,4 @@
+import '../../domain/history.dart';
 import '../../domain/models/drink_entry.dart';
 import '../../domain/volume.dart';
 import '../services/database_service.dart';
@@ -6,12 +7,16 @@ abstract class DrinkRepository {
   /// Throws [ArgumentError] when [amountMl] is outside the accepted range.
   Future<DrinkEntry> add(int amountMl, DateTime at);
 
-  Future<void> delete(int id);
+  Future<void> delete(DrinkEntry entry);
 
   /// Entries of the local calendar day of [day], newest first.
   Future<List<DrinkEntry>> entriesOn(DateTime day);
 
   Future<int> totalOn(DateTime day);
+
+  /// Totals from the day of [first] to the day of [last], both included. Days
+  /// without entries are left out.
+  Future<Map<DateTime, int>> dailyTotals(DateTime first, DateTime last);
 }
 
 class SqliteDrinkRepository implements DrinkRepository {
@@ -45,9 +50,9 @@ class SqliteDrinkRepository implements DrinkRepository {
   }
 
   @override
-  Future<void> delete(int id) async {
+  Future<void> delete(DrinkEntry entry) async {
     final db = await _service.database;
-    await db.delete('drinks', where: 'id = ?', whereArgs: [id]);
+    await db.delete('drinks', where: 'id = ?', whereArgs: [entry.id]);
   }
 
   @override
@@ -69,6 +74,26 @@ class SqliteDrinkRepository implements DrinkRepository {
           ),
         ),
     ];
+  }
+
+  @override
+  Future<Map<DateTime, int>> dailyTotals(DateTime first, DateTime last) async {
+    final db = await _service.database;
+    final rows = await db.query(
+      'drinks',
+      columns: ['amount_ml', 'created_at'],
+      where: _onDay,
+      whereArgs: [_dayBounds(first).first, _dayBounds(last).last],
+      orderBy: 'created_at',
+    );
+    final totals = <DateTime, int>{};
+    for (final row in rows) {
+      final day = dateOnly(
+        DateTime.fromMillisecondsSinceEpoch(row['created_at']! as int),
+      );
+      totals[day] = (totals[day] ?? 0) + (row['amount_ml']! as int);
+    }
+    return totals;
   }
 
   @override

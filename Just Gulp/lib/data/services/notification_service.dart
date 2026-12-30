@@ -20,7 +20,20 @@ class ScheduledNotice {
 
   /// When set, the notice leaves the shade by itself after this time.
   final Duration? expiresAfter;
+
+  /// Travels with the notice. Two notices with the same id and payload are the
+  /// same, and [drinkAmountOf] reads the amount back.
+  String get payload => [
+    drinkAmountMl ?? '',
+    repeatsDaily ? 'daily ${at.hour}:${at.minute}' : at.millisecondsSinceEpoch,
+    expiresAfter?.inMinutes ?? '',
+    title,
+    body,
+  ].join(';');
 }
+
+int? drinkAmountOf(String? payload) =>
+    int.tryParse(payload?.split(';').first ?? '');
 
 abstract class NotificationService {
   Future<void> init();
@@ -30,6 +43,9 @@ abstract class NotificationService {
 
   /// Also removes the notice from the notification shade if it is showing.
   Future<void> cancel(int id);
+
+  /// Payloads of the notices still to fire, by id.
+  Future<Map<int, String>> scheduledPayloads();
 
   Future<bool> notificationsAllowed();
   Future<bool> exactAlarmsAllowed();

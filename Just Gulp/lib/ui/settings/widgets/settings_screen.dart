@@ -1,17 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../config/providers.dart';
+import '../../../data/services/health_service.dart';
+import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
+import '../../core/messages.dart';
+import '../../core/preferences_view_model.dart';
 import '../../core/time_format.dart';
 import '../view_models/settings_view_model.dart';
-
-String _formatInterval(int minutes) => switch ((minutes ~/ 60, minutes % 60)) {
-  (0, final rest) => '$rest min',
-  (final hours, 0) => '$hours h',
-  (final hours, final rest) => '$hours h $rest',
-};
+import 'setting_tiles.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -38,146 +39,198 @@ class _SettingsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final viewModel = ref.read(settingsViewModelProvider.notifier);
-
-    Future<void> changeTime(
-      int current,
-      ReminderSettings Function(int minutes) apply,
-    ) async {
-      final messenger = ScaffoldMessenger.of(context);
-      final minutes = await _pickTime(context, current);
-      if (minutes == null) return;
-      final next = apply(minutes);
-      if (!await viewModel.updateSettings(next)) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                next.startMinutes >= next.endMinutes
-                    ? 'O início precisa ser antes do fim'
-                    : 'O resumo precisa ser depois do início',
-              ),
-            ),
-          );
-      }
-    }
+    Future<void> save(ReminderSettings next) =>
+        saveSettings(context, ref, next);
 
     return ListView(
       children: [
+        GoalTile(settings),
         SwitchListTile(
           title: const Text('Lembretes'),
           value: settings.enabled,
-          onChanged: (enabled) =>
-              viewModel.updateSettings(settings.copyWith(enabled: enabled)),
+          onChanged: (enabled) => save(settings.copyWith(enabled: enabled)),
         ),
-        _SettingTile(
-          title: 'Início',
-          value: formatMinutes(settings.startMinutes),
-          enabled: settings.enabled,
-          onTap: () => changeTime(
-            settings.startMinutes,
-            (minutes) => settings.copyWith(startMinutes: minutes),
-          ),
+        ReminderTimeTiles(settings),
+        SwitchListTile(
+          title: const Text('Pular se acabou de beber'),
+          subtitle: const Text('Sem lembrete logo depois de um registro'),
+          value: settings.skipAfterDrink,
+          onChanged: settings.enabled
+              ? (skip) => save(settings.copyWith(skipAfterDrink: skip))
+              : null,
         ),
-        _SettingTile(
-          title: 'Fim',
-          value: formatMinutes(settings.endMinutes),
-          enabled: settings.enabled,
-          onTap: () => changeTime(
-            settings.endMinutes,
-            (minutes) => settings.copyWith(endMinutes: minutes),
-          ),
+        SwitchListTile(
+          title: const Text('Parar ao bater a meta'),
+          subtitle: const Text('Sem mais lembretes naquele dia'),
+          value: settings.stopAtGoal,
+          onChanged: settings.enabled
+              ? (stop) => save(settings.copyWith(stopAtGoal: stop))
+              : null,
         ),
-        _SettingTile(
-          title: 'Intervalo',
-          value: _formatInterval(settings.intervalMinutes),
-          enabled: settings.enabled,
-          onTap: () async {
-            final interval = await _pickInterval(context);
-            if (interval == null) return;
-            await viewModel.updateSettings(
-              settings.copyWith(intervalMinutes: interval),
-            );
-          },
-        ),
-        _SettingTile(
-          title: 'Quantidade padrão',
-          subtitle: 'Usada no botão "Bebi" da notificação',
-          value: formatVolume(settings.defaultAmountMl),
-          onTap: () async {
-            final amount = await showAmountDialog(
-              context,
-              initialMl: settings.defaultAmountMl,
-            );
-            if (amount == null) return;
-            await viewModel.updateSettings(
-              settings.copyWith(defaultAmountMl: amount),
-            );
-          },
-        ),
-        _SettingTile(
+        DefaultAmountTile(settings),
+        SettingTile(
           title: 'Resumo do dia',
           value: formatMinutes(settings.summaryMinutes),
           onTap: () => changeTime(
+            context,
+            ref,
             settings.summaryMinutes,
             (minutes) => settings.copyWith(summaryMinutes: minutes),
           ),
+        ),
+        const _QuickAmountsTile(),
+        const _ThemeTile(),
+        const _HealthTile(),
+        ListTile(
+          title: const Text('Os lembretes não chegam?'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/help'),
         ),
       ],
     );
   }
 }
 
-Future<int?> _pickTime(BuildContext context, int current) async {
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
-    initialEntryMode: TimePickerEntryMode.input,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-      child: child!,
-    ),
-  );
-  return time == null ? null : time.hour * 60 + time.minute;
+Future<void> _savePreferences(
+  BuildContext context,
+  WidgetRef ref,
+  AppPreferences next,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  if (!await ref.read(preferencesProvider.notifier).save(next)) {
+    showMessage(messenger, saveFailed);
+  }
 }
 
-Future<int?> _pickInterval(BuildContext context) => showDialog<int>(
-  context: context,
-  builder: (context) => SimpleDialog(
-    title: const Text('Avisar a cada'),
-    children: [
-      for (final interval in allowedIntervals)
-        SimpleDialogOption(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          onPressed: () => Navigator.of(context).pop(interval),
-          child: Text(_formatInterval(interval)),
-        ),
-    ],
-  ),
-);
-
-class _SettingTile extends StatelessWidget {
-  const _SettingTile({
-    required this.title,
-    required this.value,
-    required this.onTap,
-    this.subtitle,
-    this.enabled = true,
-  });
-
-  final String title;
-  final String value;
-  final String? subtitle;
-  final bool enabled;
-  final VoidCallback onTap;
+class _QuickAmountsTile extends ConsumerWidget {
+  const _QuickAmountsTile();
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    title: Text(title),
-    subtitle: subtitle == null ? null : Text(subtitle!),
-    trailing: Text(value, style: Theme.of(context).textTheme.bodyLarge),
-    enabled: enabled,
-    onTap: onTap,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(preferencesProvider).value;
+    if (preferences == null) return const SizedBox.shrink();
+    final amounts = preferences.quickAmounts;
+
+    Future<void> save(Iterable<int> next) => _savePreferences(
+      context,
+      ref,
+      preferences.copyWith(quickAmounts: {...next}.toList()..sort()),
+    );
+
+    return ListTile(
+      title: const Text('Botões de quantidade'),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Wrap(
+          spacing: 8,
+          children: [
+            for (final amount in amounts)
+              InputChip(
+                label: Text(formatVolume(amount)),
+                deleteButtonTooltipMessage: 'Remover ${formatVolume(amount)}',
+                onDeleted: amounts.length == 1
+                    ? null
+                    : () => save(amounts.where((other) => other != amount)),
+              ),
+            if (amounts.length < maxQuickAmounts)
+              ActionChip(
+                avatar: const Icon(Icons.add),
+                label: const Text('Adicionar'),
+                onPressed: () async {
+                  final amount = await showAmountDialog(context);
+                  if (amount != null && context.mounted) {
+                    await save([...amounts, amount]);
+                  }
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Off as well when the permission was taken away in the phone settings.
+final healthConnectedProvider = FutureProvider.autoDispose<bool>(
+  (ref) async =>
+      (await ref.watch(preferencesProvider.future)).healthConnect &&
+      await ref.watch(healthServiceProvider).isAllowed(),
+);
+
+class _HealthTile extends ConsumerWidget {
+  const _HealthTile();
+
+  Future<void> _change(BuildContext context, WidgetRef ref, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final health = ref.read(healthServiceProvider);
+    if (on) {
+      switch (await health.connect()) {
+        case HealthAccess.granted:
+          break;
+        case HealthAccess.denied:
+          return showMessage(
+            messenger,
+            'Sem a permissão, a água não vai para o Health Connect.',
+          );
+        case HealthAccess.notInstalled:
+          await health.openStore();
+          return showMessage(
+            messenger,
+            'Instale o Health Connect e tente de novo.',
+          );
+        case HealthAccess.unavailable:
+          return showMessage(
+            messenger,
+            'O Health Connect não funciona neste celular.',
+          );
+      }
+    }
+    if (!context.mounted) return;
+    final preferences = await ref.read(preferencesProvider.future);
+    if (!context.mounted) return;
+    await _savePreferences(
+      context,
+      ref,
+      preferences.copyWith(healthConnect: on),
+    );
+    if (context.mounted) ref.invalidate(healthConnectedProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    title: const Text('Health Connect'),
+    subtitle: const Text('Envia a água que você registrar a partir de agora'),
+    value: ref.watch(healthConnectedProvider).value ?? false,
+    onChanged: (on) => _change(context, ref, on),
   );
+}
+
+class _ThemeTile extends ConsumerWidget {
+  const _ThemeTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(preferencesProvider).value;
+    if (preferences == null) return const SizedBox.shrink();
+    return ListTile(
+      title: const Text('Aparência'),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: SegmentedButton<AppTheme>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: AppTheme.system, label: Text('Celular')),
+            ButtonSegment(value: AppTheme.light, label: Text('Claro')),
+            ButtonSegment(value: AppTheme.dark, label: Text('Escuro')),
+          ],
+          selected: {preferences.theme},
+          onSelectionChanged: (selection) => _savePreferences(
+            context,
+            ref,
+            preferences.copyWith(theme: selection.single),
+          ),
+        ),
+      ),
+    );
+  }
 }

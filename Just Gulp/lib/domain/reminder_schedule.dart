@@ -7,6 +7,35 @@ const summaryDays = 7;
 const reminderBaseId = 1000;
 const _summaryBaseId = 2000;
 const snoozeId = 3000;
+const _laterBaseId = 4000;
+
+/// Days covered by the notices that stand in for a skipped daily reminder.
+const laterDays = 7;
+
+/// The id of reminder [index] on a single day, [daysAhead] from today.
+int laterReminderId(int index, int daysAhead) =>
+    _laterBaseId + 100 * daysAhead + index;
+
+bool isReminderId(int id) =>
+    id >= reminderBaseId && id < reminderBaseId + maxReminders ||
+    id > _laterBaseId;
+
+/// Until when today's reminders are skipped, or null when they are not.
+DateTime? quietUntil(
+  ReminderSettings settings,
+  DateTime now, {
+  required int totalMl,
+  DateTime? lastDrinkAt,
+}) {
+  final limits = [
+    if (settings.isPausedAt(now)) settings.pausedUntil!,
+    if (settings.stopAtGoal && totalMl >= settings.dailyGoalMl)
+      atMinutes(now, 0, addDays: 1),
+    if (settings.skipAfterDrink && lastDrinkAt != null)
+      lastDrinkAt.add(Duration(minutes: settings.intervalMinutes ~/ 2)),
+  ];
+  return limits.isEmpty ? null : limits.reduce((a, b) => a.isAfter(b) ? a : b);
+}
 
 /// Reminder times as minutes since midnight, from start to end inclusive.
 List<int> reminderTimes(ReminderSettings settings) => [

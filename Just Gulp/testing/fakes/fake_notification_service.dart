@@ -1,11 +1,22 @@
+import 'dart:async';
+
 import 'package:just_gulp/data/services/notification_service.dart';
 
 /// Keeps scheduled notices in memory, replacing by id like the real plugin.
 class FakeNotificationService implements NotificationService {
   final Map<int, ScheduledNotice> scheduled = {};
   final List<int> cancelled = [];
+
+  /// Ids in the order they were scheduled, repeated ones included.
+  final List<int> scheduleCalls = [];
+
+  /// Holds scheduling back, as a phone with many alarms does.
+  Completer<void>? slow;
   bool notifications = true;
   bool exactAlarms = true;
+
+  /// Makes scheduling fail, as Android does past its alarm limit.
+  bool failing = false;
   int notificationRequests = 0;
   int exactAlarmRequests = 0;
   int settingsOpened = 0;
@@ -14,14 +25,23 @@ class FakeNotificationService implements NotificationService {
   Future<void> init() async {}
 
   @override
-  Future<void> schedule(ScheduledNotice notice) async =>
-      scheduled[notice.id] = notice;
+  Future<void> schedule(ScheduledNotice notice) async {
+    if (failing) throw StateError('too many alarms');
+    await slow?.future;
+    scheduleCalls.add(notice.id);
+    scheduled[notice.id] = notice;
+  }
 
   @override
   Future<void> cancel(int id) async {
     cancelled.add(id);
     scheduled.remove(id);
   }
+
+  @override
+  Future<Map<int, String>> scheduledPayloads() async => {
+    for (final notice in scheduled.values) notice.id: notice.payload,
+  };
 
   @override
   Future<bool> notificationsAllowed() async => notifications;

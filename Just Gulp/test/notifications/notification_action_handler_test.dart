@@ -4,6 +4,7 @@ import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 import 'package:just_gulp/notifications/notification_action_handler.dart';
 
+import '../../testing/fakes/fake_home_widget_service.dart';
 import '../../testing/fakes/fake_notification_service.dart';
 import '../../testing/fakes/fake_repositories.dart';
 
@@ -11,17 +12,20 @@ void main() {
   final now = DateTime(2026, 12, 29, 15, 30);
   late FakeDrinkRepository drinks;
   late FakeNotificationService service;
+  late FakeHomeWidgetService homeWidget;
   late ReminderRepository reminders;
   late NotificationActionHandler handler;
 
   setUp(() {
     drinks = FakeDrinkRepository();
     service = FakeNotificationService();
+    homeWidget = FakeHomeWidgetService();
     reminders = ReminderRepository(service);
     handler = NotificationActionHandler(
       drinks,
       FakeSettingsRepository(const ReminderSettings(defaultAmountMl: 250)),
       reminders,
+      homeWidget,
     );
   });
 
@@ -32,8 +36,55 @@ void main() {
     await handler.handle(drinkActionId, now, amountMl: 200);
 
     expect(await drinks.totalOn(now), 700);
-    expect(service.scheduled[summaryId(now)]!.body, 'Você bebeu 700 ml hoje.');
+    expect(
+      service.scheduled[summaryId(now)]!.body,
+      'Você bebeu 700 ml de 2 L.',
+    );
     expect(service.scheduled.containsKey(snoozeId), isFalse);
+  });
+
+  test('drink that meets the goal ends the reminders of the day', () async {
+    await drinks.add(1900, now.subtract(const Duration(hours: 1)));
+    await reminders.syncReminders(const ReminderSettings(), now);
+
+    await handler.handle(drinkActionId, now, amountMl: 200);
+
+    expect(
+      service.scheduled.values.where(
+        (notice) =>
+            notice.drinkAmountMl != null &&
+            (notice.repeatsDaily && notice.at.day == now.day),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('drink skips a reminder that is about to fire', () async {
+    final justBefore = DateTime(2026, 12, 29, 15, 50);
+    await handler.handle(drinkActionId, justBefore, amountMl: 200);
+
+    final times = service.scheduled.values.map((notice) => notice.at);
+    expect(times, isNot(contains(DateTime(2026, 12, 29, 16))));
+    expect(times, contains(DateTime(2026, 12, 29, 17)));
+  });
+
+  test('drink shows the new total on the home widget', () async {
+    await handler.handle(drinkActionId, now, amountMl: 200);
+
+    expect(homeWidget.shown!.totalMl, 200);
+    expect(homeWidget.shown!.day, now);
+    expect(homeWidget.shown!.goalMl, 2000);
+    expect(homeWidget.shown!.drinkAmountMl, 250);
+  });
+
+  test('home widget failing does not stop the notices', () async {
+    homeWidget.failing = true;
+    await handler.handle(drinkActionId, now, amountMl: 200);
+
+    expect(
+      service.scheduled[summaryId(now)]!.body,
+      'Você bebeu 200 ml de 2 L.',
+    );
   });
 
   test('drink without payload uses default amount', () async {

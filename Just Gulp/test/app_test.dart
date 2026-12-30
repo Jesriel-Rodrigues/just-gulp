@@ -1,9 +1,14 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/app.dart';
+import 'package:just_gulp/data/services/health_service.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
+import 'package:just_gulp/ui/core/messages.dart';
+import 'package:just_gulp/ui/settings/view_models/settings_view_model.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../testing/calm_water.dart';
 import '../testing/test_environment.dart';
 
 void main() {
@@ -14,6 +19,7 @@ void main() {
   setUp(() => env = TestEnvironment());
 
   Future<void> pumpApp(WidgetTester tester) async {
+    calmWater(tester);
     await tester.pumpWidget(
       ProviderScope(overrides: env.overrides, child: const JustGulpApp()),
     );
@@ -79,7 +85,7 @@ void main() {
       expect(env.notifications.scheduled.length, 15 + 7);
       expect(
         env.notifications.scheduled[summaryId(env.now)]!.body,
-        'Você bebeu 300 ml hoje.',
+        'Você bebeu 300 ml de 2 L.',
       );
       expect(
         find.descendant(
@@ -90,6 +96,182 @@ void main() {
       );
     },
   );
+
+  testWidgets('night mode can be chosen and is remembered', (tester) async {
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(Scaffold).last)).brightness;
+    await pumpApp(tester);
+    expect(brightness(), Brightness.light);
+
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Escuro'), 100);
+    await tester.ensureVisible(find.text('Escuro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Escuro'));
+    await tester.pumpAndSettle();
+
+    expect(brightness(), Brightness.dark);
+    expect(env.preferences.preferences.theme, AppTheme.dark);
+  });
+
+  testWidgets('home widget follows the drinks and the goal', (tester) async {
+    await pumpApp(tester);
+    expect(env.homeWidget.shown!.totalMl, 0);
+
+    env.shortcuts.onDrink!(300);
+    await tester.pumpAndSettle();
+    expect(env.homeWidget.shown!.totalMl, 300);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    expect(env.homeWidget.shown!.totalMl, 0);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(JustGulpApp)),
+    );
+    await container
+        .read(settingsViewModelProvider.notifier)
+        .updateSettings(env.settings.settings.copyWith(dailyGoalMl: 3000));
+    expect(env.homeWidget.shown!.goalMl, 3000);
+  });
+
+  testWidgets('home widget failing does not stop the notices', (tester) async {
+    env.homeWidget.failing = true;
+    await pumpApp(tester);
+
+    expect(env.notifications.scheduled.length, 15 + 7);
+  });
+
+  Future<void> toggleHealth(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Health Connect'), 100);
+    await tester.ensureVisible(find.text('Health Connect'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Health Connect'));
+    await tester.pumpAndSettle();
+  }
+
+  bool healthOn(WidgetTester tester) => tester
+      .widget<SwitchListTile>(
+        find.widgetWithText(SwitchListTile, 'Health Connect'),
+      )
+      .value;
+
+  testWidgets('Health Connect turns on once allowed', (tester) async {
+    await pumpApp(tester);
+    await toggleHealth(tester);
+
+    expect(env.preferences.preferences.healthConnect, isTrue);
+    expect(healthOn(tester), isTrue);
+  });
+
+  testWidgets('Health Connect shows off after losing the permission', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await toggleHealth(tester);
+
+    env.health.access = HealthAccess.denied;
+    await returnToForeground(tester);
+
+    expect(healthOn(tester), isFalse);
+  });
+
+  for (final (access, message) in [
+    (HealthAccess.denied, 'Sem a permissão'),
+    (HealthAccess.notInstalled, 'Instale o Health Connect'),
+    (HealthAccess.unavailable, 'não funciona neste celular'),
+  ]) {
+    testWidgets('Health Connect stays off when ${access.name}', (tester) async {
+      env.health.access = access;
+      await pumpApp(tester);
+      await toggleHealth(tester);
+
+      expect(find.textContaining(message), findsOneWidget);
+      expect(env.preferences.preferences.healthConnect, isFalse);
+      expect(
+        env.health.storeOpened,
+        access == HealthAccess.notInstalled ? 1 : 0,
+      );
+    });
+  }
+
+  testWidgets('icon shortcut logs its amount from any screen', (tester) async {
+    await pumpApp(tester);
+    expect(env.shortcuts.labels, ['Bebi 200 ml']);
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+
+    env.shortcuts.onDrink!(200);
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.amountMl, 200);
+    expect(find.text('Hoje'), findsOneWidget);
+    expect(find.text('200 ml registrados'), findsOneWidget);
+  });
+
+  testWidgets('icon shortcut tells when the drink was not saved', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    env.drinks.failing = true;
+
+    env.shortcuts.onDrink!(200);
+    await tester.pumpAndSettle();
+
+    expect(find.text(saveFailed), findsOneWidget);
+  });
+
+  testWidgets('icon shortcut follows the default amount', (tester) async {
+    await pumpApp(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(JustGulpApp)),
+    );
+    await container
+        .read(settingsViewModelProvider.notifier)
+        .updateSettings(env.settings.settings.copyWith(defaultAmountMl: 350));
+    await tester.pumpAndSettle();
+
+    expect(env.shortcuts.labels.last, 'Bebi 350 ml');
+  });
+
+  testWidgets('help explains how to free the reminders on each brand', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Os lembretes não chegam?'), 100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Os lembretes não chegam?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sem restrições'), findsNothing);
+
+    await tester.tap(find.text('Xiaomi, Redmi e POCO'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Sem restrições'), findsOneWidget);
+  });
+
+  testWidgets('history opens and includes a drink added later', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Histórico'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum registro neste período'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('300 ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Histórico'));
+    await tester.pumpAndSettle();
+    expect(find.text('ter., 29/12'), findsOneWidget);
+  });
 
   testWidgets('settings open from the today screen', (tester) async {
     await pumpApp(tester);
