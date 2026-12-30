@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/services/local_notification_service.dart';
 import 'package:just_gulp/data/services/notification_service.dart';
+import 'package:just_gulp/domain/volume.dart';
+import 'package:just_gulp/l10n/app_texts.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import '../../testing/localized_app.dart';
+
+void _ignore(NotificationResponse _) {}
 
 /// Checks what reaches the plugin's Android code.
 void main() {
@@ -17,7 +22,7 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final service = LocalNotificationService(
     ptTexts,
-    onBackgroundResponse: (_) {},
+    onBackgroundResponse: _ignore,
   );
   final at = DateTime(2030, 1, 2, 16);
   late List<MethodCall> calls;
@@ -28,6 +33,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'canScheduleExactNotifications') return true;
       calls.add(call);
+      if (call.method == 'initialize') return true;
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -81,5 +87,31 @@ void main() {
       (calls.single.arguments as Map)['matchDateTimeComponents'],
       DateTimeComponents.time.index,
     );
+  });
+
+  test('opening names the channels in the language of the app', () async {
+    const timeZone = MethodChannel('flutter_timezone');
+    messenger.setMockMethodCallHandler(
+      timeZone,
+      (_) async => {'identifier': 'America/Sao_Paulo'},
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(timeZone, null));
+
+    for (final (locale, names) in [
+      (const Locale('pt'), ['Lembretes', 'Resumo do dia']),
+      (const Locale('en'), ['Reminders', 'Daily summary']),
+    ]) {
+      calls.clear();
+      await LocalNotificationService(
+        AppTexts(locale, Measure.metric),
+        onBackgroundResponse: _ignore,
+      ).init();
+
+      expect([
+        for (final call in calls)
+          if (call.method == 'createNotificationChannel')
+            (call.arguments as Map)['name'],
+      ], names);
+    }
   });
 }

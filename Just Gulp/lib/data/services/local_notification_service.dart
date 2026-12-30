@@ -53,7 +53,24 @@ class LocalNotificationService implements NotificationService {
       ),
       onDidReceiveBackgroundNotificationResponse: _onBackgroundResponse,
     );
+    // Showing a notice only creates its channel, and never renames it.
+    for (final channel in [_reminderChannel, _summaryChannel]) {
+      await _android?.createNotificationChannel(channel);
+    }
   }
+
+  AndroidNotificationChannel get _reminderChannel => AndroidNotificationChannel(
+    'reminders',
+    _texts.l10n.reminders,
+    description: _texts.l10n.remindersChannel,
+    importance: Importance.high,
+  );
+
+  AndroidNotificationChannel get _summaryChannel => AndroidNotificationChannel(
+    'summary',
+    _texts.l10n.dailySummary,
+    description: _texts.l10n.summaryChannel,
+  );
 
   static Future<void> _updateTimeZone() async {
     if (!tz.timeZoneDatabase.isInitialized) tz_data.initializeTimeZones();
@@ -111,9 +128,9 @@ class LocalNotificationService implements NotificationService {
 
   NotificationDetails get _summaryDetails => NotificationDetails(
     android: AndroidNotificationDetails(
-      'summary',
-      _texts.l10n.dailySummary,
-      channelDescription: _texts.l10n.summaryChannel,
+      _summaryChannel.id,
+      _summaryChannel.name,
+      channelDescription: _summaryChannel.description,
     ),
     iOS: const DarwinNotificationDetails(),
   );
@@ -121,10 +138,10 @@ class LocalNotificationService implements NotificationService {
   NotificationDetails _reminderDetails(int amountMl, Duration? expiresAfter) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
-          'reminders',
-          _texts.l10n.reminders,
-          channelDescription: _texts.l10n.remindersChannel,
-          importance: Importance.high,
+          _reminderChannel.id,
+          _reminderChannel.name,
+          channelDescription: _reminderChannel.description,
+          importance: _reminderChannel.importance,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
           timeoutAfter: expiresAfter?.inMilliseconds,
