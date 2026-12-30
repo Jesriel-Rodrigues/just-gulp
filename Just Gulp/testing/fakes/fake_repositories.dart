@@ -1,5 +1,7 @@
 import 'package:just_gulp/data/repositories/drink_repository.dart';
+import 'package:just_gulp/data/repositories/preferences_repository.dart';
 import 'package:just_gulp/data/repositories/settings_repository.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 
@@ -44,4 +46,15 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> save(ReminderSettings settings) async =>
       this.settings = settings;
+}
+
+class FakePreferencesRepository implements PreferencesRepository {
+  AppPreferences preferences = const AppPreferences();
+
+  @override
+  Future<AppPreferences> load() async => preferences;
+
+  @override
+  Future<void> save(AppPreferences preferences) async =>
+      this.preferences = preferences;
 }

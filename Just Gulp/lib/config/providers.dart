@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/drink_repository.dart';
+import '../data/repositories/preferences_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/database_service.dart';
@@ -23,6 +24,10 @@ final drinkRepositoryProvider = Provider<DrinkRepository>(
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (_) => PrefsSettingsRepository(SharedPreferencesAsync()),
+);
+
+final preferencesRepositoryProvider = Provider<PreferencesRepository>(
+  (_) => PrefsPreferencesRepository(SharedPreferencesAsync()),
 );
 
 final reminderRepositoryProvider = Provider<ReminderRepository>(

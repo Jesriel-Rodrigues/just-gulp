@@ -1,8 +1,9 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/app.dart';
+import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../testing/test_environment.dart';
 
@@ -90,6 +91,22 @@ void main() {
       );
     },
   );
+
+  testWidgets('night mode can be chosen and is remembered', (tester) async {
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(Scaffold).last)).brightness;
+    await pumpApp(tester);
+    expect(brightness(), Brightness.light);
+
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Escuro'), 100);
+    await tester.tap(find.text('Escuro'));
+    await tester.pumpAndSettle();
+
+    expect(brightness(), Brightness.dark);
+    expect(env.preferences.preferences.theme, AppTheme.dark);
+  });
 
   testWidgets('settings open from the today screen', (tester) async {
     await pumpApp(tester);

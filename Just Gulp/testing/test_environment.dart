@@ -13,12 +13,14 @@ class TestEnvironment {
   DateTime now = DateTime(2026, 12, 29, 15, 30);
   final drinks = FakeDrinkRepository();
   final FakeSettingsRepository settings;
+  final preferences = FakePreferencesRepository();
   final notifications = FakeNotificationService();
 
   List<Override> get overrides => [
     clockProvider.overrideWithValue(() => now),
     drinkRepositoryProvider.overrideWithValue(drinks),
     settingsRepositoryProvider.overrideWithValue(settings),
+    preferencesRepositoryProvider.overrideWithValue(preferences),
     notificationServiceProvider.overrideWithValue(notifications),
   ];
 }

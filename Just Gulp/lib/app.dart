@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'config/providers.dart';
+import 'domain/models/app_preferences.dart';
 import 'notifications/reminder_sync.dart';
 import 'routing/router.dart';
 import 'ui/core/permission_banner.dart';
+import 'ui/core/preferences_view_model.dart';
 import 'ui/core/theme.dart';
 import 'ui/today/view_models/today_view_model.dart';
 
@@ -56,6 +58,11 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
     title: 'Just Gulp',
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
+    themeMode: switch (ref.watch(preferencesProvider).value?.theme) {
+      AppTheme.light => ThemeMode.light,
+      AppTheme.dark => ThemeMode.dark,
+      AppTheme.system || null => ThemeMode.system,
+    },
     locale: const Locale('pt', 'BR'),
     supportedLocales: const [Locale('pt', 'BR')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

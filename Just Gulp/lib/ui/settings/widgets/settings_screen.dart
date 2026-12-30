@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
+import '../../core/preferences_view_model.dart';
 import '../../core/time_format.dart';
 import '../view_models/settings_view_model.dart';
 
@@ -139,6 +141,7 @@ class _SettingsList extends ConsumerWidget {
             (minutes) => settings.copyWith(summaryMinutes: minutes),
           ),
         ),
+        const _ThemeTile(),
       ],
     );
   }
@@ -171,6 +174,34 @@ Future<int?> _pickInterval(BuildContext context) => showDialog<int>(
     ],
   ),
 );
+
+class _ThemeTile extends ConsumerWidget {
+  const _ThemeTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(preferencesProvider).value;
+    if (preferences == null) return const SizedBox.shrink();
+    return ListTile(
+      title: const Text('Aparência'),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: SegmentedButton<AppTheme>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: AppTheme.system, label: Text('Celular')),
+            ButtonSegment(value: AppTheme.light, label: Text('Claro')),
+            ButtonSegment(value: AppTheme.dark, label: Text('Escuro')),
+          ],
+          selected: {preferences.theme},
+          onSelectionChanged: (selection) => ref
+              .read(preferencesProvider.notifier)
+              .save(preferences.copyWith(theme: selection.single)),
+        ),
+      ),
+    );
+  }
+}
 
 class _SettingTile extends StatelessWidget {
   const _SettingTile({
