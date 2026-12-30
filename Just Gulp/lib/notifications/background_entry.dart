@@ -53,5 +53,6 @@ Future<void> _handle(String? actionId, int? amountMl) async {
   ).handle(actionId, DateTime.now(), amountMl: amountMl);
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);
-  await drinks.sent;
+  // Health Connect may never answer.
+  await drinks.sent.timeout(const Duration(seconds: 10), onTimeout: () {});
 }

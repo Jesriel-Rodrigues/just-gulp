@@ -17,7 +17,7 @@ Melhorias que ficaram para depois da rodada de 30/12/2026.
 
 ## Correções
 
-- **Reagendar ao mudar de fuso** (média): em viagem, os avisos seguem a hora antiga até a pessoa abrir o app.
+- **Reagendar ao mudar de fuso ou de horário de verão** (média): os avisos seguem a hora antiga até a pessoa abrir o app. O Brasil não tem horário de verão hoje.
 - **Pular lembretes no iPhone** (média): o iPhone não deixa um aviso diário começar amanhã. Lá, os lembretes de hoje continuam tocando mesmo com a pausa ligada ou a meta batida. Só importa quando o app tiver versão para iPhone.
 
 ## Publicação

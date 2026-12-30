@@ -54,33 +54,53 @@ void main() {
     expect(drinks.entries, isEmpty);
   });
 
-  test('a slow Health Connect does not hold the drink back', () async {
-    final slow = health.slow = Completer();
-    final entry = await repository
-        .add(200, now)
-        .timeout(const Duration(seconds: 1));
-    expect(drinks.entries, hasLength(1));
+  group('while Health Connect is slow', () {
+    late Completer<void> slow;
+    setUp(() => slow = health.slow = Completer());
 
-    // Undone before Health Connect got the drink: it must not stay there.
-    await repository.delete(entry).timeout(const Duration(seconds: 1));
-    slow.complete();
-    await repository.sent;
-    expect(health.water, isEmpty);
-  });
+    /// Lets everything that is not waiting for [slow] end.
+    Future<void> settle() => pumpEventQueue();
 
-  testWidgets('a call that never ends does not stop the next ones', (
-    tester,
-  ) async {
-    // Created here to follow the test's clock.
-    repository = HealthDrinkRepository(drinks, preferences, health);
-    health.slow = Completer();
-    await repository.add(200, now);
-    await tester.pump();
-    health.slow = null;
-    await repository.add(300, now);
+    test('the drink is not held back', () async {
+      await repository.add(200, now).timeout(const Duration(seconds: 1));
 
-    await tester.pump(const Duration(seconds: 30));
+      expect(drinks.entries, hasLength(1));
+    });
 
-    expect(health.water.values, [300]);
+    test('other drinks are still sent', () async {
+      await repository.add(200, now);
+      await settle();
+      health.slow = null;
+      await repository.add(300, now);
+      await settle();
+
+      expect(health.water.values, [300]);
+    });
+
+    test('a drink deleted meanwhile does not stay there', () async {
+      final entry = await repository.add(200, now);
+      await settle();
+      await repository.delete(entry);
+      await settle();
+
+      slow.complete();
+      await repository.sent;
+
+      expect(health.water, isEmpty);
+    });
+
+    test('nor when it is deleted from another isolate', () async {
+      // The app and the notification button each have their own repository.
+      final other = HealthDrinkRepository(drinks, preferences, health);
+      final entry = await repository.add(200, now);
+      await settle();
+      await other.delete(entry);
+      await other.sent;
+
+      slow.complete();
+      await repository.sent;
+
+      expect(health.water, isEmpty);
+    });
   });
 }
