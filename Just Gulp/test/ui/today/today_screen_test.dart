@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/ui/core/theme.dart';
+import 'package:just_gulp/ui/today/widgets/tide_background.dart';
 import 'package:just_gulp/ui/today/widgets/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/calm_water.dart';
 import '../../../testing/test_environment.dart';
 
 void main() {
@@ -11,10 +14,14 @@ void main() {
   setUp(() => env = TestEnvironment());
 
   Future<void> pumpScreen(WidgetTester tester) async {
+    calmWater(tester);
     await tester.pumpWidget(
       ProviderScope(
         overrides: env.overrides,
-        child: const MaterialApp(home: TodayScreen()),
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: const TodayScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -54,6 +61,19 @@ void main() {
 
     expect(total('de 2 L'), findsOneWidget);
     expect(total('faltam 1,1 L'), findsOneWidget);
+  });
+
+  testWidgets('water follows the goal', (tester) async {
+    double progress() =>
+        tester.widget<TideBackground>(find.byType(TideBackground)).progress;
+    await pumpScreen(tester);
+    expect(progress(), 0);
+
+    await submitOther(tester, '500');
+    expect(progress(), 0.25);
+
+    await submitOther(tester, '4', liters: true);
+    expect(progress(), 1);
   });
 
   testWidgets('quick button adds an entry only after confirming', (

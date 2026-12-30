@@ -12,6 +12,7 @@ import '../../core/pressable.dart';
 import '../../core/time_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/today_view_model.dart';
+import 'tide_background.dart';
 
 const _quickAmounts = [200, 300, 500];
 
@@ -21,8 +22,11 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayViewModelProvider);
+    final goalMl = ref.watch(settingsViewModelProvider).value?.dailyGoalMl;
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: const Text('Hoje'),
         actions: [
           IconButton(
@@ -32,23 +36,35 @@ class TodayScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: switch (today) {
-          AsyncValue(:final value?) => _TodayContent(value),
-          AsyncError() => const Center(
-            child: Text('Não foi possível carregar os registros'),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: TideBackground(
+              progress: goalMl == null
+                  ? 0
+                  : goalProgress(today.value?.totalMl ?? 0, goalMl),
+            ),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+          SafeArea(
+            child: switch (today) {
+              AsyncValue(:final value?) => _TodayContent(value, goalMl),
+              AsyncError() => const Center(
+                child: Text('Não foi possível carregar os registros'),
+              ),
+              _ => const Center(child: CircularProgressIndicator()),
+            },
+          ),
+        ],
       ),
     );
   }
 }
 
 class _TodayContent extends ConsumerWidget {
-  const _TodayContent(this.today);
+  const _TodayContent(this.today, this.goalMl);
 
   final TodayState today;
+  final int? goalMl;
 
   Future<void> _addQuick(
     BuildContext context,
@@ -69,7 +85,7 @@ class _TodayContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final theme = Theme.of(context);
-    final goalMl = ref.watch(settingsViewModelProvider).value?.dailyGoalMl;
+    final goalMl = this.goalMl;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -82,14 +98,19 @@ class _TodayContent extends ConsumerWidget {
               FittedBox(
                 child: Text(
                   formatVolume(today.totalMl),
-                  style: theme.textTheme.displayLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
+                  style: theme.textTheme.displayLarge?.copyWith(fontSize: 76),
                 ),
               ),
               if (goalMl != null) ...[
-                Text('de ${formatVolume(goalMl)}'),
-                Text(goalLabel(today.totalMl, goalMl)),
+                Text(
+                  'de ${formatVolume(goalMl)}',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  goalLabel(today.totalMl, goalMl),
+                  style: theme.textTheme.bodyLarge,
+                ),
               ],
             ],
           ),
@@ -127,8 +148,14 @@ class _TodayContent extends ConsumerWidget {
         if (today.entries.isEmpty)
           const Center(child: Text('Nenhum registro hoje'))
         else
-          for (final entry in today.entries)
-            _EntryTile(entry, onDelete: () => viewModel.delete(entry.id)),
+          Card(
+            child: Column(
+              children: [
+                for (final entry in today.entries)
+                  _EntryTile(entry, onDelete: () => viewModel.delete(entry.id)),
+              ],
+            ),
+          ),
       ],
     );
   }

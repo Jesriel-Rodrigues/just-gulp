@@ -5,6 +5,7 @@ import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../testing/calm_water.dart';
 import '../testing/test_environment.dart';
 
 void main() {
@@ -15,6 +16,7 @@ void main() {
   setUp(() => env = TestEnvironment());
 
   Future<void> pumpApp(WidgetTester tester) async {
+    calmWater(tester);
     await tester.pumpWidget(
       ProviderScope(overrides: env.overrides, child: const JustGulpApp()),
     );
