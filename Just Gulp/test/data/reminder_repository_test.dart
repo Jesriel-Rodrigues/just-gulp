@@ -167,8 +167,8 @@ void main() {
         ..sort((a, b) => a.at.compareTo(b.at));
       expect(notices.length, 7);
       expect(notices.first.at, DateTime(2026, 12, 29, 21));
-      expect(notices.first.title, 'Resumo de ter., 29/12');
-      expect(notices.last.title, 'Resumo de seg., 4/1');
+      expect(notices.first.title, 'Resumo de ter, 29 dez');
+      expect(notices.last.title, 'Resumo de seg, 4 jan');
       expect(notices.first.body, 'Você bebeu 1,4 L de 2 L.');
       expect(notices.first.drinkAmountMl, isNull);
       expect(notices.first.expiresAfter, isNull);

@@ -191,16 +191,16 @@ abstract class AppLocalizations {
   /// **'Ontem, {time}'**
   String yesterdayAt(String time);
 
-  /// Date pattern of a day, such as 'ter., 29/12'.
+  /// Date pattern of a day, such as 'ter, 29 dez'.
   ///
   /// In pt, this message translates to:
-  /// **'EEE, d/M'**
+  /// **'EEE, d MMM'**
   String get dayPattern;
 
-  /// Date pattern of the ends of a week, such as '29/12'.
+  /// Date pattern of the ends of a week, such as '29 dez'.
   ///
   /// In pt, this message translates to:
-  /// **'d/M'**
+  /// **'d MMM'**
   String get shortDayPattern;
 
   /// No description provided for @monthOfYear.
@@ -212,7 +212,7 @@ abstract class AppLocalizations {
   /// No description provided for @dayRange.
   ///
   /// In pt, this message translates to:
-  /// **'{first} a {last}'**
+  /// **'{first} – {last}'**
   String dayRange(String first, String last);
 
   /// No description provided for @ofGoal.

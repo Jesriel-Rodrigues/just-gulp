@@ -10,12 +10,12 @@ void main() {
   test('dates in Portuguese', () {
     final day = DateTime(2026, 12, 29);
 
-    expect(ptTexts.day(day), 'ter., 29/12');
-    expect(ptTexts.day(DateTime(2027, 1, 2)), 'sáb., 2/1');
+    expect(ptTexts.day(day), 'ter, 29 dez');
+    expect(ptTexts.day(DateTime(2027, 1, 2)), 'sáb, 2 jan');
     expect(ptTexts.month(day), 'Dezembro de 2026');
     expect(
       ptTexts.dayRange(DateTime(2026, 12, 27), DateTime(2027, 1, 2)),
-      '27/12 a 2/1',
+      '27 dez – 2 jan',
     );
     expect(
       [

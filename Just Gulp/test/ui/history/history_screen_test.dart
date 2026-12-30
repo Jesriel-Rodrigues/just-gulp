@@ -33,10 +33,10 @@ void main() {
   testWidgets('shows this week with average and goal days', (tester) async {
     await pumpScreen(tester);
 
-    expect(find.text('27/12 a 2/1'), findsOneWidget);
+    expect(find.text('27 dez – 2 jan'), findsOneWidget);
     expect(find.text('1,55 L'), findsOneWidget);
     expect(find.text('1 de 2'), findsOneWidget);
-    expect(find.text('ter., 29/12'), findsOneWidget);
+    expect(find.text('ter, 29 dez'), findsOneWidget);
     expect(find.text('2,1 L'), findsOneWidget);
   });
 
@@ -53,8 +53,8 @@ void main() {
     await tester.tap(find.byTooltip('Período anterior'));
     await tester.pumpAndSettle();
 
-    expect(find.text('20/12 a 26/12'), findsOneWidget);
-    expect(find.text('ter., 22/12'), findsOneWidget);
+    expect(find.text('20 dez – 26 dez'), findsOneWidget);
+    expect(find.text('ter, 22 dez'), findsOneWidget);
     expect(button('Próximo período').onPressed, isNotNull);
   });
 
@@ -71,10 +71,10 @@ void main() {
   testWidgets('tapping a bar shows that day', (tester) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.bySemanticsLabel('seg., 28/12: 1 L'));
+    await tester.tap(find.bySemanticsLabel('seg, 28 dez: 1 L'));
     await tester.pumpAndSettle();
 
-    expect(find.text('seg., 28/12: 1 L'), findsOneWidget);
+    expect(find.text('seg, 28 dez: 1 L'), findsOneWidget);
   });
 
   testWidgets('an empty period says so', (tester) async {
