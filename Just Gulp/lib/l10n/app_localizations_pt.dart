@@ -169,6 +169,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get amountOutOfRange => 'Informe de 1 ml a 5 L';
 
   @override
+  String get inFluidOunces => 'Em fl oz';
+
+  @override
+  String get fluidOuncesOutOfRange => 'Informe até 166 fl oz';
+
+  @override
   String get week => 'Semana';
 
   @override
@@ -275,6 +281,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get language => 'Idioma';
+
+  @override
+  String get measures => 'Medidas';
+
+  @override
+  String get automatic => 'Automática';
 
   @override
   String get healthHint => 'Envia a água que você registrar a partir de agora';

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/models/app_preferences.dart';
+import '../domain/volume.dart';
 import '../l10n/app_texts.dart';
 import '../l10n/language.dart';
 import '../ui/core/preferences_view_model.dart';
@@ -20,7 +21,14 @@ final localeProvider = Provider<Locale>(
   ),
 );
 
+final measureProvider = Provider<Measure>(
+  (ref) => measureFor(
+    ref.watch(preferencesProvider).value ?? const AppPreferences(),
+    ref.watch(phoneLocalesProvider),
+  ),
+);
+
 /// Only right once the preferences are loaded.
 final textsProvider = Provider<AppTexts>(
-  (ref) => AppTexts(ref.watch(localeProvider)),
+  (ref) => AppTexts(ref.watch(localeProvider), ref.watch(measureProvider)),
 );

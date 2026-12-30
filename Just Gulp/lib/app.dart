@@ -154,8 +154,8 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
     },
     locale: ref.watch(localeProvider),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      AppTextsDelegate(),
+    localizationsDelegates: [
+      AppTextsDelegate(ref.watch(measureProvider)),
       ...GlobalMaterialLocalizations.delegates,
     ],
     routerConfig: _router,

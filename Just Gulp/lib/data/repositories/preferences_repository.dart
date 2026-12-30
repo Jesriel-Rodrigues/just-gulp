@@ -16,6 +16,8 @@ class PrefsPreferencesRepository implements PreferencesRepository {
 
   static const _theme = 'theme';
   static const _language = 'language';
+  static const _measure = 'measure';
+  static const _amountsIn = 'amountsIn';
   static const _quickAmounts = 'quickAmounts';
   static const _welcomeDone = 'welcomeDone';
   static const _healthConnect = 'healthConnect';
@@ -38,6 +40,12 @@ class PrefsPreferencesRepository implements PreferencesRepository {
             _language,
           )] ??
           defaults.language,
+      measure:
+          MeasureChoice.values.asNameMap()[await _prefs.getString(_measure)] ??
+          defaults.measure,
+      amountsIn:
+          Measure.values.asNameMap()[await _prefs.getString(_amountsIn)] ??
+          defaults.amountsIn,
       quickAmounts: amounts.isEmpty ? defaults.quickAmounts : amounts,
       welcomeDone: await _prefs.getBool(_welcomeDone) ?? defaults.welcomeDone,
       healthConnect:
@@ -49,6 +57,8 @@ class PrefsPreferencesRepository implements PreferencesRepository {
   Future<void> save(AppPreferences preferences) async {
     await _prefs.setString(_theme, preferences.theme.name);
     await _prefs.setString(_language, preferences.language.name);
+    await _prefs.setString(_measure, preferences.measure.name);
+    await _prefs.setString(_amountsIn, preferences.amountsIn.name);
     await _prefs.setBool(_welcomeDone, preferences.welcomeDone);
     await _prefs.setBool(_healthConnect, preferences.healthConnect);
     await _prefs.setStringList(_quickAmounts, [

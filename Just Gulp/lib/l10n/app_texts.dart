@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import '../domain/starter_amounts.dart';
 import '../domain/volume.dart';
 import 'app_localizations.dart';
 
@@ -10,7 +11,8 @@ import 'app_localizations.dart';
 ///
 /// Works without a [BuildContext], as the notices are written in the background.
 class AppTexts {
-  AppTexts(Locale locale) : l10n = lookupAppLocalizations(locale) {
+  AppTexts(Locale locale, this.measure)
+    : l10n = lookupAppLocalizations(locale) {
     // Only the screens would load the names of days and months by themselves.
     initializeDateFormatting();
   }
@@ -19,8 +21,20 @@ class AppTexts {
       Localizations.of<AppTexts>(context, AppTexts)!;
 
   final AppLocalizations l10n;
+  final Measure measure;
 
-  String volume(int ml) => formatVolume(ml);
+  late final decimalSeparator = NumberFormat.decimalPattern(l10n.localeName)
+      .symbols
+      .DECIMAL_SEP;
+
+  String volume(int ml) =>
+      formatVolume(ml, measure: measure, decimalSeparator: decimalSeparator);
+
+  /// The goal suggested in the first steps.
+  String get suggestedGoal => switch (measure) {
+    Measure.metric => l10n.twoLiters,
+    Measure.fluidOunces => volume(StarterAmounts.of(measure).goalMl),
+  };
 
   String _date(String pattern, DateTime day) =>
       DateFormat(pattern, l10n.localeName).format(day);
@@ -71,17 +85,20 @@ class AppTexts {
 }
 
 class AppTextsDelegate extends LocalizationsDelegate<AppTexts> {
-  const AppTextsDelegate();
+  const AppTextsDelegate(this.measure);
+
+  final Measure measure;
 
   @override
   bool isSupported(Locale locale) =>
       AppLocalizations.delegate.isSupported(locale);
 
   @override
-  Future<AppTexts> load(Locale locale) => SynchronousFuture(AppTexts(locale));
+  Future<AppTexts> load(Locale locale) =>
+      SynchronousFuture(AppTexts(locale, measure));
 
   @override
-  bool shouldReload(AppTextsDelegate old) => false;
+  bool shouldReload(AppTextsDelegate old) => old.measure != measure;
 }
 
 extension AppTextsContext on BuildContext {

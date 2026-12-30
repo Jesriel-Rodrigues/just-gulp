@@ -365,6 +365,18 @@ abstract class AppLocalizations {
   /// **'Informe de 1 ml a 5 L'**
   String get amountOutOfRange;
 
+  /// No description provided for @inFluidOunces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em fl oz'**
+  String get inFluidOunces;
+
+  /// No description provided for @fluidOuncesOutOfRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe até 166 fl oz'**
+  String get fluidOuncesOutOfRange;
+
   /// No description provided for @week.
   ///
   /// In pt, this message translates to:
@@ -568,6 +580,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Idioma'**
   String get language;
+
+  /// No description provided for @measures.
+  ///
+  /// In pt, this message translates to:
+  /// **'Medidas'**
+  String get measures;
+
+  /// No description provided for @automatic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Automática'**
+  String get automatic;
 
   /// No description provided for @healthHint.
   ///

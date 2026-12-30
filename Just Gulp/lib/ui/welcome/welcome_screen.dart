@@ -13,8 +13,11 @@ import '../settings/view_models/settings_view_model.dart';
 import '../settings/widgets/setting_tiles.dart';
 import '../today/widgets/tide_background.dart';
 
-List<({String title, String text})> _stepsIn(AppLocalizations l10n) => [
-  (title: l10n.welcomeGoal, text: l10n.welcomeGoalText(l10n.twoLiters)),
+List<({String title, String text})> _stepsIn(
+  AppLocalizations l10n,
+  String suggestedGoal,
+) => [
+  (title: l10n.welcomeGoal, text: l10n.welcomeGoalText(suggestedGoal)),
   (title: l10n.welcomeTime, text: l10n.welcomeTimeText),
   (title: l10n.welcomeNotices, text: l10n.welcomeNoticesText),
 ];
@@ -53,7 +56,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final text = Theme.of(context).textTheme;
     final settings =
         ref.watch(settingsViewModelProvider).value ?? const ReminderSettings();
-    final step = _stepsIn(context.l10n)[_step];
+    final step = _stepsIn(context.l10n, context.texts.suggestedGoal)[_step];
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {

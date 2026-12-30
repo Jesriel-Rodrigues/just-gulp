@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/drink_repository.dart';
 import '../data/repositories/health_drink_repository.dart';
+import '../data/repositories/measure_switch.dart';
 import '../data/repositories/preferences_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -38,11 +39,12 @@ Future<void> _handle(String? actionId, int? amountMl) async {
 
   final prefs = SharedPreferencesAsync();
   final preferences = PrefsPreferencesRepository(prefs);
+  final settings = PrefsSettingsRepository(prefs);
+  final phoneLocales = PlatformDispatcher.instance.locales;
+  final chosen = await loadPreferences(preferences, settings, phoneLocales);
   final texts = AppTexts(
-    localeFor(
-      (await preferences.load()).language,
-      PlatformDispatcher.instance.locales,
-    ),
+    localeFor(chosen.language, phoneLocales),
+    measureFor(chosen, phoneLocales),
   );
   final notifications = LocalNotificationService(
     texts,
@@ -57,7 +59,7 @@ Future<void> _handle(String? actionId, int? amountMl) async {
   );
   await NotificationActionHandler(
     drinks,
-    PrefsSettingsRepository(prefs),
+    settings,
     ReminderRepository(notifications, texts),
     AndroidHomeWidgetService(texts, onTap: onHomeWidgetTap),
   ).handle(actionId, DateTime.now(), amountMl: amountMl);

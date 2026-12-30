@@ -71,6 +71,9 @@
   "inLiters": "Em litros",
   "amountOutOfRange": "Informe de 1 ml a 5 L",
 
+  "inFluidOunces": "Em fl oz",
+  "fluidOuncesOutOfRange": "Informe até 166 fl oz",
+
   "week": "Semana",
   "month": "Mês",
   "previousPeriod": "Período anterior",
@@ -109,6 +112,8 @@
   "lightLook": "Claro",
   "darkLook": "Escuro",
   "language": "Idioma",
+  "measures": "Medidas",
+  "automatic": "Automática",
   "healthHint": "Envia a água que você registrar a partir de agora",
   "healthDenied": "Sem a permissão, a água não vai para o Health Connect.",
   "healthNotInstalled": "Instale o Health Connect e tente de novo.",

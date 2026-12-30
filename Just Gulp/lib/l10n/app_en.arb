@@ -54,6 +54,9 @@
   "inLiters": "In liters",
   "amountOutOfRange": "Enter 1 ml to 5 L",
 
+  "inFluidOunces": "In fl oz",
+  "fluidOuncesOutOfRange": "Enter up to 166 fl oz",
+
   "week": "Week",
   "month": "Month",
   "previousPeriod": "Previous period",
@@ -89,6 +92,8 @@
   "lightLook": "Light",
   "darkLook": "Dark",
   "language": "Language",
+  "measures": "Units",
+  "automatic": "Automatic",
   "healthHint": "Sends the water you log from now on",
   "healthDenied": "Without the permission, your water isn't sent to Health Connect.",
   "healthNotInstalled": "Install Health Connect and try again.",

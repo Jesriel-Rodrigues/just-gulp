@@ -79,6 +79,7 @@ class _SettingsList extends ConsumerWidget {
         const _QuickAmountsTile(),
         const _ThemeTile(),
         const _LanguageTile(),
+        const _MeasureTile(),
         const _HealthTile(),
         ListTile(
           title: Text(context.l10n.noReminders),
@@ -229,6 +230,22 @@ class _LanguageTile extends StatelessWidget {
     },
     read: (preferences) => preferences.language,
     apply: (preferences, language) => preferences.copyWith(language: language),
+  );
+}
+
+class _MeasureTile extends StatelessWidget {
+  const _MeasureTile();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile<MeasureChoice>(
+    title: context.l10n.measures,
+    labels: {
+      MeasureChoice.automatic: context.l10n.automatic,
+      MeasureChoice.metric: 'ml',
+      MeasureChoice.fluidOunces: 'fl oz',
+    },
+    read: (preferences) => preferences.measure,
+    apply: (preferences, measure) => preferences.copyWith(measure: measure),
   );
 }
 

@@ -46,10 +46,17 @@ class _AmountDialog extends StatefulWidget {
 }
 
 class _AmountDialogState extends State<_AmountDialog> {
-  late final _controller = TextEditingController(
-    text: widget.initialMl?.toString(),
-  );
-  var _unit = VolumeUnit.ml;
+  late final _inFluidOunces = context.texts.measure == Measure.fluidOunces;
+  late var _unit = _inFluidOunces ? VolumeUnit.fluidOunces : VolumeUnit.ml;
+  late final _initialText = switch (widget.initialMl) {
+    null => '',
+    final ml when _inFluidOunces => formatFluidOunces(
+      ml,
+      context.texts.decimalSeparator,
+    ),
+    final ml => '$ml',
+  };
+  late final _controller = TextEditingController(text: _initialText);
   String? _error;
   DateTime? _at;
 
@@ -60,9 +67,17 @@ class _AmountDialogState extends State<_AmountDialog> {
   }
 
   void _submit() {
-    final amount = parseAmountMl(_controller.text, _unit);
+    // An amount left as it was must not be rounded to what the field shows.
+    final kept = _inFluidOunces && _controller.text == _initialText
+        ? widget.initialMl
+        : null;
+    final amount = kept ?? parseAmountMl(_controller.text, _unit);
     if (amount == null) {
-      setState(() => _error = context.l10n.amountOutOfRange);
+      setState(
+        () => _error = _inFluidOunces
+            ? context.l10n.fluidOuncesOutOfRange
+            : context.l10n.amountOutOfRange,
+      );
     } else {
       Navigator.of(context).pop((amountMl: amount, at: _at));
     }
@@ -91,27 +106,31 @@ class _AmountDialogState extends State<_AmountDialog> {
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SegmentedButton<VolumeUnit>(
-          segments: const [
-            ButtonSegment(value: VolumeUnit.ml, label: Text('ml')),
-            ButtonSegment(value: VolumeUnit.liters, label: Text('L')),
-          ],
-          selected: {_unit},
-          onSelectionChanged: (selection) => setState(() {
-            _unit = selection.single;
-            _error = null;
-          }),
-        ),
-        const SizedBox(height: 16),
+        if (!_inFluidOunces) ...[
+          SegmentedButton<VolumeUnit>(
+            segments: const [
+              ButtonSegment(value: VolumeUnit.ml, label: Text('ml')),
+              ButtonSegment(value: VolumeUnit.liters, label: Text('L')),
+            ],
+            selected: {_unit},
+            onSelectionChanged: (selection) => setState(() {
+              _unit = selection.single;
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 16),
+        ],
         TextField(
           controller: _controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            labelText: _unit == VolumeUnit.ml
-                ? context.l10n.inMl
-                : context.l10n.inLiters,
+            labelText: switch (_unit) {
+              VolumeUnit.ml => context.l10n.inMl,
+              VolumeUnit.liters => context.l10n.inLiters,
+              VolumeUnit.fluidOunces => context.l10n.inFluidOunces,
+            },
             errorText: _error,
           ),
           onSubmitted: (_) => _submit(),
