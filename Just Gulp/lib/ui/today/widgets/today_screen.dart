@@ -6,9 +6,10 @@ import '../../../config/providers.dart';
 import '../../../domain/goal.dart';
 import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/drink_entry.dart';
+import '../../../domain/reminder_schedule.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
-import '../../core/confirm_amount_dialog.dart';
+import '../../core/confirm_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/permission_banner.dart';
 import '../../core/preferences_view_model.dart';
@@ -33,6 +34,7 @@ class TodayScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         title: const Text('Hoje'),
         actions: [
+          const _PauseButton(),
           IconButton(
             tooltip: 'Histórico',
             icon: const Icon(Icons.bar_chart),
@@ -155,6 +157,7 @@ class _TodayContent extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         const PermissionBanner(),
+        if (ref.watch(_pausedProvider)) const _PausedNote(),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 32),
           child: Column(
@@ -232,6 +235,65 @@ class _TodayContent extends ConsumerWidget {
       ],
     );
   }
+}
+
+final _pausedProvider = Provider.autoDispose<bool>((ref) {
+  // Checked again when the app comes back, as the day may have changed.
+  ref.watch(todayViewModelProvider);
+  final settings = ref.watch(settingsViewModelProvider).value;
+  return settings != null &&
+      settings.enabled &&
+      settings.isPausedAt(ref.read(clockProvider)());
+});
+
+class _PauseButton extends ConsumerWidget {
+  const _PauseButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsViewModelProvider).value;
+    if (settings == null || !settings.enabled) return const SizedBox.shrink();
+    final paused = ref.watch(_pausedProvider);
+
+    Future<void> save(DateTime? pausedUntil) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final result = await ref
+          .read(settingsViewModelProvider.notifier)
+          .updateSettings(settings.copyWith(pausedUntil: pausedUntil));
+      if (result != SaveResult.saved) showMessage(messenger, saveFailed);
+    }
+
+    return IconButton(
+      tooltip: paused ? 'Retomar lembretes' : 'Pausar lembretes por hoje',
+      icon: Icon(
+        paused ? Icons.notifications_paused : Icons.notifications_outlined,
+      ),
+      onPressed: () async {
+        if (paused) {
+          await save(null);
+        } else if (await confirm(
+              context,
+              title: 'Pausar os lembretes até amanhã?',
+              action: 'Pausar',
+            ) &&
+            context.mounted) {
+          await save(atMinutes(ref.read(clockProvider)(), 0, addDays: 1));
+        }
+      },
+    );
+  }
+}
+
+class _PausedNote extends StatelessWidget {
+  const _PausedNote();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: ListTile(
+      leading: Icon(Icons.notifications_paused),
+      title: Text('Lembretes pausados até amanhã'),
+    ),
+  );
 }
 
 class _StreakBadge extends StatelessWidget {

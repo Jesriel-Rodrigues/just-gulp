@@ -23,7 +23,12 @@ abstract class ReminderSettings with _$ReminderSettings {
 
     /// No more reminders on a day whose goal was met.
     @Default(true) bool stopAtGoal,
+
+    /// No reminders before this time, when set.
+    DateTime? pausedUntil,
   }) = _ReminderSettings;
+
+  bool isPausedAt(DateTime now) => pausedUntil?.isAfter(now) ?? false;
 
   bool get isValid =>
       startMinutes >= 0 &&

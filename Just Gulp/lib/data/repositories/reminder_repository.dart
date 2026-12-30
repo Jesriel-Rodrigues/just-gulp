@@ -62,7 +62,7 @@ class ReminderRepository {
     for (final id in await _service.scheduledIds()) {
       if (isReminderId(id) && !used.contains(id)) await _service.cancel(id);
     }
-    if (!settings.enabled) await cancelSnooze();
+    if (!settings.enabled || settings.isPausedAt(now)) await cancelSnooze();
   }
 
   /// Schedules today's summary and, in case the app is not opened again, empty

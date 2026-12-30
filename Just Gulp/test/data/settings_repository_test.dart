@@ -19,7 +19,8 @@ void main() {
   });
 
   test('round-trips every field', () async {
-    const settings = ReminderSettings(
+    final settings = ReminderSettings(
+      pausedUntil: DateTime(2026, 12, 30),
       enabled: false,
       startMinutes: 420,
       endMinutes: 1200,
@@ -33,6 +34,15 @@ void main() {
     await repository.save(settings);
 
     expect(await repository.load(), settings);
+  });
+
+  test('a pause can be removed', () async {
+    await repository.save(
+      ReminderSettings(pausedUntil: DateTime(2026, 12, 30)),
+    );
+    await repository.save(const ReminderSettings());
+
+    expect((await repository.load()).pausedUntil, isNull);
   });
 
   test('rejects invalid settings', () async {

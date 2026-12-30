@@ -24,6 +24,7 @@ class PrefsSettingsRepository implements SettingsRepository {
   static const _summary = 'summaryMinutes';
   static const _dailyGoal = 'dailyGoalMl';
   static const _stopAtGoal = 'stopAtGoal';
+  static const _pausedUntil = 'pausedUntil';
 
   @override
   Future<ReminderSettings> load() async {
@@ -39,6 +40,10 @@ class PrefsSettingsRepository implements SettingsRepository {
       summaryMinutes: await _prefs.getInt(_summary) ?? defaults.summaryMinutes,
       dailyGoalMl: await _prefs.getInt(_dailyGoal) ?? defaults.dailyGoalMl,
       stopAtGoal: await _prefs.getBool(_stopAtGoal) ?? defaults.stopAtGoal,
+      pausedUntil: switch (await _prefs.getInt(_pausedUntil)) {
+        final millis? => DateTime.fromMillisecondsSinceEpoch(millis),
+        null => null,
+      },
     );
     return settings.isValid ? settings : defaults;
   }
@@ -54,5 +59,10 @@ class PrefsSettingsRepository implements SettingsRepository {
     await _prefs.setInt(_summary, settings.summaryMinutes);
     await _prefs.setInt(_dailyGoal, settings.dailyGoalMl);
     await _prefs.setBool(_stopAtGoal, settings.stopAtGoal);
+    if (settings.pausedUntil case final until?) {
+      await _prefs.setInt(_pausedUntil, until.millisecondsSinceEpoch);
+    } else {
+      await _prefs.remove(_pausedUntil);
+    }
   }
 }

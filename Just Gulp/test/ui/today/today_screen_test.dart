@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/ui/core/theme.dart';
 import 'package:just_gulp/ui/today/widgets/tide_background.dart';
 import 'package:just_gulp/ui/today/widgets/today_screen.dart';
@@ -123,6 +124,37 @@ void main() {
     expect(env.drinks.entries.single.createdAt, DateTime(2026, 12, 28, 23, 10));
     expect(total('0 ml'), findsOneWidget);
     expect(find.text('300 ml registrados ontem, às 23:10'), findsOneWidget);
+  });
+
+  testWidgets('reminders can be paused for today and resumed', (tester) async {
+    bool hasMoreToday() => env.notifications.scheduled.values.any(
+      (notice) => notice.drinkAmountMl != null && notice.at.day == env.now.day,
+    );
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Pausar lembretes por hoje'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pausar os lembretes até amanhã?'), findsOneWidget);
+    await tester.tap(find.text('Pausar'));
+    await tester.pumpAndSettle();
+
+    expect(env.settings.settings.pausedUntil, DateTime(2026, 12, 30));
+    expect(hasMoreToday(), isFalse);
+    expect(find.text('Lembretes pausados até amanhã'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Retomar lembretes'));
+    await tester.pumpAndSettle();
+    expect(env.settings.settings.pausedUntil, isNull);
+    expect(hasMoreToday(), isTrue);
+  });
+
+  testWidgets('a pause from yesterday is over', (tester) async {
+    env.settings.settings = ReminderSettings(
+      pausedUntil: DateTime(2026, 12, 29),
+    );
+    await pumpScreen(tester);
+
+    expect(find.byTooltip('Pausar lembretes por hoje'), findsOneWidget);
   });
 
   testWidgets('water follows the goal', (tester) async {

@@ -13,6 +13,21 @@ void main() {
       expect(quietUntil(settings, now, totalMl: 2000), tomorrow);
     });
 
+    test('is the end of a pause, unless it is over', () {
+      expect(
+        quietUntil(settings.copyWith(pausedUntil: tomorrow), now, totalMl: 0),
+        tomorrow,
+      );
+      expect(
+        quietUntil(
+          settings.copyWith(pausedUntil: DateTime(2026, 12, 31)),
+          now,
+          totalMl: 0,
+        ),
+        isNull,
+      );
+    });
+
     test('ignores the goal when the option is off', () {
       expect(
         quietUntil(settings.copyWith(stopAtGoal: false), now, totalMl: 2000),
