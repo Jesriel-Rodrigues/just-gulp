@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/volume.dart';
+import 'pressable.dart';
 
 /// Asks for an amount and returns it in ml, or null when cancelled.
 Future<int?> showAmountDialog(BuildContext context, {int? initialMl}) =>
@@ -73,11 +74,16 @@ class _AmountDialogState extends State<_AmountDialog> {
       ],
     ),
     actions: [
-      TextButton(
+      Pressable(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancelar'),
+        builder: (onPressed) =>
+            TextButton(onPressed: onPressed, child: const Text('Cancelar')),
       ),
-      FilledButton(onPressed: _submit, child: const Text('Salvar')),
+      Pressable(
+        onPressed: _submit,
+        builder: (onPressed) =>
+            FilledButton(onPressed: onPressed, child: const Text('Salvar')),
+      ),
     ],
   );
 }

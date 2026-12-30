@@ -48,15 +48,34 @@ void main() {
     expect(find.text('Nenhum registro hoje'), findsOneWidget);
   });
 
-  testWidgets('quick button adds an entry with its time', (tester) async {
+  testWidgets('quick button adds an entry only after confirming', (
+    tester,
+  ) async {
     await pumpScreen(tester);
 
     await tester.tap(find.widgetWithText(FilledButton, '300 ml'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registrar 300 ml?'), findsOneWidget);
+    expect(env.drinks.entries, isEmpty);
+
+    await tester.tap(find.text('Confirmar'));
     await tester.pumpAndSettle();
 
     expect(total('300 ml'), findsOneWidget);
     expect(find.text('15:30'), findsOneWidget);
     expect(find.text('Nenhum registro hoje'), findsNothing);
+  });
+
+  testWidgets('cancelling the question saves nothing', (tester) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, '500 ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Registrar 500 ml?'), findsNothing);
+    expect(env.drinks.entries, isEmpty);
   });
 
   testWidgets('other amount accepts liters with comma', (tester) async {

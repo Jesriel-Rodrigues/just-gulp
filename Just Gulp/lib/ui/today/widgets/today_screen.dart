@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/drink_entry.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
+import '../../core/confirm_amount_dialog.dart';
 import '../../core/permission_banner.dart';
+import '../../core/pressable.dart';
 import '../../core/time_format.dart';
 import '../view_models/today_view_model.dart';
 
@@ -46,6 +48,15 @@ class _TodayContent extends ConsumerWidget {
 
   final TodayState today;
 
+  Future<void> _addQuick(
+    BuildContext context,
+    WidgetRef ref,
+    int amount,
+  ) async {
+    final viewModel = ref.read(todayViewModelProvider.notifier);
+    if (await confirmAmount(context, amount)) await viewModel.add(amount);
+  }
+
   Future<void> _addOther(BuildContext context, WidgetRef ref) async {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final amount = await showAmountDialog(context);
@@ -83,19 +94,27 @@ class _TodayContent extends ConsumerWidget {
           runSpacing: 8,
           children: [
             for (final amount in _quickAmounts)
-              FilledButton.tonal(
-                style: FilledButton.styleFrom(minimumSize: const Size(96, 48)),
-                onPressed: () => viewModel.add(amount),
-                child: Text(formatVolume(amount)),
+              Pressable(
+                onPressed: () => _addQuick(context, ref, amount),
+                builder: (onPressed) => FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(96, 48),
+                  ),
+                  onPressed: onPressed,
+                  child: Text(formatVolume(amount)),
+                ),
               ),
           ],
         ),
         const SizedBox(height: 8),
         Center(
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48)),
+          child: Pressable(
             onPressed: () => _addOther(context, ref),
-            child: const Text('Outra quantidade'),
+            builder: (onPressed) => OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48)),
+              onPressed: onPressed,
+              child: const Text('Outra quantidade'),
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -120,10 +139,13 @@ class _EntryTile extends StatelessWidget {
     leading: const Icon(Icons.water_drop_outlined),
     title: Text(formatVolume(entry.amountMl)),
     subtitle: Text(formatTime(entry.createdAt)),
-    trailing: IconButton(
-      tooltip: 'Apagar registro',
-      icon: const Icon(Icons.close),
+    trailing: Pressable(
       onPressed: onDelete,
+      builder: (onPressed) => IconButton(
+        tooltip: 'Apagar registro',
+        icon: const Icon(Icons.close),
+        onPressed: onPressed,
+      ),
     ),
   );
 }

@@ -10,7 +10,7 @@ Lembrar a pessoa de beber água ao longo do dia, registrar quanto ela bebeu e in
 
 - Envia lembretes em horários fixos, calculados a partir de início, fim e intervalo. Exemplo: das 8h às 22h, a cada 1h.
 - Permite responder pela própria notificação, sem abrir o app: "Bebi 200 ml" registra a quantidade padrão e "Lembrar em 5 min" repete o aviso.
-- Registra a quantidade bebida em ml ou litros, com botões de 200, 300 e 500 ml e a opção "Outra quantidade".
+- Registra a quantidade bebida em ml ou litros, com botões de 200, 300 e 500 ml e a opção "Outra quantidade". Os botões de quantidade pedem confirmação antes de registrar.
 - Mostra na tela inicial o total e os registros de hoje. Um registro errado pode ser apagado.
 - Envia uma notificação com o total do dia, em horário configurável.
 

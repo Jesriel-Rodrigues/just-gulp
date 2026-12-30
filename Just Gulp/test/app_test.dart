@@ -55,6 +55,8 @@ void main() {
 
       await tester.tap(find.text('200 ml'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirmar'));
+      await tester.pumpAndSettle();
       expect(env.drinks.entries.single.amountMl, 200);
     },
   );

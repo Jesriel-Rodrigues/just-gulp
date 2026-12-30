@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../config/providers.dart';
+import 'pressable.dart';
 
 class PermissionState {
   const PermissionState({
@@ -72,7 +73,11 @@ class _Banner extends StatelessWidget {
           Text(message),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(onPressed: onPressed, child: Text(action)),
+            child: Pressable(
+              onPressed: onPressed,
+              builder: (onPressed) =>
+                  TextButton(onPressed: onPressed, child: Text(action)),
+            ),
           ),
         ],
       ),
