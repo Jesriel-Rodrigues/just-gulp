@@ -90,8 +90,8 @@ class _TidePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawCircle(
-      Offset(size.width * 0.88, size.height * 0.07),
-      size.width * 0.24,
+      Offset(size.width * 0.92, size.height * 0.06),
+      size.width * 0.2,
       Paint()..color = _colors.sun,
     );
     final top = size.height * (1 - waterHeight(_tide._progress));

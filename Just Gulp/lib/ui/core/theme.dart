@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _ink = Color(0xFF06344A);
@@ -87,7 +88,7 @@ const _lightTide = TideColors(
 const _darkTide = TideColors(
   back: Color(0xFF0A4258),
   front: Color(0xFF0B5975),
-  sun: Color(0xFFF3E9C4),
+  sun: Color(0xFF123F53),
 );
 
 ThemeData buildTheme(Brightness brightness) {
@@ -119,7 +120,11 @@ ThemeData buildTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       titleTextStyle: textTheme.headlineSmall?.copyWith(
         color: base.colorScheme.onSurface,
+        fontSize: 26,
       ),
+      systemOverlayStyle: dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

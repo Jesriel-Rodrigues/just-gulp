@@ -28,11 +28,21 @@ void main() {
         ('text button', colors.primary, colors.surface),
         ('on water', colors.onSurface, tide.front),
         ('on back wave', colors.onSurface, tide.back),
+        ('icon on sun or moon', colors.onSurfaceVariant, tide.sun),
       ]) {
         expect(contrast(text, ground), greaterThanOrEqualTo(4.5), reason: name);
       }
     });
   }
+
+  test('status bar icons contrast with the background', () {
+    Brightness? icons(Brightness brightness) => buildTheme(
+      brightness,
+    ).appBarTheme.systemOverlayStyle?.statusBarIconBrightness;
+
+    expect(icons(Brightness.light), Brightness.dark);
+    expect(icons(Brightness.dark), Brightness.light);
+  });
 
   test('titles and numbers use the round font', () {
     final text = buildTheme(Brightness.light).textTheme;
