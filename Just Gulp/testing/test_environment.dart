@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:just_gulp/config/providers.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 
+import 'fakes/fake_home_widget_service.dart';
 import 'fakes/fake_notification_service.dart';
 import 'fakes/fake_repositories.dart';
 import 'fakes/fake_shortcut_service.dart';
@@ -17,6 +18,7 @@ class TestEnvironment {
   final preferences = FakePreferencesRepository();
   final notifications = FakeNotificationService();
   final shortcuts = FakeShortcutService();
+  final homeWidget = FakeHomeWidgetService();
 
   List<Override> get overrides => [
     clockProvider.overrideWithValue(() => now),
@@ -25,5 +27,6 @@ class TestEnvironment {
     preferencesRepositoryProvider.overrideWithValue(preferences),
     notificationServiceProvider.overrideWithValue(notifications),
     shortcutServiceProvider.overrideWithValue(shortcuts),
+    homeWidgetServiceProvider.overrideWithValue(homeWidget),
   ];
 }

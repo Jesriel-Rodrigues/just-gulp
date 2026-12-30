@@ -74,6 +74,7 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
 
   Future<void> _start() async {
     unawaited(ref.read(shortcutServiceProvider).init(_addFromShortcut));
+    unawaited(ref.read(homeWidgetServiceProvider).init());
     final notifications = ref.read(notificationServiceProvider);
     await ref.read(reminderSyncProvider).syncAll();
     // On the first opening, the welcome steps explain it before asking.

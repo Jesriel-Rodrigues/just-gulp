@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Mostra a água de hoje e registra mais um copo</string>
+    <string name="widget_empty">0 ml</string>
+    <string name="widget_button">+ 200 ml</string>
+</resources>

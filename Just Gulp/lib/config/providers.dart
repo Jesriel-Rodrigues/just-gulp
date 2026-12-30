@@ -6,6 +6,7 @@ import '../data/repositories/preferences_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/database_service.dart';
+import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/shortcut_service.dart';
@@ -21,6 +22,10 @@ final notificationServiceProvider = Provider<NotificationService>(
 
 final shortcutServiceProvider = Provider<ShortcutService>(
   (_) => AppIconShortcutService(),
+);
+
+final homeWidgetServiceProvider = Provider<HomeWidgetService>(
+  (_) => const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
 );
 
 final drinkRepositoryProvider = Provider<DrinkRepository>(

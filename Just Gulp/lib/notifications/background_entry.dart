@@ -9,6 +9,7 @@ import '../data/repositories/drink_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/database_service.dart';
+import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
 import 'notification_action_handler.dart';
 
@@ -18,9 +19,14 @@ final _database = DatabaseService();
 /// app closed.
 @pragma('vm:entry-point')
 void onBackgroundNotificationResponse(NotificationResponse response) =>
-    unawaited(_handle(response));
+    unawaited(_handle(response.actionId, int.tryParse(response.payload ?? '')));
 
-Future<void> _handle(NotificationResponse response) async {
+/// Runs in its own isolate when the button on the home widget is tapped.
+@pragma('vm:entry-point')
+Future<void> onHomeWidgetTap(Uri? uri) =>
+    _handle(drinkActionId, AndroidHomeWidgetService.amountOf(uri));
+
+Future<void> _handle(String? actionId, int? amountMl) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
@@ -33,11 +39,8 @@ Future<void> _handle(NotificationResponse response) async {
     SqliteDrinkRepository(_database),
     PrefsSettingsRepository(SharedPreferencesAsync()),
     ReminderRepository(notifications),
-  ).handle(
-    response.actionId,
-    DateTime.now(),
-    amountMl: int.tryParse(response.payload ?? ''),
-  );
+    const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
+  ).handle(actionId, DateTime.now(), amountMl: amountMl);
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);
 }

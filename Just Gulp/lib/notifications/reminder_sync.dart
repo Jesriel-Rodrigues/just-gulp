@@ -4,10 +4,11 @@ import '../config/providers.dart';
 import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
+import 'show_on_home_widget.dart';
 
 final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
 
-/// Keeps scheduled notices in line with the saved settings and drinks.
+/// Keeps scheduled notices and the home widget in line with the saved settings and drinks.
 ///
 /// Requests run one at a time, so overlapping changes cannot leave a mix of
 /// old and new times scheduled.
@@ -45,7 +46,18 @@ class ReminderSync {
     return result;
   }
 
+  Future<void> _showOnHomeWidget() async {
+    final now = _ref.read(clockProvider)();
+    await showOnHomeWidget(
+      _ref.read(homeWidgetServiceProvider),
+      await _ref.read(settingsRepositoryProvider).load(),
+      await _ref.read(drinkRepositoryProvider).totalOn(now),
+      now,
+    );
+  }
+
   Future<void> _syncAll() async {
+    await _showOnHomeWidget();
     // Also picks up a time zone change made while the app was open.
     await _ref.read(notificationServiceProvider).init();
     final now = _ref.read(clockProvider)();
@@ -59,6 +71,7 @@ class ReminderSync {
 
   /// The total decides which reminders are left today, besides the summary.
   Future<void> _syncToday() async {
+    await _showOnHomeWidget();
     final now = _ref.read(clockProvider)();
     final settings = await _ref.read(settingsRepositoryProvider).load();
     await _syncReminders(settings, now);

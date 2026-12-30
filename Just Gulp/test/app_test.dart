@@ -114,6 +114,34 @@ void main() {
     expect(env.preferences.preferences.theme, AppTheme.dark);
   });
 
+  testWidgets('home widget follows the drinks and the goal', (tester) async {
+    await pumpApp(tester);
+    expect(env.homeWidget.shown!.totalMl, 0);
+
+    env.shortcuts.onDrink!(300);
+    await tester.pumpAndSettle();
+    expect(env.homeWidget.shown!.totalMl, 300);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    expect(env.homeWidget.shown!.totalMl, 0);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(JustGulpApp)),
+    );
+    await container
+        .read(settingsViewModelProvider.notifier)
+        .updateSettings(env.settings.settings.copyWith(dailyGoalMl: 3000));
+    expect(env.homeWidget.shown!.goalMl, 3000);
+  });
+
+  testWidgets('home widget failing does not stop the notices', (tester) async {
+    env.homeWidget.failing = true;
+    await pumpApp(tester);
+
+    expect(env.notifications.scheduled.length, 15 + 7);
+  });
+
   testWidgets('icon shortcut logs its amount from any screen', (tester) async {
     await pumpApp(tester);
     expect(env.shortcuts.labels, ['Bebi 200 ml']);
