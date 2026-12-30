@@ -88,8 +88,7 @@ class _TodayContent extends ConsumerWidget {
   }
 
   Future<void> _addOther(BuildContext context, WidgetRef ref) async {
-    final now = ref.read(clockProvider)();
-    final drink = await showDrinkDialog(context, now);
+    final drink = await showDrinkDialog(context, ref.read(clockProvider));
     if (drink != null && context.mounted) {
       await _add(context, ref, drink.amountMl, at: drink.at);
     }
@@ -257,7 +256,14 @@ class _PauseButton extends ConsumerWidget {
       final result = await ref
           .read(settingsViewModelProvider.notifier)
           .updateSettings(settings.copyWith(pausedUntil: pausedUntil));
-      if (result != SaveResult.saved) showMessage(messenger, saveFailed);
+      switch (result) {
+        case SaveResult.saved:
+          break;
+        case SaveResult.noticesFailed:
+          showMessage(messenger, settingNoticesFailed);
+        case SaveResult.invalid || SaveResult.failed:
+          showMessage(messenger, saveFailed);
+      }
     }
 
     return IconButton(

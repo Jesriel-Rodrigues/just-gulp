@@ -74,12 +74,18 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
   ]) async {
     try {
       await change();
-      await refresh();
-      onSaved?.call();
     } catch (error, stack) {
       reportFailure(error, stack);
       return ChangeResult.failed;
     }
+    try {
+      await refresh();
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      // It was saved: saying otherwise would make the person log it twice.
+      ref.invalidateSelf();
+    }
+    onSaved?.call();
     try {
       await updateNotices();
     } catch (error, stack) {

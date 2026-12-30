@@ -5,7 +5,14 @@ import '../../../domain/models/reminder_settings.dart';
 import '../../../notifications/reminder_sync.dart';
 import '../../core/report_failure.dart';
 
-enum SaveResult { saved, invalid, failed }
+enum SaveResult {
+  saved,
+
+  /// The settings were saved, but the notices still use the old ones.
+  noticesFailed,
+  invalid,
+  failed,
+}
 
 final settingsViewModelProvider =
     AsyncNotifierProvider<SettingsViewModel, ReminderSettings>(
@@ -22,11 +29,12 @@ class SettingsViewModel extends AsyncNotifier<ReminderSettings> {
     if (!next.isValid) return SaveResult.invalid;
     state = AsyncData(next);
     try {
-      await ref.read(reminderSyncProvider).saveSettings(next);
-      return SaveResult.saved;
+      return await ref.read(reminderSyncProvider).saveSettings(next)
+          ? SaveResult.saved
+          : SaveResult.noticesFailed;
     } catch (error, stack) {
       reportFailure(error, stack);
-      // Shows what is really stored, whichever step failed.
+      // Shows what is really stored.
       ref.invalidateSelf();
       return SaveResult.failed;
     }

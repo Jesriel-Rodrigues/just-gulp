@@ -11,6 +11,9 @@ class FakeDrinkRepository implements DrinkRepository {
 
   /// Makes every change fail, like a full disk would.
   bool failing = false;
+
+  /// How many of the next reads of a day fail.
+  int failingReads = 0;
   int _nextId = 1;
 
   static bool _sameDay(DateTime a, DateTime b) =>
@@ -31,10 +34,16 @@ class FakeDrinkRepository implements DrinkRepository {
   }
 
   @override
-  Future<List<DrinkEntry>> entriesOn(DateTime day) async => [
-    for (final entry in entries.reversed)
-      if (_sameDay(entry.createdAt, day)) entry,
-  ];
+  Future<List<DrinkEntry>> entriesOn(DateTime day) async {
+    if (failingReads > 0) {
+      failingReads--;
+      throw StateError('database is locked');
+    }
+    return [
+      for (final entry in entries.reversed)
+        if (_sameDay(entry.createdAt, day)) entry,
+    ];
+  }
 
   @override
   Future<Map<DateTime, int>> dailyTotals(DateTime first, DateTime last) async {

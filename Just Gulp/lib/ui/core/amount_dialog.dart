@@ -9,11 +9,13 @@ import 'time_picker.dart';
 typedef DrinkInput = ({int amountMl, DateTime? at});
 
 /// Asks for an amount and when it was drunk. A null time means now.
-Future<DrinkInput?> showDrinkDialog(BuildContext context, DateTime now) =>
-    showDialog<DrinkInput>(
-      context: context,
-      builder: (_) => _AmountDialog(title: 'Quantidade', now: now),
-    );
+Future<DrinkInput?> showDrinkDialog(
+  BuildContext context,
+  DateTime Function() clock,
+) => showDialog<DrinkInput>(
+  context: context,
+  builder: (_) => _AmountDialog(title: 'Quantidade', clock: clock),
+);
 
 /// Asks for an amount and returns it in ml, or null when cancelled.
 Future<int?> showAmountDialog(
@@ -29,12 +31,12 @@ Future<int?> showAmountDialog(
 }
 
 class _AmountDialog extends StatefulWidget {
-  const _AmountDialog({required this.title, this.initialMl, this.now});
+  const _AmountDialog({required this.title, this.initialMl, this.clock});
 
   final String title;
 
   /// When set, the dialog also asks for the time.
-  final DateTime? now;
+  final DateTime Function()? clock;
   final int? initialMl;
 
   @override
@@ -64,13 +66,15 @@ class _AmountDialogState extends State<_AmountDialog> {
     }
   }
 
-  Future<void> _pickTime(DateTime now) async {
-    final current = _at ?? now;
+  Future<void> _pickTime(DateTime Function() clock) async {
+    final current = _at ?? clock();
     final minutes = await showMinutesPicker(
       context,
       current.hour * 60 + current.minute,
     );
     if (minutes == null || !mounted) return;
+    // Read again, as minutes may have passed with the dialog open.
+    final now = clock();
     final today = atMinutes(now, minutes);
     setState(() {
       // A time still to come can only have been yesterday.
@@ -108,7 +112,7 @@ class _AmountDialogState extends State<_AmountDialog> {
           ),
           onSubmitted: (_) => _submit(),
         ),
-        if (widget.now case final now?) ...[
+        if (widget.clock case final clock?) ...[
           const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -116,10 +120,11 @@ class _AmountDialogState extends State<_AmountDialog> {
               icon: const Icon(Icons.schedule),
               label: Text(switch (_at) {
                 null => 'Agora',
-                final at when at.day == now.day => 'Hoje, ${formatTime(at)}',
+                final at when at.day == clock().day =>
+                  'Hoje, ${formatTime(at)}',
                 final at => 'Ontem, ${formatTime(at)}',
               }),
-              onPressed: () => _pickTime(now),
+              onPressed: () => _pickTime(clock),
             ),
           ),
         ],
