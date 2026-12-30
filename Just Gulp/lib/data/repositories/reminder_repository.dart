@@ -61,7 +61,9 @@ class ReminderRepository {
     }
     // Ids still in use are not cancelled: that would dismiss a visible notice.
     for (final id in await _service.scheduledIds()) {
-      if (isReminderId(id) && !used.contains(id)) await _service.cancel(id);
+      if (isReminderId(id) && !used.contains(id)) {
+        await _service.cancel(id);
+      }
     }
     if (!settings.enabled || settings.isPausedAt(now)) await cancelSnooze();
   }
