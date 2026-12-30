@@ -33,6 +33,7 @@ void main() {
   test('round-trips every field', () async {
     const preferences = AppPreferences(
       theme: AppTheme.dark,
+      language: LanguageChoice.english,
       quickAmounts: [150, 750],
       welcomeDone: true,
       healthConnect: true,

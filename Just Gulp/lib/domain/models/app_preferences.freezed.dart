@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppPreferences {
 
- AppTheme get theme;/// Amounts of the buttons on the today screen, from small to large.
+ AppTheme get theme; LanguageChoice get language;/// Amounts of the buttons on the today screen, from small to large.
  List<int> get quickAmounts;/// Whether the first steps were already shown.
  bool get welcomeDone;/// Whether drinks are also sent to Health Connect.
  bool get healthConnect;
@@ -30,20 +30,20 @@ $AppPreferencesCopyWith<AppPreferences> get copyWith => _$AppPreferencesCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as AppPreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppPreferences&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&const DeepCollectionEquality().equals(other.quickAmounts, _this.quickAmounts)&&(identical(other.welcomeDone, _this.welcomeDone) || other.welcomeDone == _this.welcomeDone)&&(identical(other.healthConnect, _this.healthConnect) || other.healthConnect == _this.healthConnect));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppPreferences&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.language, _this.language) || other.language == _this.language)&&const DeepCollectionEquality().equals(other.quickAmounts, _this.quickAmounts)&&(identical(other.welcomeDone, _this.welcomeDone) || other.welcomeDone == _this.welcomeDone)&&(identical(other.healthConnect, _this.healthConnect) || other.healthConnect == _this.healthConnect));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppPreferences;
-  return Object.hash(runtimeType,_this.theme,const DeepCollectionEquality().hash(_this.quickAmounts),_this.welcomeDone,_this.healthConnect);
+  return Object.hash(runtimeType,_this.theme,_this.language,const DeepCollectionEquality().hash(_this.quickAmounts),_this.welcomeDone,_this.healthConnect);
 }
 
 @override
 String toString() {
   final _this = this as AppPreferences;
-  return 'AppPreferences(theme: ${_this.theme}, quickAmounts: ${_this.quickAmounts}, welcomeDone: ${_this.welcomeDone}, healthConnect: ${_this.healthConnect})';
+  return 'AppPreferences(theme: ${_this.theme}, language: ${_this.language}, quickAmounts: ${_this.quickAmounts}, welcomeDone: ${_this.welcomeDone}, healthConnect: ${_this.healthConnect})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AppPreferencesCopyWith<$Res>  {
   factory $AppPreferencesCopyWith(AppPreferences value, $Res Function(AppPreferences) _then) = _$AppPreferencesCopyWithImpl;
 @useResult
 $Res call({
- AppTheme theme, List<int> quickAmounts, bool welcomeDone, bool healthConnect
+ AppTheme theme, LanguageChoice language, List<int> quickAmounts, bool welcomeDone, bool healthConnect
 });
 
 
@@ -71,10 +71,11 @@ class _$AppPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? theme = null,Object? quickAmounts = null,Object? welcomeDone = null,Object? healthConnect = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? theme = null,Object? language = null,Object? quickAmounts = null,Object? welcomeDone = null,Object? healthConnect = null,}) {
   return _then(AppPreferences(
 theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
-as AppTheme,quickAmounts: null == quickAmounts ? _self.quickAmounts : quickAmounts // ignore: cast_nullable_to_non_nullable
+as AppTheme,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as LanguageChoice,quickAmounts: null == quickAmounts ? _self.quickAmounts : quickAmounts // ignore: cast_nullable_to_non_nullable
 as List<int>,welcomeDone: null == welcomeDone ? _self.welcomeDone : welcomeDone // ignore: cast_nullable_to_non_nullable
 as bool,healthConnect: null == healthConnect ? _self.healthConnect : healthConnect // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppTheme theme,  List<int> quickAmounts,  bool welcomeDone,  bool healthConnect)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppTheme theme,  LanguageChoice language,  List<int> quickAmounts,  bool welcomeDone,  bool healthConnect)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppPreferences() when $default != null:
-return $default(_that.theme,_that.quickAmounts,_that.welcomeDone,_that.healthConnect);case _:
+return $default(_that.theme,_that.language,_that.quickAmounts,_that.welcomeDone,_that.healthConnect);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.theme,_that.quickAmounts,_that.welcomeDone,_that.healthCon
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppTheme theme,  List<int> quickAmounts,  bool welcomeDone,  bool healthConnect)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppTheme theme,  LanguageChoice language,  List<int> quickAmounts,  bool welcomeDone,  bool healthConnect)  $default,) {final _that = this;
 switch (_that) {
 case _AppPreferences():
-return $default(_that.theme,_that.quickAmounts,_that.welcomeDone,_that.healthConnect);case _:
+return $default(_that.theme,_that.language,_that.quickAmounts,_that.welcomeDone,_that.healthConnect);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.theme,_that.quickAmounts,_that.welcomeDone,_that.healthCon
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppTheme theme,  List<int> quickAmounts,  bool welcomeDone,  bool healthConnect)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppTheme theme,  LanguageChoice language,  List<int> quickAmounts,  bool welcomeDone,  bool healthConnect)?  $default,) {final _that = this;
 switch (_that) {
 case _AppPreferences() when $default != null:
-return $default(_that.theme,_that.quickAmounts,_that.welcomeDone,_that.healthConnect);case _:
+return $default(_that.theme,_that.language,_that.quickAmounts,_that.welcomeDone,_that.healthConnect);case _:
   return null;
 
 }
@@ -218,10 +219,11 @@ return $default(_that.theme,_that.quickAmounts,_that.welcomeDone,_that.healthCon
 
 
 class _AppPreferences implements AppPreferences {
-  const _AppPreferences({this.theme = AppTheme.system,  List<int> quickAmounts = const [200, 300, 500], this.welcomeDone = false, this.healthConnect = false}): _quickAmounts = quickAmounts;
+  const _AppPreferences({this.theme = AppTheme.system, this.language = LanguageChoice.system,  List<int> quickAmounts = const [200, 300, 500], this.welcomeDone = false, this.healthConnect = false}): _quickAmounts = quickAmounts;
   
 
 @override@JsonKey() final  AppTheme theme;
+@override@JsonKey() final  LanguageChoice language;
 /// Amounts of the buttons on the today screen, from small to large.
  final  List<int> _quickAmounts;
 /// Amounts of the buttons on the today screen, from small to large.
@@ -246,18 +248,18 @@ _$AppPreferencesCopyWith<_AppPreferences> get copyWith => __$AppPreferencesCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppPreferences&&(identical(other.theme, theme) || other.theme == theme)&&const DeepCollectionEquality().equals(other.quickAmounts, _quickAmounts)&&(identical(other.welcomeDone, welcomeDone) || other.welcomeDone == welcomeDone)&&(identical(other.healthConnect, healthConnect) || other.healthConnect == healthConnect));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppPreferences&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.language, language) || other.language == language)&&const DeepCollectionEquality().equals(other.quickAmounts, _quickAmounts)&&(identical(other.welcomeDone, welcomeDone) || other.welcomeDone == welcomeDone)&&(identical(other.healthConnect, healthConnect) || other.healthConnect == healthConnect));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,theme,const DeepCollectionEquality().hash(_quickAmounts),welcomeDone,healthConnect);
+    return Object.hash(runtimeType,theme,language,const DeepCollectionEquality().hash(_quickAmounts),welcomeDone,healthConnect);
 }
 
 @override
 String toString() {
-    return 'AppPreferences(theme: $theme, quickAmounts: $quickAmounts, welcomeDone: $welcomeDone, healthConnect: $healthConnect)';
+    return 'AppPreferences(theme: $theme, language: $language, quickAmounts: $quickAmounts, welcomeDone: $welcomeDone, healthConnect: $healthConnect)';
 }
 
 
@@ -268,7 +270,7 @@ abstract mixin class _$AppPreferencesCopyWith<$Res> implements $AppPreferencesCo
   factory _$AppPreferencesCopyWith(_AppPreferences value, $Res Function(_AppPreferences) _then) = __$AppPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- AppTheme theme, List<int> quickAmounts, bool welcomeDone, bool healthConnect
+ AppTheme theme, LanguageChoice language, List<int> quickAmounts, bool welcomeDone, bool healthConnect
 });
 
 
@@ -285,10 +287,11 @@ class __$AppPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? theme = null,Object? quickAmounts = null,Object? welcomeDone = null,Object? healthConnect = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? theme = null,Object? language = null,Object? quickAmounts = null,Object? welcomeDone = null,Object? healthConnect = null,}) {
   return _then(_AppPreferences(
 theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
-as AppTheme,quickAmounts: null == quickAmounts ? _self._quickAmounts : quickAmounts // ignore: cast_nullable_to_non_nullable
+as AppTheme,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as LanguageChoice,quickAmounts: null == quickAmounts ? _self._quickAmounts : quickAmounts // ignore: cast_nullable_to_non_nullable
 as List<int>,welcomeDone: null == welcomeDone ? _self.welcomeDone : welcomeDone // ignore: cast_nullable_to_non_nullable
 as bool,healthConnect: null == healthConnect ? _self.healthConnect : healthConnect // ignore: cast_nullable_to_non_nullable
 as bool,

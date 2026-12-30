@@ -15,6 +15,7 @@ class PrefsPreferencesRepository implements PreferencesRepository {
   final SharedPreferencesAsync _prefs;
 
   static const _theme = 'theme';
+  static const _language = 'language';
   static const _quickAmounts = 'quickAmounts';
   static const _welcomeDone = 'welcomeDone';
   static const _healthConnect = 'healthConnect';
@@ -32,6 +33,11 @@ class PrefsPreferencesRepository implements PreferencesRepository {
       theme:
           AppTheme.values.asNameMap()[await _prefs.getString(_theme)] ??
           defaults.theme,
+      language:
+          LanguageChoice.values.asNameMap()[await _prefs.getString(
+            _language,
+          )] ??
+          defaults.language,
       quickAmounts: amounts.isEmpty ? defaults.quickAmounts : amounts,
       welcomeDone: await _prefs.getBool(_welcomeDone) ?? defaults.welcomeDone,
       healthConnect:
@@ -42,6 +48,7 @@ class PrefsPreferencesRepository implements PreferencesRepository {
   @override
   Future<void> save(AppPreferences preferences) async {
     await _prefs.setString(_theme, preferences.theme.name);
+    await _prefs.setString(_language, preferences.language.name);
     await _prefs.setBool(_welcomeDone, preferences.welcomeDone);
     await _prefs.setBool(_healthConnect, preferences.healthConnect);
     await _prefs.setStringList(_quickAmounts, [

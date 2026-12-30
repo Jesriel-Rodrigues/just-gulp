@@ -108,6 +108,7 @@
   "fromPhone": "Celular",
   "lightLook": "Claro",
   "darkLook": "Escuro",
+  "language": "Idioma",
   "healthHint": "Envia a água que você registrar a partir de agora",
   "healthDenied": "Sem a permissão, a água não vai para o Health Connect.",
   "healthNotInstalled": "Instale o Health Connect e tente de novo.",

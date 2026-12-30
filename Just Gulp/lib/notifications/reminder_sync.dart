@@ -4,6 +4,7 @@ import '../config/providers.dart';
 import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
 import '../domain/reminder_schedule.dart';
+import '../ui/core/preferences_view_model.dart';
 import '../ui/core/report_failure.dart';
 import 'show_on_home_widget.dart';
 
@@ -50,9 +51,18 @@ class ReminderSync {
   Future<void> drinksChanged() => _enqueue(_syncToday);
 
   Future<T> _enqueue<T>(Future<T> Function() task) {
-    final result = _last.then((_) => task());
+    final result = _last.then((_) => _languageKnown()).then((_) => task());
     _last = result.then((_) {}, onError: (_) {});
     return result;
+  }
+
+  /// The notices are written in the language chosen in the preferences.
+  Future<void> _languageKnown() async {
+    try {
+      await _ref.read(preferencesProvider.future);
+    } catch (_) {
+      // Then the notices follow the language of the phone.
+    }
   }
 
   Future<void> _showOnHomeWidget() async {

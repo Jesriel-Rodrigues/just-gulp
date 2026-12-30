@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/misc.dart';
 import 'package:just_gulp/config/providers.dart';
+import 'package:just_gulp/config/texts_provider.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 
 import 'fakes/fake_health_service.dart';
@@ -14,6 +17,7 @@ class TestEnvironment {
     : settings = FakeSettingsRepository(settings);
 
   DateTime now = DateTime(2026, 12, 29, 15, 30);
+  List<Locale> phoneLocales = const [Locale('pt', 'BR')];
   final drinks = FakeDrinkRepository();
   final FakeSettingsRepository settings;
   final preferences = FakePreferencesRepository();
@@ -24,6 +28,7 @@ class TestEnvironment {
 
   List<Override> get overrides => [
     clockProvider.overrideWithValue(() => now),
+    phoneLocalesProvider.overrideWith((_) => phoneLocales),
     drinkRepositoryProvider.overrideWithValue(drinks),
     settingsRepositoryProvider.overrideWithValue(settings),
     preferencesRepositoryProvider.overrideWithValue(preferences),

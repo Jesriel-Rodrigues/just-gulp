@@ -78,6 +78,7 @@ class _SettingsList extends ConsumerWidget {
         ),
         const _QuickAmountsTile(),
         const _ThemeTile(),
+        const _LanguageTile(),
         const _HealthTile(),
         ListTile(
           title: Text(context.l10n.noReminders),
@@ -198,38 +199,72 @@ class _HealthTile extends ConsumerWidget {
   );
 }
 
-class _ThemeTile extends ConsumerWidget {
+class _ThemeTile extends StatelessWidget {
   const _ThemeTile();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile<AppTheme>(
+    title: context.l10n.look,
+    labels: {
+      AppTheme.system: context.l10n.fromPhone,
+      AppTheme.light: context.l10n.lightLook,
+      AppTheme.dark: context.l10n.darkLook,
+    },
+    read: (preferences) => preferences.theme,
+    apply: (preferences, theme) => preferences.copyWith(theme: theme),
+  );
+}
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile<LanguageChoice>(
+    title: context.l10n.language,
+    // Each language in its own name, to be found from the other one.
+    labels: {
+      LanguageChoice.system: context.l10n.fromPhone,
+      LanguageChoice.portuguese: 'Português',
+      LanguageChoice.english: 'English',
+    },
+    read: (preferences) => preferences.language,
+    apply: (preferences, language) => preferences.copyWith(language: language),
+  );
+}
+
+/// One of a few options about the app, side by side.
+class _ChoiceTile<T extends Object> extends ConsumerWidget {
+  const _ChoiceTile({
+    required this.title,
+    required this.labels,
+    required this.read,
+    required this.apply,
+  });
+
+  final String title;
+  final Map<T, String> labels;
+  final T Function(AppPreferences) read;
+  final AppPreferences Function(AppPreferences, T) apply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
     return ListTile(
-      title: Text(context.l10n.look),
+      title: Text(title),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: SegmentedButton<AppTheme>(
+        child: SegmentedButton<T>(
           showSelectedIcon: false,
           segments: [
-            ButtonSegment(
-              value: AppTheme.system,
-              label: Text(context.l10n.fromPhone),
-            ),
-            ButtonSegment(
-              value: AppTheme.light,
-              label: Text(context.l10n.lightLook),
-            ),
-            ButtonSegment(
-              value: AppTheme.dark,
-              label: Text(context.l10n.darkLook),
-            ),
+            for (final MapEntry(:key, :value) in labels.entries)
+              ButtonSegment(value: key, label: Text(value)),
           ],
-          selected: {preferences.theme},
+          selected: {read(preferences)},
           onSelectionChanged: (selection) => _savePreferences(
             context,
             ref,
-            preferences.copyWith(theme: selection.single),
+            apply(preferences, selection.single),
           ),
         ),
       ),

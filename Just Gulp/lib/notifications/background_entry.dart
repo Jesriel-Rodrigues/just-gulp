@@ -16,6 +16,7 @@ import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
 import '../data/services/notification_service.dart';
 import '../l10n/app_texts.dart';
+import '../l10n/language.dart';
 import 'notification_action_handler.dart';
 
 final _database = DatabaseService();
@@ -35,22 +36,28 @@ Future<void> _handle(String? actionId, int? amountMl) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
-  final texts = AppTexts(const Locale('pt'));
+  final prefs = SharedPreferencesAsync();
+  final preferences = PrefsPreferencesRepository(prefs);
+  final texts = AppTexts(
+    localeFor(
+      (await preferences.load()).language,
+      PlatformDispatcher.instance.locales,
+    ),
+  );
   final notifications = LocalNotificationService(
     texts,
     onBackgroundResponse: onBackgroundNotificationResponse,
   );
   await notifications.init();
-  final preferences = SharedPreferencesAsync();
 
   final drinks = HealthDrinkRepository(
     SqliteDrinkRepository(_database),
-    PrefsPreferencesRepository(preferences),
+    preferences,
     HealthConnectService(),
   );
   await NotificationActionHandler(
     drinks,
-    PrefsSettingsRepository(preferences),
+    PrefsSettingsRepository(prefs),
     ReminderRepository(notifications, texts),
     AndroidHomeWidgetService(texts, onTap: onHomeWidgetTap),
   ).handle(actionId, DateTime.now(), amountMl: amountMl);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'config/providers.dart';
+import 'config/texts_provider.dart';
 import 'domain/models/app_preferences.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/app_texts.dart';
@@ -25,7 +26,8 @@ class JustGulpApp extends ConsumerStatefulWidget {
   ConsumerState<JustGulpApp> createState() => _JustGulpAppState();
 }
 
-class _JustGulpAppState extends ConsumerState<JustGulpApp> {
+class _JustGulpAppState extends ConsumerState<JustGulpApp>
+    with WidgetsBindingObserver {
   final _router = createRouter();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final AppLifecycleListener _lifecycle;
@@ -34,22 +36,40 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_refresh()));
-    ref.listenManual(
-      settingsViewModelProvider.select((s) => s.value?.defaultAmountMl),
-      (_, amount) => unawaited(_updateShortcut(amount)),
-      fireImmediately: true,
-    );
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_start());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _lifecycle.dispose();
     _router.dispose();
     super.dispose();
   }
 
-  Future<void> _updateShortcut(int? amountMl) async {
+  @override
+  void didChangeLocales(List<Locale>? locales) =>
+      ref.invalidate(phoneLocalesProvider);
+
+  /// What was written outside the screens has to be written again.
+  Future<void> _updateTexts() async {
+    unawaited(_updateShortcut());
+    try {
+      await ref.read(reminderSyncProvider).syncAll();
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      if (_messenger.currentState case final messenger?) {
+        showMessage(
+          messenger,
+          ref.read(textsProvider).l10n.settingNoticesFailed,
+        );
+      }
+    }
+  }
+
+  Future<void> _updateShortcut() async {
+    final amountMl = ref.read(settingsViewModelProvider).value?.defaultAmountMl;
     if (amountMl == null) return;
     final texts = ref.read(textsProvider);
     try {
@@ -84,13 +104,31 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
     unawaited(ref.read(shortcutServiceProvider).init(_addFromShortcut));
     unawaited(ref.read(homeWidgetServiceProvider).init());
     final notifications = ref.read(notificationServiceProvider);
+    // Not in vain: until they are loaded, the language may be the wrong one.
+    final preferences = await _loadPreferences();
+    if (!mounted) return;
+    ref
+      ..listenManual(textsProvider, (_, _) => unawaited(_updateTexts()))
+      ..listenManual(
+        settingsViewModelProvider.select((s) => s.value?.defaultAmountMl),
+        (_, _) => unawaited(_updateShortcut()),
+        fireImmediately: true,
+      );
     await ref.read(reminderSyncProvider).syncAll();
     // On the first opening, the welcome steps explain it before asking.
-    final preferences = await ref.read(preferencesRepositoryProvider).load();
     if (preferences.welcomeDone &&
         !await notifications.notificationsAllowed()) {
       await notifications.requestNotifications();
       if (mounted) ref.invalidate(permissionStateProvider);
+    }
+  }
+
+  Future<AppPreferences> _loadPreferences() async {
+    try {
+      return await ref.read(preferencesProvider.future);
+    } catch (error, stack) {
+      reportFailure(error, stack);
+      return const AppPreferences(welcomeDone: true);
     }
   }
 
@@ -114,6 +152,7 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
       AppTheme.dark => ThemeMode.dark,
       AppTheme.system || null => ThemeMode.system,
     },
+    locale: ref.watch(localeProvider),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
       AppTextsDelegate(),

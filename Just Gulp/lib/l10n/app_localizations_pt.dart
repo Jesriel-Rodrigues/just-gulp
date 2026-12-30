@@ -274,6 +274,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get darkLook => 'Escuro';
 
   @override
+  String get language => 'Idioma';
+
+  @override
   String get healthHint => 'Envia a água que você registrar a partir de agora';
 
   @override
