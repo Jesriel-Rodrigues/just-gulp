@@ -23,8 +23,7 @@ class ScheduledNotice {
   /// When set, the notice leaves the shade by itself after this time.
   final Duration? expiresAfter;
 
-  /// Travels with the notice. Two notices with the same id and payload are the
-  /// same, and [drinkAmountOf] reads the amount back.
+  /// Travels with the notice, for [isScheduledAs] and [drinkAmountOf].
   String get payload => [
     drinkAmountMl ?? '',
     repeatsDaily ? 'daily' : 'once',
@@ -33,6 +32,22 @@ class ScheduledNotice {
     title,
     body,
   ].join(';');
+
+  /// Whether the notice already scheduled with [scheduledPayload] fires at the
+  /// same times from [now] on, with the same content.
+  bool isScheduledAs(String? scheduledPayload, DateTime now) {
+    final parts = scheduledPayload?.split(';') ?? const [];
+    if (repeatsDaily && parts.length > 2) {
+      // It keeps the date it started on, while [at] is the next time it fires.
+      if (int.tryParse(parts[2]) case var start?) {
+        while (start <= now.millisecondsSinceEpoch) {
+          start += Duration.millisecondsPerDay;
+        }
+        parts[2] = '$start';
+      }
+    }
+    return parts.join(';') == payload;
+  }
 }
 
 int? drinkAmountOf(String? payload) =>

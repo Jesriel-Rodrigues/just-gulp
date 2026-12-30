@@ -216,6 +216,32 @@ void main() {
     },
   );
 
+  test(
+    'onlyChanges leaves alone a reminder Android may still deliver',
+    () async {
+      await repository.syncReminders(settings, now);
+      service.scheduleCalls.clear();
+      final justAfter = DateTime(2026, 12, 29, 16, 2);
+
+      await repository.syncReminders(settings, justAfter, onlyChanges: true);
+      expect(service.scheduleCalls, isEmpty);
+
+      // The same goes for one that was told yesterday to start today.
+      await repository.syncReminders(
+        settings,
+        now,
+        quietUntil: DateTime(2026, 12, 30),
+      );
+      service.scheduleCalls.clear();
+      await repository.syncReminders(
+        settings,
+        justAfter.add(const Duration(days: 1)),
+        onlyChanges: true,
+      );
+      expect(service.scheduleCalls, isNot(contains(reminderBaseId + 8)));
+    },
+  );
+
   test('without onlyChanges every reminder is scheduled again', () async {
     await repository.syncReminders(settings, now);
     service.scheduleCalls.clear();

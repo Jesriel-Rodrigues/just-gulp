@@ -29,7 +29,9 @@ class ReminderRepository {
     final used = <int>{};
     Future<void> schedule(ScheduledNotice notice) async {
       used.add(notice.id);
-      if (onlyChanges && scheduled[notice.id] == notice.payload) return;
+      if (onlyChanges && notice.isScheduledAs(scheduled[notice.id], now)) {
+        return;
+      }
       await _service.schedule(notice);
     }
 
