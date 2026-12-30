@@ -116,6 +116,14 @@ class _SettingsList extends ConsumerWidget {
             await save(settings.copyWith(intervalMinutes: interval));
           },
         ),
+        SwitchListTile(
+          title: const Text('Parar ao bater a meta'),
+          subtitle: const Text('Sem mais lembretes naquele dia'),
+          value: settings.stopAtGoal,
+          onChanged: settings.enabled
+              ? (stop) => save(settings.copyWith(stopAtGoal: stop))
+              : null,
+        ),
         _SettingTile(
           title: 'Quantidade padrão',
           subtitle: 'Usada no botão "Bebi" da notificação',

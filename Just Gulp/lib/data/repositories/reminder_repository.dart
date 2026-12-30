@@ -11,22 +11,56 @@ class ReminderRepository {
 
   final NotificationService _service;
 
-  Future<void> syncReminders(ReminderSettings settings, DateTime now) async {
+  /// Schedules the daily reminders. The ones still to come today and before
+  /// [quietUntil] are skipped.
+  Future<void> syncReminders(
+    ReminderSettings settings,
+    DateTime now, {
+    DateTime? quietUntil,
+  }) async {
     final times = settings.enabled ? reminderTimes(settings) : const <int>[];
+    final used = <int>{};
+    Future<void> schedule(ScheduledNotice notice) {
+      used.add(notice.id);
+      return _service.schedule(notice);
+    }
+
     for (final (index, minutes) in times.indexed) {
-      await _service.schedule(
-        _reminder(
-          id: reminderBaseId + index,
-          at: nextOccurrence(minutes, now),
-          phrase: reminderPhrase(index, now),
-          settings: settings,
-          repeatsDaily: true,
-        ),
-      );
+      final today = atMinutes(now, minutes);
+      final skipped =
+          quietUntil != null &&
+          today.isAfter(now) &&
+          today.isBefore(quietUntil);
+      if (!skipped) {
+        await schedule(
+          _reminder(
+            id: reminderBaseId + index,
+            at: nextOccurrence(minutes, now),
+            phrase: reminderPhrase(index, now),
+            settings: settings,
+            repeatsDaily: true,
+          ),
+        );
+        continue;
+      }
+      // A daily notice cannot start tomorrow: Android fires it on the next time
+      // of day, which is today. Single ones cover the next days instead, until
+      // a later sync brings the daily one back.
+      for (var day = 1; day <= laterDays; day++) {
+        final at = atMinutes(now, minutes, addDays: day);
+        await schedule(
+          _reminder(
+            id: laterReminderId(index, day),
+            at: at,
+            phrase: reminderPhrase(index, at),
+            settings: settings,
+          ),
+        );
+      }
     }
     // Ids still in use are not cancelled: that would dismiss a visible notice.
-    for (var index = times.length; index < maxReminders; index++) {
-      await _service.cancel(reminderBaseId + index);
+    for (final id in await _service.scheduledIds()) {
+      if (isReminderId(id) && !used.contains(id)) await _service.cancel(id);
     }
     if (!settings.enabled) await cancelSnooze();
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/reminder_repository.dart';
 import 'package:just_gulp/data/services/notification_service.dart';
+import 'package:just_gulp/domain/history.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_phrases.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
@@ -64,6 +65,62 @@ void main() {
 
     expect(reminders().length, 8);
     expect(service.cancelled, everyElement(greaterThan(reminderBaseId + 7)));
+  });
+
+  group('quiet for the rest of the day', () {
+    final tomorrow = DateTime(2026, 12, 30);
+
+    test('nothing more fires today, and every time fires tomorrow', () async {
+      await repository.syncReminders(settings, now);
+
+      await repository.syncReminders(settings, now, quietUntil: tomorrow);
+
+      // The plugin fires a daily notice on its next time of day, whatever date
+      // it is given, so none may be left for the times still to come today.
+      for (final notice in reminders()) {
+        expect(notice.at.hour, lessThan(16));
+      }
+      final onTomorrow = [
+        for (final notice in service.scheduled.values)
+          if (dateOnly(notice.at) == tomorrow) notice.at.hour,
+      ]..sort();
+      expect(onTomorrow, [for (var hour = 8; hour <= 22; hour++) hour]);
+    });
+
+    test('a week is covered in case the app is not opened again', () async {
+      await repository.syncReminders(settings, now, quietUntil: tomorrow);
+
+      for (var day = 1; day <= 7; day++) {
+        final last = DateTime(2026, 12, 29 + day, 22);
+        expect(
+          service.scheduled.values.where((notice) => notice.at == last),
+          hasLength(1),
+          reason: '$last',
+        );
+      }
+    });
+
+    test('ending it goes back to the daily reminders', () async {
+      await repository.syncReminders(settings, now, quietUntil: tomorrow);
+      await repository.syncReminders(settings, now);
+
+      expect(service.scheduled.length, 15);
+      expect(reminders().length, 15);
+    });
+
+    test('only the times before the limit are skipped', () async {
+      await repository.syncReminders(
+        settings,
+        now,
+        quietUntil: DateTime(2026, 12, 29, 16, 30),
+      );
+
+      final skipped = DateTime(2026, 12, 29, 16);
+      final times = service.scheduled.values.map((notice) => notice.at);
+      expect(times, isNot(contains(skipped)));
+      expect(times, contains(DateTime(2026, 12, 29, 17)));
+      expect(times, contains(DateTime(2026, 12, 30, 16)));
+    });
   });
 
   test('disabled cancels all reminders and snooze, keeps summaries', () async {

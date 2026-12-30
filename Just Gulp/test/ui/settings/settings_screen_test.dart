@@ -80,7 +80,7 @@ void main() {
   testWidgets('reminders can be turned off', (tester) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
 
     expect(env.settings.settings.enabled, isFalse);

@@ -54,6 +54,20 @@ void main() {
     },
   );
 
+  test('reminders stop at the goal and return when it is undone', () async {
+    bool hasMoreToday() => env.notifications.scheduled.values.any(
+      (notice) => notice.drinkAmountMl != null && notice.at.day == env.now.day,
+    );
+    await viewModel().add(500);
+    expect(hasMoreToday(), isTrue);
+
+    await viewModel().add(1500);
+    expect(hasMoreToday(), isFalse);
+
+    await viewModel().delete(state().entries.first.id);
+    expect(hasMoreToday(), isTrue);
+  });
+
   test('delete updates total and summary', () async {
     await viewModel().add(300);
 

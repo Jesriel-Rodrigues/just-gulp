@@ -47,19 +47,17 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
     final time = at ?? now;
     return _change(
       () => _drinks.add(amountMl, time),
-      dateOnly(time) == dateOnly(now)
-          ? _sync.drinkAdded
-          : _sync.updateTodaySummary,
+      dateOnly(time) == dateOnly(now) ? _sync.drinkAdded : _sync.drinksChanged,
     );
   }
 
   Future<ChangeResult> delete(int id) =>
-      _change(() => _drinks.delete(id), _sync.updateTodaySummary);
+      _change(() => _drinks.delete(id), _sync.drinksChanged);
 
   /// Saves a deleted entry again, at the time it was drunk.
   Future<ChangeResult> restore(DrinkEntry entry) => _change(
     () => _drinks.add(entry.amountMl, entry.createdAt),
-    _sync.updateTodaySummary,
+    _sync.drinksChanged,
   );
 
   Future<ChangeResult> _change(
@@ -96,7 +94,7 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
   /// with the total from before this drink.
   Future<void> _onBackgroundChange() async {
     await refresh();
-    if (ref.mounted) await ref.read(reminderSyncProvider).updateTodaySummary();
+    if (ref.mounted) await ref.read(reminderSyncProvider).drinksChanged();
   }
 
   /// Notification buttons save drinks from another isolate, which then sends a

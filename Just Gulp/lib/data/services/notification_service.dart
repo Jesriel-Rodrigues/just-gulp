@@ -31,6 +31,9 @@ abstract class NotificationService {
   /// Also removes the notice from the notification shade if it is showing.
   Future<void> cancel(int id);
 
+  /// Ids of the notices still to fire.
+  Future<Set<int>> scheduledIds();
+
   Future<bool> notificationsAllowed();
   Future<bool> exactAlarmsAllowed();
   Future<void> requestNotifications();

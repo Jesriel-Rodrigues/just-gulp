@@ -3,6 +3,24 @@ import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 
 void main() {
+  group('quietUntil', () {
+    const settings = ReminderSettings();
+    final now = DateTime(2026, 12, 31, 15, 30);
+    final tomorrow = DateTime(2027);
+
+    test('is midnight once the goal is met', () {
+      expect(quietUntil(settings, now, totalMl: 1999), isNull);
+      expect(quietUntil(settings, now, totalMl: 2000), tomorrow);
+    });
+
+    test('ignores the goal when the option is off', () {
+      expect(
+        quietUntil(settings.copyWith(stopAtGoal: false), now, totalMl: 2000),
+        isNull,
+      );
+    });
+  });
+
   test('default times run hourly from start to end, both included', () {
     final times = reminderTimes(const ReminderSettings());
     expect(times.length, 15);

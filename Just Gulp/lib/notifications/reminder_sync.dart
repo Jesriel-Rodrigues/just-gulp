@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
 import '../domain/models/reminder_settings.dart';
+import '../domain/reminder_schedule.dart';
 
 final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
 
@@ -31,10 +32,11 @@ class ReminderSync {
 
   Future<void> drinkAdded() => _enqueue(() async {
     await _ref.read(reminderRepositoryProvider).cancelSnooze();
-    await _updateTodaySummary();
+    await _syncToday();
   });
 
-  Future<void> updateTodaySummary() => _enqueue(_updateTodaySummary);
+  /// After any other change to the drinks.
+  Future<void> drinksChanged() => _enqueue(_syncToday);
 
   Future<void> _enqueue(Future<void> Function() task) {
     final result = _last.then((_) => task());
@@ -48,20 +50,34 @@ class ReminderSync {
     final now = _ref.read(clockProvider)();
     final settings = await _ref.read(settingsRepositoryProvider).load();
     final reminders = _ref.read(reminderRepositoryProvider);
-    await reminders.syncReminders(settings, now);
+    await _syncReminders(settings, now);
     // Read last: a notification button may have just added a drink.
     final total = await _ref.read(drinkRepositoryProvider).totalOn(now);
     await reminders.syncSummaries(settings, total, now);
   }
 
-  Future<void> _updateTodaySummary() async {
+  /// The total decides which reminders are left today, besides the summary.
+  Future<void> _syncToday() async {
     final now = _ref.read(clockProvider)();
+    final settings = await _ref.read(settingsRepositoryProvider).load();
+    await _syncReminders(settings, now);
     await _ref
         .read(reminderRepositoryProvider)
         .updateTodaySummary(
-          await _ref.read(settingsRepositoryProvider).load(),
+          settings,
           await _ref.read(drinkRepositoryProvider).totalOn(now),
           now,
+        );
+  }
+
+  Future<void> _syncReminders(ReminderSettings settings, DateTime now) async {
+    final total = await _ref.read(drinkRepositoryProvider).totalOn(now);
+    await _ref
+        .read(reminderRepositoryProvider)
+        .syncReminders(
+          settings,
+          now,
+          quietUntil: quietUntil(settings, now, totalMl: total),
         );
   }
 }

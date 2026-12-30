@@ -20,6 +20,9 @@ abstract class ReminderSettings with _$ReminderSettings {
     @Default(200) int defaultAmountMl,
     @Default(1260) int summaryMinutes,
     @Default(2000) int dailyGoalMl,
+
+    /// No more reminders on a day whose goal was met.
+    @Default(true) bool stopAtGoal,
   }) = _ReminderSettings;
 
   bool get isValid =>

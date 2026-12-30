@@ -116,6 +116,12 @@ class LocalNotificationService implements NotificationService {
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 
   @override
+  Future<Set<int>> scheduledIds() async => {
+    for (final request in await _plugin.pendingNotificationRequests())
+      request.id,
+  };
+
+  @override
   Future<bool> notificationsAllowed() async {
     if (_ios case final ios?) {
       return (await ios.checkPermissions())?.isEnabled ?? false;

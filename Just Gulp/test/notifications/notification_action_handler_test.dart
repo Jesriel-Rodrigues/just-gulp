@@ -36,6 +36,22 @@ void main() {
     expect(service.scheduled.containsKey(snoozeId), isFalse);
   });
 
+  test('drink that meets the goal ends the reminders of the day', () async {
+    await drinks.add(1900, now.subtract(const Duration(hours: 1)));
+    await reminders.syncReminders(const ReminderSettings(), now);
+
+    await handler.handle(drinkActionId, now, amountMl: 200);
+
+    expect(
+      service.scheduled.values.where(
+        (notice) =>
+            notice.drinkAmountMl != null &&
+            (notice.repeatsDaily && notice.at.day == now.day),
+      ),
+      isEmpty,
+    );
+  });
+
   test('drink without payload uses default amount', () async {
     await handler.handle(drinkActionId, now);
 

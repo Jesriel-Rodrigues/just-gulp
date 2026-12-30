@@ -29,6 +29,9 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
+  Future<Set<int>> scheduledIds() async => {...scheduled.keys};
+
+  @override
   Future<bool> notificationsAllowed() async => notifications;
 
   @override

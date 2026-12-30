@@ -1,6 +1,7 @@
 import '../data/repositories/drink_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../domain/reminder_schedule.dart';
 
 const drinkActionId = 'drink';
 const snoozeActionId = 'snooze';
@@ -22,11 +23,13 @@ class NotificationActionHandler {
         final settings = await _settings.load();
         await _drinks.add(amountMl ?? settings.defaultAmountMl, now);
         await _reminders.cancelSnooze();
-        await _reminders.updateTodaySummary(
+        final total = await _drinks.totalOn(now);
+        await _reminders.syncReminders(
           settings,
-          await _drinks.totalOn(now),
           now,
+          quietUntil: quietUntil(settings, now, totalMl: total),
         );
+        await _reminders.updateTodaySummary(settings, total, now);
       case snoozeActionId:
         await _reminders.snooze(await _settings.load(), now);
     }
