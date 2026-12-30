@@ -6,7 +6,7 @@ import '../../../config/providers.dart';
 import '../../../data/services/health_service.dart';
 import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/reminder_settings.dart';
-import '../../../domain/volume.dart';
+import '../../../l10n/app_texts.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/preferences_view_model.dart';
@@ -19,13 +19,11 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Configurações')),
+    appBar: AppBar(title: Text(context.l10n.settings)),
     body: SafeArea(
       child: switch (ref.watch(settingsViewModelProvider)) {
         AsyncValue(:final value?) => _SettingsList(value),
-        AsyncError() => const Center(
-          child: Text('Não foi possível carregar as configurações'),
-        ),
+        AsyncError() => Center(child: Text(context.l10n.settingsNotLoaded)),
         _ => const Center(child: CircularProgressIndicator()),
       },
     ),
@@ -46,22 +44,22 @@ class _SettingsList extends ConsumerWidget {
       children: [
         GoalTile(settings),
         SwitchListTile(
-          title: const Text('Lembretes'),
+          title: Text(context.l10n.reminders),
           value: settings.enabled,
           onChanged: (enabled) => save(settings.copyWith(enabled: enabled)),
         ),
         ReminderTimeTiles(settings),
         SwitchListTile(
-          title: const Text('Pular se acabou de beber'),
-          subtitle: const Text('Sem lembrete logo depois de um registro'),
+          title: Text(context.l10n.skipAfterDrink),
+          subtitle: Text(context.l10n.skipAfterDrinkHint),
           value: settings.skipAfterDrink,
           onChanged: settings.enabled
               ? (skip) => save(settings.copyWith(skipAfterDrink: skip))
               : null,
         ),
         SwitchListTile(
-          title: const Text('Parar ao bater a meta'),
-          subtitle: const Text('Sem mais lembretes naquele dia'),
+          title: Text(context.l10n.stopAtGoal),
+          subtitle: Text(context.l10n.stopAtGoalHint),
           value: settings.stopAtGoal,
           onChanged: settings.enabled
               ? (stop) => save(settings.copyWith(stopAtGoal: stop))
@@ -69,7 +67,7 @@ class _SettingsList extends ConsumerWidget {
         ),
         DefaultAmountTile(settings),
         SettingTile(
-          title: 'Resumo do dia',
+          title: context.l10n.dailySummary,
           value: formatMinutes(settings.summaryMinutes),
           onTap: () => changeTime(
             context,
@@ -82,7 +80,7 @@ class _SettingsList extends ConsumerWidget {
         const _ThemeTile(),
         const _HealthTile(),
         ListTile(
-          title: const Text('Os lembretes não chegam?'),
+          title: Text(context.l10n.noReminders),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push('/help'),
         ),
@@ -97,8 +95,9 @@ Future<void> _savePreferences(
   AppPreferences next,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   if (!await ref.read(preferencesProvider.notifier).save(next)) {
-    showMessage(messenger, saveFailed);
+    showMessage(messenger, l10n.saveFailed);
   }
 }
 
@@ -118,7 +117,7 @@ class _QuickAmountsTile extends ConsumerWidget {
     );
 
     return ListTile(
-      title: const Text('Botões de quantidade'),
+      title: Text(context.l10n.quickAmounts),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Wrap(
@@ -126,8 +125,10 @@ class _QuickAmountsTile extends ConsumerWidget {
           children: [
             for (final amount in amounts)
               InputChip(
-                label: Text(formatVolume(amount)),
-                deleteButtonTooltipMessage: 'Remover ${formatVolume(amount)}',
+                label: Text(context.texts.volume(amount)),
+                deleteButtonTooltipMessage: context.l10n.removeAmount(
+                  context.texts.volume(amount),
+                ),
                 onDeleted: amounts.length == 1
                     ? null
                     : () => save(amounts.where((other) => other != amount)),
@@ -135,7 +136,7 @@ class _QuickAmountsTile extends ConsumerWidget {
             if (amounts.length < maxQuickAmounts)
               ActionChip(
                 avatar: const Icon(Icons.add),
-                label: const Text('Adicionar'),
+                label: Text(context.l10n.add),
                 onPressed: () async {
                   final amount = await showAmountDialog(context);
                   if (amount != null && context.mounted) {
@@ -162,27 +163,19 @@ class _HealthTile extends ConsumerWidget {
 
   Future<void> _change(BuildContext context, WidgetRef ref, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final health = ref.read(healthServiceProvider);
     if (on) {
       switch (await health.connect()) {
         case HealthAccess.granted:
           break;
         case HealthAccess.denied:
-          return showMessage(
-            messenger,
-            'Sem a permissão, a água não vai para o Health Connect.',
-          );
+          return showMessage(messenger, l10n.healthDenied);
         case HealthAccess.notInstalled:
           await health.openStore();
-          return showMessage(
-            messenger,
-            'Instale o Health Connect e tente de novo.',
-          );
+          return showMessage(messenger, l10n.healthNotInstalled);
         case HealthAccess.unavailable:
-          return showMessage(
-            messenger,
-            'O Health Connect não funciona neste celular.',
-          );
+          return showMessage(messenger, l10n.healthUnavailable);
       }
     }
     if (!context.mounted) return;
@@ -199,7 +192,7 @@ class _HealthTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
     title: const Text('Health Connect'),
-    subtitle: const Text('Envia a água que você registrar a partir de agora'),
+    subtitle: Text(context.l10n.healthHint),
     value: ref.watch(healthConnectedProvider).value ?? false,
     onChanged: (on) => _change(context, ref, on),
   );
@@ -213,15 +206,24 @@ class _ThemeTile extends ConsumerWidget {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
     return ListTile(
-      title: const Text('Aparência'),
+      title: Text(context.l10n.look),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: SegmentedButton<AppTheme>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: AppTheme.system, label: Text('Celular')),
-            ButtonSegment(value: AppTheme.light, label: Text('Claro')),
-            ButtonSegment(value: AppTheme.dark, label: Text('Escuro')),
+          segments: [
+            ButtonSegment(
+              value: AppTheme.system,
+              label: Text(context.l10n.fromPhone),
+            ),
+            ButtonSegment(
+              value: AppTheme.light,
+              label: Text(context.l10n.lightLook),
+            ),
+            ButtonSegment(
+              value: AppTheme.dark,
+              label: Text(context.l10n.darkLook),
+            ),
           ],
           selected: {preferences.theme},
           onSelectionChanged: (selection) => _savePreferences(

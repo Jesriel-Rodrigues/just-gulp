@@ -1,0 +1,471 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get today => 'Hoje';
+
+  @override
+  String get now => 'Agora';
+
+  @override
+  String get history => 'Histórico';
+
+  @override
+  String get settings => 'Configurações';
+
+  @override
+  String get help => 'Ajuda';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get add => 'Adicionar';
+
+  @override
+  String get allow => 'Permitir';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get continueButton => 'Continuar';
+
+  @override
+  String get notNow => 'Agora não';
+
+  @override
+  String todayAt(String time) {
+    return 'Hoje, $time';
+  }
+
+  @override
+  String yesterdayAt(String time) {
+    return 'Ontem, $time';
+  }
+
+  @override
+  String get dayPattern => 'EEE, d/M';
+
+  @override
+  String get shortDayPattern => 'd/M';
+
+  @override
+  String monthOfYear(String month, String year) {
+    return '$month de $year';
+  }
+
+  @override
+  String dayRange(String first, String last) {
+    return '$first a $last';
+  }
+
+  @override
+  String ofGoal(String goal) {
+    return 'de $goal';
+  }
+
+  @override
+  String missingForGoal(String amount) {
+    return 'faltam $amount';
+  }
+
+  @override
+  String get goalMet => 'Meta batida!';
+
+  @override
+  String get goalMetLabel => 'Meta batida';
+
+  @override
+  String streak(int days) {
+    return '$days dias seguidos na meta';
+  }
+
+  @override
+  String get otherAmount => 'Outra quantidade';
+
+  @override
+  String get noDrinksToday => 'Nenhum registro hoje';
+
+  @override
+  String get drinksNotLoaded => 'Não foi possível carregar os registros';
+
+  @override
+  String get deleteDrink => 'Apagar registro';
+
+  @override
+  String askLog(String amount) {
+    return 'Registrar $amount?';
+  }
+
+  @override
+  String logged(String amount) {
+    return '$amount registrados';
+  }
+
+  @override
+  String loggedYesterday(String amount, String time) {
+    return '$amount registrados ontem, às $time';
+  }
+
+  @override
+  String deleted(String amount) {
+    return '$amount apagados';
+  }
+
+  @override
+  String get noticesFailed =>
+      'Água registrada, mas os avisos não foram atualizados.';
+
+  @override
+  String get settingNoticesFailed =>
+      'Salvo, mas os avisos não foram atualizados.';
+
+  @override
+  String get saveFailed => 'Não foi possível salvar. Tente de novo.';
+
+  @override
+  String get deleteFailed => 'Não foi possível apagar. Tente de novo.';
+
+  @override
+  String get pauseReminders => 'Pausar lembretes por hoje';
+
+  @override
+  String get resumeReminders => 'Retomar lembretes';
+
+  @override
+  String get askPause => 'Pausar os lembretes até amanhã?';
+
+  @override
+  String get remindersPaused => 'Lembretes pausados até amanhã';
+
+  @override
+  String get amount => 'Quantidade';
+
+  @override
+  String get inMl => 'Em ml';
+
+  @override
+  String get inLiters => 'Em litros';
+
+  @override
+  String get amountOutOfRange => 'Informe de 1 ml a 5 L';
+
+  @override
+  String get week => 'Semana';
+
+  @override
+  String get month => 'Mês';
+
+  @override
+  String get previousPeriod => 'Período anterior';
+
+  @override
+  String get nextPeriod => 'Próximo período';
+
+  @override
+  String get historyNotLoaded => 'Não foi possível carregar o histórico';
+
+  @override
+  String get noDrinksInPeriod => 'Nenhum registro neste período';
+
+  @override
+  String get averagePerDay => 'média por dia com registro';
+
+  @override
+  String get daysOnGoal => 'dias com a meta batida';
+
+  @override
+  String countOf(int count, int total) {
+    return '$count de $total';
+  }
+
+  @override
+  String get tapBar => 'Toque em uma barra para ver o dia';
+
+  @override
+  String goalLine(String goal) {
+    return 'Meta: $goal';
+  }
+
+  @override
+  String get settingsNotLoaded => 'Não foi possível carregar as configurações';
+
+  @override
+  String get dailyGoal => 'Meta diária';
+
+  @override
+  String get defaultAmount => 'Quantidade padrão';
+
+  @override
+  String get defaultAmountHint => 'Usada no botão \"Bebi\" da notificação';
+
+  @override
+  String get reminders => 'Lembretes';
+
+  @override
+  String get start => 'Início';
+
+  @override
+  String get end => 'Fim';
+
+  @override
+  String get interval => 'Intervalo';
+
+  @override
+  String get remindEvery => 'Avisar a cada';
+
+  @override
+  String get startAfterEnd => 'O início precisa ser antes do fim';
+
+  @override
+  String get summaryBeforeStart => 'O resumo precisa ser depois do início';
+
+  @override
+  String get skipAfterDrink => 'Pular se acabou de beber';
+
+  @override
+  String get skipAfterDrinkHint => 'Sem lembrete logo depois de um registro';
+
+  @override
+  String get stopAtGoal => 'Parar ao bater a meta';
+
+  @override
+  String get stopAtGoalHint => 'Sem mais lembretes naquele dia';
+
+  @override
+  String get dailySummary => 'Resumo do dia';
+
+  @override
+  String get quickAmounts => 'Botões de quantidade';
+
+  @override
+  String removeAmount(String amount) {
+    return 'Remover $amount';
+  }
+
+  @override
+  String get look => 'Aparência';
+
+  @override
+  String get fromPhone => 'Celular';
+
+  @override
+  String get lightLook => 'Claro';
+
+  @override
+  String get darkLook => 'Escuro';
+
+  @override
+  String get healthHint => 'Envia a água que você registrar a partir de agora';
+
+  @override
+  String get healthDenied =>
+      'Sem a permissão, a água não vai para o Health Connect.';
+
+  @override
+  String get healthNotInstalled => 'Instale o Health Connect e tente de novo.';
+
+  @override
+  String get healthUnavailable =>
+      'O Health Connect não funciona neste celular.';
+
+  @override
+  String get notificationsOff => 'As notificações estão desligadas';
+
+  @override
+  String get notificationsOffHint =>
+      'Sem elas, os lembretes e o resumo do dia não aparecem.';
+
+  @override
+  String get openSettings => 'Abrir configurações';
+
+  @override
+  String get remindersMayBeLate => 'Os lembretes podem atrasar';
+
+  @override
+  String get remindersMayBeLateHint =>
+      'Permita \"Alarmes e lembretes\" para receber na hora certa.';
+
+  @override
+  String get welcomeGoal => 'Quanto você quer beber?';
+
+  @override
+  String welcomeGoalText(String amount) {
+    return 'Sugerimos $amount por dia. Se um profissional de saúde indicou outro valor, use o dele.';
+  }
+
+  @override
+  String get twoLiters => '2 litros';
+
+  @override
+  String get welcomeTime => 'Quando posso avisar?';
+
+  @override
+  String get welcomeTimeText =>
+      'Os lembretes chegam dentro desse horário, todos os dias.';
+
+  @override
+  String get welcomeNotices => 'Posso mandar avisos?';
+
+  @override
+  String get welcomeNoticesText =>
+      'É assim que os lembretes e o resumo do dia chegam até você. Dá para registrar a água direto no aviso, sem abrir o app.';
+
+  @override
+  String get allowNotices => 'Permitir avisos';
+
+  @override
+  String get noReminders => 'Os lembretes não chegam?';
+
+  @override
+  String get noRemindersText =>
+      'Alguns celulares fecham apps para economizar bateria e os avisos param junto. Escolha a marca do seu para ver como liberar.';
+
+  @override
+  String get menuNamesMayChange =>
+      'Os nomes podem mudar conforme a versão do celular. Se não achar, use a busca das Configurações.';
+
+  @override
+  String get xiaomi => 'Xiaomi, Redmi e POCO';
+
+  @override
+  String get xiaomiStep1 =>
+      'Abra Configurações, Apps e procure \"Início automático\" (em alguns modelos fica em Permissões).';
+
+  @override
+  String get xiaomiStep2 => 'Ative o Just Gulp na lista.';
+
+  @override
+  String get xiaomiStep3 =>
+      'Volte em Apps, abra o Just Gulp e toque em \"Economia de bateria\".';
+
+  @override
+  String get xiaomiStep4 => 'Escolha \"Sem restrições\".';
+
+  @override
+  String get huawei => 'Huawei e Honor';
+
+  @override
+  String get huaweiStep1 =>
+      'Abra Configurações, Bateria e \"Inicialização de aplicativos\".';
+
+  @override
+  String get huaweiStep2 =>
+      'Encontre o Just Gulp e desligue \"Gerenciar automaticamente\".';
+
+  @override
+  String get huaweiStep3 => 'Deixe ligadas as três opções que aparecem.';
+
+  @override
+  String get samsungStep1 =>
+      'Abra Configurações, \"Assistência do aparelho\" e Bateria.';
+
+  @override
+  String get samsungStep2 => 'Toque em \"Limites de uso em segundo plano\".';
+
+  @override
+  String get samsungStep3 =>
+      'Abra \"Aplicativos nunca suspensos\" e adicione o Just Gulp.';
+
+  @override
+  String get otherBrands => 'Outras marcas';
+
+  @override
+  String get otherBrandsStep1 => 'Abra Configurações, Apps e Just Gulp.';
+
+  @override
+  String get otherBrandsStep2 =>
+      'Toque em Bateria e escolha a opção sem restrições.';
+
+  @override
+  String drank(String amount) {
+    return 'Bebi $amount';
+  }
+
+  @override
+  String get drankWater => 'Bebi água';
+
+  @override
+  String get snooze => 'Lembrar em 5 min';
+
+  @override
+  String get reminderTitle => 'Hora de beber água';
+
+  @override
+  String get snoozedReminder => 'Já se passaram 5 minutos.';
+
+  @override
+  String summaryOf(String day) {
+    return 'Resumo de $day';
+  }
+
+  @override
+  String get summaryEmpty => 'Nenhum registro de água.';
+
+  @override
+  String summaryGoalMet(String total) {
+    return 'Meta batida! Você bebeu $total.';
+  }
+
+  @override
+  String summaryBelowGoal(String total, String goal) {
+    return 'Você bebeu $total de $goal.';
+  }
+
+  @override
+  String get remindersChannel => 'Avisos para beber água';
+
+  @override
+  String get summaryChannel => 'Total de água no fim do dia';
+
+  @override
+  String get phrase1 => 'Que tal um copo agora?';
+
+  @override
+  String get phrase2 => 'Uma pausa rápida para um gole.';
+
+  @override
+  String get phrase3 => 'Seu copo está esperando.';
+
+  @override
+  String get phrase4 => 'Levante, estique as pernas e beba água.';
+
+  @override
+  String get phrase5 => 'Um copo agora e a meta fica mais perto.';
+
+  @override
+  String get phrase6 => 'Faz um tempinho desde o último aviso. Bora?';
+
+  @override
+  String get phrase7 => 'Água primeiro, depois o resto.';
+
+  @override
+  String get phrase8 => 'Encha a garrafa e aproveite para beber.';
+
+  @override
+  String get phrase9 => 'Só um copo. É rapidinho.';
+
+  @override
+  String get phrase10 => 'Deixe um copo de água por perto.';
+
+  @override
+  String get phrase11 => 'Um gole agora já ajuda.';
+}

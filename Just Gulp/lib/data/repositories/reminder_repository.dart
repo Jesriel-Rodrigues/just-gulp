@@ -1,16 +1,15 @@
-import '../../domain/date_format.dart';
 import '../../domain/models/reminder_settings.dart';
-import '../../domain/reminder_phrases.dart';
 import '../../domain/reminder_schedule.dart';
-import '../../domain/volume.dart';
+import '../../l10n/app_texts.dart';
 import '../services/notification_service.dart';
 
 const _snoozeDelay = Duration(minutes: 5);
 
 class ReminderRepository {
-  ReminderRepository(this._service);
+  ReminderRepository(this._service, this._texts);
 
   final NotificationService _service;
+  final AppTexts _texts;
 
   /// Schedules the daily reminders. The ones still to come today and before
   /// [quietUntil] are skipped.
@@ -50,7 +49,7 @@ class ReminderRepository {
         _reminder(
           id: reminderBaseId + index,
           at: at,
-          phrase: reminderPhrase(index, skipsToday ? at : now),
+          phrase: _texts.reminderPhrase(index, skipsToday ? at : now),
           settings: settings,
           repeatsDaily: true,
         ),
@@ -103,7 +102,7 @@ class ReminderRepository {
         _reminder(
           id: snoozeId,
           at: now.add(_snoozeDelay),
-          phrase: 'Já se passaram 5 minutos.',
+          phrase: _texts.l10n.snoozedReminder,
           settings: settings,
         ),
       );
@@ -118,7 +117,7 @@ class ReminderRepository {
     bool repeatsDaily = false,
   }) => ScheduledNotice(
     id: id,
-    title: 'Hora de beber água',
+    title: _texts.l10n.reminderTitle,
     body: phrase,
     at: at,
     repeatsDaily: repeatsDaily,
@@ -134,14 +133,16 @@ class ReminderRepository {
     ReminderSettings settings,
   ) => ScheduledNotice(
     id: summaryId(at),
-    title: 'Resumo de ${formatDay(at)}',
+    title: _texts.l10n.summaryOf(_texts.day(at)),
     body: switch (totalMl) {
-      0 => 'Nenhum registro de água.',
-      _ when totalMl >= settings.dailyGoalMl =>
-        'Meta batida! Você bebeu ${formatVolume(totalMl)}.',
-      _ =>
-        'Você bebeu ${formatVolume(totalMl)} '
-            'de ${formatVolume(settings.dailyGoalMl)}.',
+      0 => _texts.l10n.summaryEmpty,
+      _ when totalMl >= settings.dailyGoalMl => _texts.l10n.summaryGoalMet(
+        _texts.volume(totalMl),
+      ),
+      _ => _texts.l10n.summaryBelowGoal(
+        _texts.volume(totalMl),
+        _texts.volume(settings.dailyGoalMl),
+      ),
     },
     at: at,
   );

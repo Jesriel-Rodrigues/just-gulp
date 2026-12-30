@@ -1,0 +1,90 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+
+import '../domain/volume.dart';
+import 'app_localizations.dart';
+
+/// The texts of the app in one language, with the dates and amounts in them.
+///
+/// Works without a [BuildContext], as the notices are written in the background.
+class AppTexts {
+  AppTexts(Locale locale) : l10n = lookupAppLocalizations(locale) {
+    // Only the screens would load the names of days and months by themselves.
+    initializeDateFormatting();
+  }
+
+  static AppTexts of(BuildContext context) =>
+      Localizations.of<AppTexts>(context, AppTexts)!;
+
+  final AppLocalizations l10n;
+
+  String volume(int ml) => formatVolume(ml);
+
+  String _date(String pattern, DateTime day) =>
+      DateFormat(pattern, l10n.localeName).format(day);
+
+  String day(DateTime day) => _date(l10n.dayPattern, day);
+
+  String month(DateTime day) {
+    final name = _date('LLLL', day);
+    return l10n.monthOfYear(
+      name[0].toUpperCase() + name.substring(1),
+      '${day.year}',
+    );
+  }
+
+  String dayRange(DateTime first, DateTime last) => l10n.dayRange(
+    _date(l10n.shortDayPattern, first),
+    _date(l10n.shortDayPattern, last),
+  );
+
+  /// The first letter of the weekday, as in calendars.
+  String weekdayLetter(DateTime day) => _date('EEEEE', day);
+
+  String goalLabel(int totalMl, int goalMl) => totalMl >= goalMl
+      ? l10n.goalMet
+      : l10n.missingForGoal(volume(goalMl - totalMl));
+
+  late final reminderPhrases = [
+    l10n.phrase1,
+    l10n.phrase2,
+    l10n.phrase3,
+    l10n.phrase4,
+    l10n.phrase5,
+    l10n.phrase6,
+    l10n.phrase7,
+    l10n.phrase8,
+    l10n.phrase9,
+    l10n.phrase10,
+    l10n.phrase11,
+  ];
+
+  /// A different phrase for each reminder of a day, moving along every day.
+  String reminderPhrase(int index, DateTime day) {
+    final days =
+        DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
+        Duration.millisecondsPerDay;
+    return reminderPhrases[(index + days) % reminderPhrases.length];
+  }
+}
+
+class AppTextsDelegate extends LocalizationsDelegate<AppTexts> {
+  const AppTextsDelegate();
+
+  @override
+  bool isSupported(Locale locale) =>
+      AppLocalizations.delegate.isSupported(locale);
+
+  @override
+  Future<AppTexts> load(Locale locale) => SynchronousFuture(AppTexts(locale));
+
+  @override
+  bool shouldReload(AppTextsDelegate old) => false;
+}
+
+extension AppTextsContext on BuildContext {
+  AppTexts get texts => AppTexts.of(this);
+  AppLocalizations get l10n => texts.l10n;
+}

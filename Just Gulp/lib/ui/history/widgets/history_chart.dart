@@ -3,8 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/history.dart';
-import '../../../domain/volume.dart';
-import '../../../domain/date_format.dart';
+import '../../../l10n/app_texts.dart';
 import '../../core/theme.dart';
 
 const _plotHeight = 180.0;
@@ -28,6 +27,7 @@ class HistoryChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final texts = context.texts;
     final tide = theme.extension<TideColors>()!;
     final labels = theme.textTheme.bodySmall!.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -37,7 +37,7 @@ class HistoryChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Meta: ${formatVolume(goalMl)}', style: labels),
+        Text(texts.l10n.goalLine(texts.volume(goalMl)), style: labels),
         const SizedBox(height: 4),
         SizedBox(
           height: _plotHeight,
@@ -52,8 +52,8 @@ class HistoryChart extends StatelessWidget {
                   Expanded(
                     child: _Bar(
                       label:
-                          '${formatDay(day)}: '
-                          '${formatVolume(history.totalOn(day))}',
+                          '${texts.day(day)}: '
+                          '${texts.volume(history.totalOn(day))}',
                       height: _plotHeight * history.totalOn(day) / highest,
                       color: history.totalOn(day) >= goalMl
                           ? tide.barOnGoal
@@ -76,7 +76,7 @@ class HistoryChart extends StatelessWidget {
                 Expanded(
                   child: week || day.day == 1 || day.day % 5 == 0
                       ? _AxisLabel(
-                          week ? weekdayLetter(day) : '${day.day}',
+                          week ? texts.weekdayLetter(day) : '${day.day}',
                           labels,
                         )
                       : const SizedBox.shrink(),

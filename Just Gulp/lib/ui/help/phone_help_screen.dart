@@ -1,38 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
-const _brands = [
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_texts.dart';
+
+List<({String name, List<String> steps})> _brandsIn(AppLocalizations l10n) => [
   (
-    name: 'Xiaomi, Redmi e POCO',
+    name: l10n.xiaomi,
     steps: [
-      'Abra Configurações, Apps e procure "Início automático" (em alguns '
-          'modelos fica em Permissões).',
-      'Ative o Just Gulp na lista.',
-      'Volte em Apps, abra o Just Gulp e toque em "Economia de bateria".',
-      'Escolha "Sem restrições".',
+      l10n.xiaomiStep1,
+      l10n.xiaomiStep2,
+      l10n.xiaomiStep3,
+      l10n.xiaomiStep4,
     ],
   ),
   (
-    name: 'Huawei e Honor',
-    steps: [
-      'Abra Configurações, Bateria e "Inicialização de aplicativos".',
-      'Encontre o Just Gulp e desligue "Gerenciar automaticamente".',
-      'Deixe ligadas as três opções que aparecem.',
-    ],
+    name: l10n.huawei,
+    steps: [l10n.huaweiStep1, l10n.huaweiStep2, l10n.huaweiStep3],
   ),
   (
     name: 'Samsung',
-    steps: [
-      'Abra Configurações, "Assistência do aparelho" e Bateria.',
-      'Toque em "Limites de uso em segundo plano".',
-      'Abra "Aplicativos nunca suspensos" e adicione o Just Gulp.',
-    ],
+    steps: [l10n.samsungStep1, l10n.samsungStep2, l10n.samsungStep3],
   ),
   (
-    name: 'Outras marcas',
-    steps: [
-      'Abra Configurações, Apps e Just Gulp.',
-      'Toque em Bateria e escolha a opção sem restrições.',
-    ],
+    name: l10n.otherBrands,
+    steps: [l10n.otherBrandsStep1, l10n.otherBrandsStep2],
   ),
 ];
 
@@ -42,27 +33,24 @@ class PhoneHelpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Ajuda')),
+    appBar: AppBar(title: Text(context.l10n.help)),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Os lembretes não chegam?',
+            context.l10n.noReminders,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Alguns celulares fecham apps para economizar bateria e os avisos '
-            'param junto. Escolha a marca do seu para ver como liberar.',
-          ),
+          Text(context.l10n.noRemindersText),
           const SizedBox(height: 16),
           Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                for (final brand in _brands)
+                for (final brand in _brandsIn(context.l10n))
                   ExpansionTile(
                     title: Text(brand.name),
                     shape: const Border(),
@@ -85,10 +73,7 @@ class PhoneHelpScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Os nomes podem mudar conforme a versão do celular. Se não achar, '
-            'use a busca das Configurações.',
-          ),
+          Text(context.l10n.menuNamesMayChange),
         ],
       ),
     ),

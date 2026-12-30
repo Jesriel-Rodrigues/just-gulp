@@ -17,7 +17,8 @@ class ScheduledNotice {
   final DateTime at;
   final bool repeatsDaily;
 
-  /// When set, the notice shows the "Bebi" and "Lembrar em 5 min" buttons.
+  /// When set, the notice shows the buttons to log a drink and to be
+  /// reminded in 5 minutes.
   final int? drinkAmountMl;
 
   /// When set, the notice leaves the shade by itself after this time.

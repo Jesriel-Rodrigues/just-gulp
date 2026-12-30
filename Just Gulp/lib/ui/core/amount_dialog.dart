@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/reminder_schedule.dart';
 import '../../domain/volume.dart';
+import '../../l10n/app_texts.dart';
 import 'pressable.dart';
 import 'time_format.dart';
 import 'time_picker.dart';
@@ -14,14 +15,14 @@ Future<DrinkInput?> showDrinkDialog(
   DateTime Function() clock,
 ) => showDialog<DrinkInput>(
   context: context,
-  builder: (_) => _AmountDialog(title: 'Quantidade', clock: clock),
+  builder: (_) => _AmountDialog(clock: clock),
 );
 
 /// Asks for an amount and returns it in ml, or null when cancelled.
 Future<int?> showAmountDialog(
   BuildContext context, {
   int? initialMl,
-  String title = 'Quantidade',
+  String? title,
 }) async {
   final input = await showDialog<DrinkInput>(
     context: context,
@@ -31,9 +32,10 @@ Future<int?> showAmountDialog(
 }
 
 class _AmountDialog extends StatefulWidget {
-  const _AmountDialog({required this.title, this.initialMl, this.clock});
+  const _AmountDialog({this.title, this.initialMl, this.clock});
 
-  final String title;
+  /// Just "amount" when not given.
+  final String? title;
 
   /// When set, the dialog also asks for the time.
   final DateTime Function()? clock;
@@ -60,7 +62,7 @@ class _AmountDialogState extends State<_AmountDialog> {
   void _submit() {
     final amount = parseAmountMl(_controller.text, _unit);
     if (amount == null) {
-      setState(() => _error = 'Informe de 1 ml a 5 L');
+      setState(() => _error = context.l10n.amountOutOfRange);
     } else {
       Navigator.of(context).pop((amountMl: amount, at: _at));
     }
@@ -84,7 +86,7 @@ class _AmountDialogState extends State<_AmountDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.title),
+    title: Text(widget.title ?? context.l10n.amount),
     scrollable: true,
     content: Column(
       mainAxisSize: MainAxisSize.min,
@@ -107,7 +109,9 @@ class _AmountDialogState extends State<_AmountDialog> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             border: const OutlineInputBorder(),
-            labelText: _unit == VolumeUnit.ml ? 'Em ml' : 'Em litros',
+            labelText: _unit == VolumeUnit.ml
+                ? context.l10n.inMl
+                : context.l10n.inLiters,
             errorText: _error,
           ),
           onSubmitted: (_) => _submit(),
@@ -119,10 +123,11 @@ class _AmountDialogState extends State<_AmountDialog> {
             child: TextButton.icon(
               icon: const Icon(Icons.schedule),
               label: Text(switch (_at) {
-                null => 'Agora',
-                final at when at.day == clock().day =>
-                  'Hoje, ${formatTime(at)}',
-                final at => 'Ontem, ${formatTime(at)}',
+                null => context.l10n.now,
+                final at when at.day == clock().day => context.l10n.todayAt(
+                  formatTime(at),
+                ),
+                final at => context.l10n.yesterdayAt(formatTime(at)),
               }),
               onPressed: () => _pickTime(clock),
             ),
@@ -134,12 +139,12 @@ class _AmountDialogState extends State<_AmountDialog> {
       Pressable(
         onPressed: () => Navigator.of(context).pop(),
         builder: (onPressed) =>
-            TextButton(onPressed: onPressed, child: const Text('Cancelar')),
+            TextButton(onPressed: onPressed, child: Text(context.l10n.cancel)),
       ),
       Pressable(
         onPressed: _submit,
         builder: (onPressed) =>
-            FilledButton(onPressed: onPressed, child: const Text('Salvar')),
+            FilledButton(onPressed: onPressed, child: Text(context.l10n.save)),
       ),
     ],
   );

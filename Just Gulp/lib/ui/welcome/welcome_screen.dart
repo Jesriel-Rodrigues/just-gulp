@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../config/providers.dart';
 import '../../domain/models/reminder_settings.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_texts.dart';
 import '../core/messages.dart';
 import '../core/permission_banner.dart';
 import '../core/preferences_view_model.dart';
@@ -11,23 +13,10 @@ import '../settings/view_models/settings_view_model.dart';
 import '../settings/widgets/setting_tiles.dart';
 import '../today/widgets/tide_background.dart';
 
-const _steps = [
-  (
-    title: 'Quanto você quer beber?',
-    text:
-        'Sugerimos 2 litros por dia. Se um profissional de saúde indicou '
-        'outro valor, use o dele.',
-  ),
-  (
-    title: 'Quando posso avisar?',
-    text: 'Os lembretes chegam dentro desse horário, todos os dias.',
-  ),
-  (
-    title: 'Posso mandar avisos?',
-    text:
-        'É assim que os lembretes e o resumo do dia chegam até você. Dá '
-        'para registrar a água direto no aviso, sem abrir o app.',
-  ),
+List<({String title, String text})> _stepsIn(AppLocalizations l10n) => [
+  (title: l10n.welcomeGoal, text: l10n.welcomeGoalText(l10n.twoLiters)),
+  (title: l10n.welcomeTime, text: l10n.welcomeTimeText),
+  (title: l10n.welcomeNotices, text: l10n.welcomeNoticesText),
 ];
 
 /// Shown once, before anything else. The water rises with every step.
@@ -41,10 +30,13 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   var _step = 0;
 
-  bool get _last => _step == _steps.length - 1;
+  static const _stepCount = 3;
+
+  bool get _last => _step == _stepCount - 1;
 
   Future<void> _finish({required bool askPermission}) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     if (askPermission) {
       await ref.read(notificationServiceProvider).requestNotifications();
       ref.invalidate(permissionStateProvider);
@@ -53,7 +45,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final saved = await ref
         .read(preferencesProvider.notifier)
         .save(preferences.copyWith(welcomeDone: true));
-    if (!saved) showMessage(messenger, saveFailed);
+    if (!saved) showMessage(messenger, l10n.saveFailed);
   }
 
   @override
@@ -61,7 +53,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final text = Theme.of(context).textTheme;
     final settings =
         ref.watch(settingsViewModelProvider).value ?? const ReminderSettings();
-    final step = _steps[_step];
+    final step = _stepsIn(context.l10n)[_step];
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -109,13 +101,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         minimumSize: const Size.fromHeight(52),
                       ),
                       onPressed: onPressed,
-                      child: Text(_last ? 'Permitir avisos' : 'Continuar'),
+                      child: Text(
+                        _last
+                            ? context.l10n.allowNotices
+                            : context.l10n.continueButton,
+                      ),
                     ),
                   ),
                   if (_last)
                     TextButton(
                       onPressed: () => _finish(askPermission: false),
-                      child: const Text('Agora não'),
+                      child: Text(context.l10n.notNow),
                     ),
                 ],
               ),

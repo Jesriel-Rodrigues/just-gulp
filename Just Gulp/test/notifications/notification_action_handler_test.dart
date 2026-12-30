@@ -7,6 +7,7 @@ import 'package:just_gulp/notifications/notification_action_handler.dart';
 import '../../testing/fakes/fake_home_widget_service.dart';
 import '../../testing/fakes/fake_notification_service.dart';
 import '../../testing/fakes/fake_repositories.dart';
+import '../../testing/localized_app.dart';
 
 void main() {
   final now = DateTime(2026, 12, 29, 15, 30);
@@ -20,7 +21,7 @@ void main() {
     drinks = FakeDrinkRepository();
     service = FakeNotificationService();
     homeWidget = FakeHomeWidgetService();
-    reminders = ReminderRepository(service);
+    reminders = ReminderRepository(service, ptTexts);
     handler = NotificationActionHandler(
       drinks,
       FakeSettingsRepository(const ReminderSettings(defaultAmountMl: 250)),

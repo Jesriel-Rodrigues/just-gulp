@@ -6,6 +6,8 @@ import 'package:just_gulp/data/services/local_notification_service.dart';
 import 'package:just_gulp/data/services/notification_service.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
+import '../../testing/localized_app.dart';
+
 /// Checks what reaches the plugin's Android code.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -13,7 +15,10 @@ void main() {
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final service = LocalNotificationService(onBackgroundResponse: (_) {});
+  final service = LocalNotificationService(
+    ptTexts,
+    onBackgroundResponse: (_) {},
+  );
   final at = DateTime(2030, 1, 2, 16);
   late List<MethodCall> calls;
 

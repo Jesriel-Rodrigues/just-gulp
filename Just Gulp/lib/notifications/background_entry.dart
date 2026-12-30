@@ -15,6 +15,7 @@ import '../data/services/health_service.dart';
 import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
 import '../data/services/notification_service.dart';
+import '../l10n/app_texts.dart';
 import 'notification_action_handler.dart';
 
 final _database = DatabaseService();
@@ -34,7 +35,9 @@ Future<void> _handle(String? actionId, int? amountMl) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
+  final texts = AppTexts(const Locale('pt'));
   final notifications = LocalNotificationService(
+    texts,
     onBackgroundResponse: onBackgroundNotificationResponse,
   );
   await notifications.init();
@@ -48,8 +51,8 @@ Future<void> _handle(String? actionId, int? amountMl) async {
   await NotificationActionHandler(
     drinks,
     PrefsSettingsRepository(preferences),
-    ReminderRepository(notifications),
-    const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
+    ReminderRepository(notifications, texts),
+    AndroidHomeWidgetService(texts, onTap: onHomeWidgetTap),
   ).handle(actionId, DateTime.now(), amountMl: amountMl);
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);

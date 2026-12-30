@@ -1,13 +1,7 @@
 import 'dart:math';
 
-import 'volume.dart';
-
 /// How much of the goal was drunk, from 0 to 1.
 double goalProgress(int totalMl, int goalMl) => min(totalMl / goalMl, 1);
-
-String goalLabel(int totalMl, int goalMl) => totalMl >= goalMl
-    ? 'Meta batida!'
-    : 'faltam ${formatVolume(goalMl - totalMl)}';
 
 /// Days in a row on the goal, up to today. While today is below the goal it is
 /// left out, instead of ending the streak.

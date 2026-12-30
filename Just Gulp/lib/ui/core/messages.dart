@@ -15,8 +15,3 @@ void showMessage(
       persist: false,
     ),
   );
-
-const noticesFailed = 'Água registrada, mas os avisos não foram atualizados.';
-const settingNoticesFailed = 'Salvo, mas os avisos não foram atualizados.';
-const saveFailed = 'Não foi possível salvar. Tente de novo.';
-const deleteFailed = 'Não foi possível apagar. Tente de novo.';

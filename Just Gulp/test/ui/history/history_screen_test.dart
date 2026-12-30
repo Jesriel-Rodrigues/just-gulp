@@ -4,6 +4,7 @@ import 'package:just_gulp/ui/core/theme.dart';
 import 'package:just_gulp/ui/history/widgets/history_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/localized_app.dart';
 import '../../../testing/test_environment.dart';
 
 void main() {
@@ -20,7 +21,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: env.overrides,
-        child: MaterialApp(
+        child: LocalizedApp(
           theme: buildTheme(Brightness.light),
           home: const HistoryScreen(),
         ),

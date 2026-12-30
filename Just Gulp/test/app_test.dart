@@ -4,11 +4,11 @@ import 'package:just_gulp/app.dart';
 import 'package:just_gulp/data/services/health_service.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
-import 'package:just_gulp/ui/core/messages.dart';
 import 'package:just_gulp/ui/settings/view_models/settings_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../testing/calm_water.dart';
+import '../testing/localized_app.dart';
 import '../testing/test_environment.dart';
 
 void main() {
@@ -221,7 +221,7 @@ void main() {
     env.shortcuts.onDrink!(200);
     await tester.pumpAndSettle();
 
-    expect(find.text(saveFailed), findsOneWidget);
+    expect(find.text(ptTexts.l10n.saveFailed), findsOneWidget);
   });
 
   testWidgets('icon shortcut follows the default amount', (tester) async {

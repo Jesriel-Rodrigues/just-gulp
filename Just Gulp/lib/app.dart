@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'config/providers.dart';
 import 'domain/models/app_preferences.dart';
-import 'domain/volume.dart';
+import 'l10n/app_localizations.dart';
+import 'l10n/app_texts.dart';
 import 'notifications/reminder_sync.dart';
 import 'routing/router.dart';
 import 'ui/core/messages.dart';
@@ -50,10 +51,11 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
 
   Future<void> _updateShortcut(int? amountMl) async {
     if (amountMl == null) return;
+    final texts = ref.read(textsProvider);
     try {
       await ref
           .read(shortcutServiceProvider)
-          .showDrink(amountMl, 'Bebi ${formatVolume(amountMl)}');
+          .showDrink(amountMl, texts.l10n.drank(texts.volume(amountMl)));
     } catch (error, stack) {
       reportFailure(error, stack);
     }
@@ -67,14 +69,15 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
       }
     }
 
+    final texts = ref.read(textsProvider);
     final result = await ref
         .read(todayViewModelProvider.notifier)
         .add(
           amountMl,
-          onSaved: () => show('${formatVolume(amountMl)} registrados'),
+          onSaved: () => show(texts.l10n.logged(texts.volume(amountMl))),
         );
-    if (result == ChangeResult.noticesFailed) show(noticesFailed);
-    if (result == ChangeResult.failed) show(saveFailed);
+    if (result == ChangeResult.noticesFailed) show(texts.l10n.noticesFailed);
+    if (result == ChangeResult.failed) show(texts.l10n.saveFailed);
   }
 
   Future<void> _start() async {
@@ -111,9 +114,11 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
       AppTheme.dark => ThemeMode.dark,
       AppTheme.system || null => ThemeMode.system,
     },
-    locale: const Locale('pt', 'BR'),
-    supportedLocales: const [Locale('pt', 'BR')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppTextsDelegate(),
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     routerConfig: _router,
   );
 }
