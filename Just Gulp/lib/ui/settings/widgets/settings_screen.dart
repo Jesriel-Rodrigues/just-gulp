@@ -5,6 +5,7 @@ import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
+import '../../core/messages.dart';
 import '../../core/preferences_view_model.dart';
 import '../../core/time_format.dart';
 import '../view_models/settings_view_model.dart';
@@ -51,17 +52,12 @@ class _SettingsList extends ConsumerWidget {
       if (minutes == null) return;
       final next = apply(minutes);
       if (!await viewModel.updateSettings(next)) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                next.startMinutes >= next.endMinutes
-                    ? 'O início precisa ser antes do fim'
-                    : 'O resumo precisa ser depois do início',
-              ),
-            ),
-          );
+        showMessage(
+          messenger,
+          next.startMinutes >= next.endMinutes
+              ? 'O início precisa ser antes do fim'
+              : 'O resumo precisa ser depois do início',
+        );
       }
     }
 

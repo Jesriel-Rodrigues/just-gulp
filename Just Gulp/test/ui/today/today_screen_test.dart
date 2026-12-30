@@ -138,6 +138,32 @@ void main() {
     expect(env.drinks.entries, isEmpty);
   });
 
+  testWidgets('a deleted entry can be brought back', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    expect(find.text('500 ml apagados'), findsOneWidget);
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect(total('500 ml'), findsOneWidget);
+    expect(env.drinks.entries.single.createdAt, env.now);
+  });
+
+  testWidgets('the undo message goes away by itself', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desfazer'), findsNothing);
+  });
+
   testWidgets('fits a small screen with large text', (tester) async {
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;

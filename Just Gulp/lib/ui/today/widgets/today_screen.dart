@@ -7,6 +7,7 @@ import '../../../domain/models/drink_entry.dart';
 import '../../../domain/volume.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/confirm_amount_dialog.dart';
+import '../../core/messages.dart';
 import '../../core/permission_banner.dart';
 import '../../core/pressable.dart';
 import '../../core/time_format.dart';
@@ -82,9 +83,26 @@ class _TodayContent extends ConsumerWidget {
     if (amount != null) await viewModel.add(amount);
   }
 
+  Future<void> _delete(
+    BuildContext context,
+    WidgetRef ref,
+    DrinkEntry entry,
+  ) async {
+    final viewModel = ref.read(todayViewModelProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context);
+    await viewModel.delete(entry.id);
+    showMessage(
+      messenger,
+      '${formatVolume(entry.amountMl)} apagados',
+      action: SnackBarAction(
+        label: 'Desfazer',
+        onPressed: () => viewModel.restore(entry),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final viewModel = ref.read(todayViewModelProvider.notifier);
     final theme = Theme.of(context);
     final goalMl = this.goalMl;
     return ListView(
@@ -153,7 +171,10 @@ class _TodayContent extends ConsumerWidget {
             child: Column(
               children: [
                 for (final entry in today.entries)
-                  _EntryTile(entry, onDelete: () => viewModel.delete(entry.id)),
+                  _EntryTile(
+                    entry,
+                    onDelete: () => _delete(context, ref, entry),
+                  ),
               ],
             ),
           ),

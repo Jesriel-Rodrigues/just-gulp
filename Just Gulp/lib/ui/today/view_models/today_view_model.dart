@@ -40,6 +40,15 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
     await ref.read(reminderSyncProvider).updateTodaySummary();
   }
 
+  /// Saves a deleted entry again, at the time it was drunk.
+  Future<void> restore(DrinkEntry entry) async {
+    await ref
+        .read(drinkRepositoryProvider)
+        .add(entry.amountMl, entry.createdAt);
+    await refresh();
+    await ref.read(reminderSyncProvider).updateTodaySummary();
+  }
+
   Future<void> refresh() async {
     final next = await _load();
     if (ref.mounted) state = AsyncData(next);

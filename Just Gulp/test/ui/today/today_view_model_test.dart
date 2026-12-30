@@ -49,6 +49,19 @@ void main() {
     expect(todaySummary(), 'Nenhum registro de água hoje.');
   });
 
+  test('restore brings the entry back at its own time', () async {
+    await viewModel().add(300);
+    final entry = state().entries.single;
+    env.now = env.now.add(const Duration(minutes: 1));
+    await viewModel().delete(entry.id);
+
+    await viewModel().restore(entry);
+
+    expect(state().entries.single.amountMl, 300);
+    expect(state().entries.single.createdAt, entry.createdAt);
+    expect(todaySummary(), 'Você bebeu 300 ml hoje.');
+  });
+
   test('message on drinks port refreshes', () async {
     await env.drinks.add(200, env.now);
     expect(state().totalMl, 0);
