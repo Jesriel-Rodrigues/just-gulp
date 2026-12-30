@@ -34,6 +34,7 @@ void main() {
     const preferences = AppPreferences(
       theme: AppTheme.dark,
       quickAmounts: [150, 750],
+      welcomeDone: true,
     );
 
     await repository.save(preferences);

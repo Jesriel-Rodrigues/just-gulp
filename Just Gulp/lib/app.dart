@@ -40,7 +40,10 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
   Future<void> _start() async {
     final notifications = ref.read(notificationServiceProvider);
     await ref.read(reminderSyncProvider).syncAll();
-    if (!await notifications.notificationsAllowed()) {
+    // On the first opening, the welcome steps explain it before asking.
+    final preferences = await ref.read(preferencesRepositoryProvider).load();
+    if (preferences.welcomeDone &&
+        !await notifications.notificationsAllowed()) {
       await notifications.requestNotifications();
       if (mounted) ref.invalidate(permissionStateProvider);
     }

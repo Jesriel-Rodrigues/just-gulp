@@ -75,7 +75,10 @@ void main() {
   });
 
   testWidgets('uses the chosen quick amounts', (tester) async {
-    env.preferences.preferences = const AppPreferences(quickAmounts: [150]);
+    env.preferences.preferences = const AppPreferences(
+      welcomeDone: true,
+      quickAmounts: [150],
+    );
     await pumpScreen(tester);
 
     expect(find.widgetWithText(FilledButton, '150 ml'), findsOneWidget);

@@ -71,7 +71,7 @@ class FakeSettingsRepository implements SettingsRepository {
 }
 
 class FakePreferencesRepository implements PreferencesRepository {
-  AppPreferences preferences = const AppPreferences();
+  AppPreferences preferences = const AppPreferences(welcomeDone: true);
   bool failing = false;
 
   @override

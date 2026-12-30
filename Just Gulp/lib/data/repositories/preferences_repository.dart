@@ -16,6 +16,7 @@ class PrefsPreferencesRepository implements PreferencesRepository {
 
   static const _theme = 'theme';
   static const _quickAmounts = 'quickAmounts';
+  static const _welcomeDone = 'welcomeDone';
 
   @override
   Future<AppPreferences> load() async {
@@ -31,12 +32,14 @@ class PrefsPreferencesRepository implements PreferencesRepository {
           AppTheme.values.asNameMap()[await _prefs.getString(_theme)] ??
           defaults.theme,
       quickAmounts: amounts.isEmpty ? defaults.quickAmounts : amounts,
+      welcomeDone: await _prefs.getBool(_welcomeDone) ?? defaults.welcomeDone,
     );
   }
 
   @override
   Future<void> save(AppPreferences preferences) async {
     await _prefs.setString(_theme, preferences.theme.name);
+    await _prefs.setBool(_welcomeDone, preferences.welcomeDone);
     await _prefs.setStringList(_quickAmounts, [
       for (final amount in preferences.quickAmounts) '$amount',
     ]);

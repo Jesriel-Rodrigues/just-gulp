@@ -14,5 +14,8 @@ abstract class AppPreferences with _$AppPreferences {
 
     /// Amounts of the buttons on the today screen, from small to large.
     @Default([200, 300, 500]) List<int> quickAmounts,
+
+    /// Whether the first steps were already shown.
+    @Default(false) bool welcomeDone,
   }) = _AppPreferences;
 }
