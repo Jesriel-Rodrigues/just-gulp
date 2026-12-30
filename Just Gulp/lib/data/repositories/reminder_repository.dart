@@ -1,3 +1,4 @@
+import '../../domain/date_format.dart';
 import '../../domain/models/reminder_settings.dart';
 import '../../domain/reminder_phrases.dart';
 import '../../domain/reminder_schedule.dart';
@@ -75,7 +76,11 @@ class ReminderRepository {
     await updateTodaySummary(settings, todayTotalMl, now);
     for (var day = 1; day < summaryDays; day++) {
       await _service.schedule(
-        _summary(atMinutes(now, settings.summaryMinutes, addDays: day), 0),
+        _summary(
+          atMinutes(now, settings.summaryMinutes, addDays: day),
+          0,
+          settings,
+        ),
       );
     }
   }
@@ -86,7 +91,8 @@ class ReminderRepository {
     DateTime now,
   ) async {
     final at = atMinutes(now, settings.summaryMinutes);
-    if (at.isAfter(now)) await _service.schedule(_summary(at, todayTotalMl));
+    if (at.isAfter(now))
+      await _service.schedule(_summary(at, todayTotalMl, settings));
   }
 
   Future<void> cancelTodaySummary(DateTime now) =>
@@ -121,12 +127,22 @@ class ReminderRepository {
     expiresAfter: Duration(minutes: settings.intervalMinutes),
   );
 
-  ScheduledNotice _summary(DateTime at, int totalMl) => ScheduledNotice(
+  /// Names the day, as Android delivers it late when the phone was off.
+  ScheduledNotice _summary(
+    DateTime at,
+    int totalMl,
+    ReminderSettings settings,
+  ) => ScheduledNotice(
     id: summaryId(at),
-    title: 'Resumo do dia',
-    body: totalMl == 0
-        ? 'Nenhum registro de água hoje.'
-        : 'Você bebeu ${formatVolume(totalMl)} hoje.',
+    title: 'Resumo de ${formatDay(at)}',
+    body: switch (totalMl) {
+      0 => 'Nenhum registro de água.',
+      _ when totalMl >= settings.dailyGoalMl =>
+        'Meta batida! Você bebeu ${formatVolume(totalMl)}.',
+      _ =>
+        'Você bebeu ${formatVolume(totalMl)} '
+            'de ${formatVolume(settings.dailyGoalMl)}.',
+    },
     at: at,
   );
 }

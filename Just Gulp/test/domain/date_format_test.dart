@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:just_gulp/ui/core/date_format.dart';
+import 'package:just_gulp/domain/date_format.dart';
 
 void main() {
   test('dates in Portuguese', () {

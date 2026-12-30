@@ -32,7 +32,10 @@ void main() {
     await handler.handle(drinkActionId, now, amountMl: 200);
 
     expect(await drinks.totalOn(now), 700);
-    expect(service.scheduled[summaryId(now)]!.body, 'Você bebeu 700 ml hoje.');
+    expect(
+      service.scheduled[summaryId(now)]!.body,
+      'Você bebeu 700 ml de 2 L.',
+    );
     expect(service.scheduled.containsKey(snoozeId), isFalse);
   });
 

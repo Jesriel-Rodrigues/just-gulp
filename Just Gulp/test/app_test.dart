@@ -82,7 +82,7 @@ void main() {
       expect(env.notifications.scheduled.length, 15 + 7);
       expect(
         env.notifications.scheduled[summaryId(env.now)]!.body,
-        'Você bebeu 300 ml hoje.',
+        'Você bebeu 300 ml de 2 L.',
       );
       expect(
         find.descendant(

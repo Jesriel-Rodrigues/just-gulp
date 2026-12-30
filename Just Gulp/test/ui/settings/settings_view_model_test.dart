@@ -36,7 +36,7 @@ void main() {
     expect(reminderCount(), 8);
     final summary = env.notifications.scheduled[summaryId(env.now)]!;
     expect(summary.at, DateTime(2026, 12, 29, 22));
-    expect(summary.body, 'Você bebeu 700 ml hoje.');
+    expect(summary.body, 'Você bebeu 700 ml de 2 L.');
   });
 
   test('invalid change keeps old value', () async {

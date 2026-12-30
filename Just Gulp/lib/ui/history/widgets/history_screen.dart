@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/history.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../domain/volume.dart';
-import '../../core/date_format.dart';
+import '../../../domain/date_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/history_view_model.dart';
 import 'history_chart.dart';

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/history.dart';
 import '../../../domain/volume.dart';
-import '../../core/date_format.dart';
+import '../../../domain/date_format.dart';
 import '../../core/theme.dart';
 
 const _plotHeight = 180.0;

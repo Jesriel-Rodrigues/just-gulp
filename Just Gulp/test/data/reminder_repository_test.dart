@@ -144,17 +144,27 @@ void main() {
         ..sort((a, b) => a.at.compareTo(b.at));
       expect(notices.length, 7);
       expect(notices.first.at, DateTime(2026, 12, 29, 21));
-      expect(notices.first.title, 'Resumo do dia');
-      expect(notices.first.body, 'Você bebeu 1,4 L hoje.');
+      expect(notices.first.title, 'Resumo de ter., 29/12');
+      expect(notices.last.title, 'Resumo de seg., 4/1');
+      expect(notices.first.body, 'Você bebeu 1,4 L de 2 L.');
       expect(notices.first.drinkAmountMl, isNull);
       expect(notices.first.expiresAfter, isNull);
       expect(notices.last.at, DateTime(2027, 1, 4, 21));
       expect(
         notices.skip(1).map((notice) => notice.body),
-        everyElement('Nenhum registro de água hoje.'),
+        everyElement('Nenhum registro de água.'),
       );
     },
   );
+
+  test('summary celebrates a goal that was met', () async {
+    await repository.syncSummaries(settings, 2100, now);
+
+    expect(
+      service.scheduled[summaryId(now)]!.body,
+      'Meta batida! Você bebeu 2,1 L.',
+    );
+  });
 
   test('updateTodaySummary replaces only today', () async {
     await repository.syncSummaries(settings, 0, now);
@@ -163,7 +173,7 @@ void main() {
     await repository.updateTodaySummary(settings, 300, now);
 
     final today = summaryId(now);
-    expect(service.scheduled[today]!.body, 'Você bebeu 300 ml hoje.');
+    expect(service.scheduled[today]!.body, 'Você bebeu 300 ml de 2 L.');
     expect(service.scheduled.length, 7);
     for (final id in before.keys.where((id) => id != today)) {
       expect(service.scheduled[id], same(before[id]));

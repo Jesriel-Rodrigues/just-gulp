@@ -35,7 +35,7 @@ void main() {
 
     expect(state().totalMl, 800);
     expect(state().entries.map((entry) => entry.amountMl), [500, 300]);
-    expect(todaySummary(), 'Você bebeu 800 ml hoje.');
+    expect(todaySummary(), 'Você bebeu 800 ml de 2 L.');
     expect(env.notifications.scheduled.containsKey(snoozeId), isFalse);
   });
 
@@ -49,7 +49,7 @@ void main() {
       await viewModel().add(300, at: DateTime(2026, 12, 28, 23));
 
       expect(state().totalMl, 0);
-      expect(todaySummary(), 'Nenhum registro de água hoje.');
+      expect(todaySummary(), 'Nenhum registro de água.');
       expect(env.notifications.scheduled.containsKey(snoozeId), isTrue);
     },
   );
@@ -90,7 +90,7 @@ void main() {
 
     expect(state().totalMl, 0);
     expect(state().entries, isEmpty);
-    expect(todaySummary(), 'Nenhum registro de água hoje.');
+    expect(todaySummary(), 'Nenhum registro de água.');
   });
 
   test('restore brings the entry back at its own time', () async {
@@ -103,7 +103,7 @@ void main() {
 
     expect(state().entries.single.amountMl, 300);
     expect(state().entries.single.createdAt, entry.createdAt);
-    expect(todaySummary(), 'Você bebeu 300 ml hoje.');
+    expect(todaySummary(), 'Você bebeu 300 ml de 2 L.');
   });
 
   test('message on drinks port refreshes', () async {
@@ -115,7 +115,7 @@ void main() {
 
     expect(state().totalMl, 200);
     // A sync running at the same time may have used the old total.
-    expect(todaySummary(), 'Você bebeu 200 ml hoje.');
+    expect(todaySummary(), 'Você bebeu 200 ml de 2 L.');
   });
 
   test('refresh after midnight shows 0 ml', () async {
