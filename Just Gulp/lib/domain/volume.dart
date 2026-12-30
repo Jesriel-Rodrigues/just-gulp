@@ -52,7 +52,7 @@ String formatFluidOunces(int ml, String decimalSeparator) {
 
 final _mlPattern = RegExp(r'^\d{1,4}$');
 final _litersPattern = RegExp(r'^(\d{1,4})(?:[.,](\d{1,3}))?$');
-final _fluidOuncesPattern = RegExp(r'^(\d{1,3})(?:[.,](\d))?$');
+final _fluidOuncesPattern = RegExp(r'^(\d{1,3})(?:[.,](\d{1,3}))?$');
 
 /// Reads a typed amount, or returns null when it is not between 1 ml and 5 L.
 int? parseAmountMl(String text, VolumeUnit unit) {
@@ -71,7 +71,9 @@ int? parseAmountMl(String text, VolumeUnit unit) {
     case VolumeUnit.fluidOunces:
       final match = _fluidOuncesPattern.firstMatch(value);
       if (match == null) return null;
-      ml = int.parse('${match[1]}${match[2] ?? 0}') * _mlPerTenth;
+      // Rounded to one decimal, which is how it will be shown.
+      final tenths = double.parse('${match[1]}.${match[2] ?? 0}') * 10;
+      ml = tenths.round() * _mlPerTenth;
   }
   return isValidAmount(ml) ? ml : null;
 }

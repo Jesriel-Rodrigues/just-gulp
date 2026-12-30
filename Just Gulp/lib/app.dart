@@ -111,6 +111,9 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
   }
 
   Future<void> _start() async {
+    // First in the queue, as it prepares the notices for the other changes. It
+    // waits for the language by itself.
+    final synced = ref.read(reminderSyncProvider).syncAll()..ignore();
     unawaited(ref.read(shortcutServiceProvider).init(_addFromShortcut));
     unawaited(ref.read(homeWidgetServiceProvider).init());
     final notifications = ref.read(notificationServiceProvider);
@@ -124,7 +127,7 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
         (_, _) => unawaited(_updateShortcut()),
         fireImmediately: true,
       );
-    await ref.read(reminderSyncProvider).syncAll();
+    await synced;
     // On the first opening, the welcome steps explain it before asking.
     if (preferences.welcomeDone &&
         !await notifications.notificationsAllowed()) {

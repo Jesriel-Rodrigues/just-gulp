@@ -54,6 +54,15 @@ void main() {
       expect(format(1), '0.1 fl oz');
     });
 
+    test('can be typed with more decimals, which are rounded', () {
+      expect(parse('8.33'), parse('8.3'));
+      expect(parse('16,91'), parse('16.9'));
+      expect(parse('7.96'), parse('8'));
+      expect(parse('166.67'), isNull);
+      expect(parse('0.04'), isNull);
+      expect(parse('8.'), isNull);
+    });
+
     test('add up to the goal without leftovers', () {
       expect(8 * parse('8')!, parse('64'));
       expect(4 * parse('16')!, parse('64'));
@@ -68,7 +77,7 @@ void main() {
     });
 
     test('are rejected when invalid', () {
-      for (final text in ['', 'abc', '0', '0.0', '-1', '167', '8.33', '8.']) {
+      for (final text in ['', 'abc', '0', '0.0', '-1', '167', '8.']) {
         expect(parse(text), isNull, reason: text);
       }
     });

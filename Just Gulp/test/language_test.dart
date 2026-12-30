@@ -574,5 +574,28 @@ void main() {
         expect((await preferences.load()).quickAmounts, [200, 250]);
       },
     );
+
+    testWidgets('a shortcut that opens the app does not outrun the notices', (
+      tester,
+    ) async {
+      env.notifications.needsInit = true;
+      env.shortcuts.opensWith = 200;
+      final slow = storage.slow = Completer<void>();
+      await pumpApp(tester);
+      expect(env.drinks.entries, hasLength(1));
+
+      slow.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('200 ml registrados'), findsOneWidget);
+      expect(
+        find.text('Água registrada, mas os avisos não foram atualizados.'),
+        findsNothing,
+      );
+      expect(
+        env.notifications.scheduled[summaryId(env.now)]!.body,
+        contains('200 ml'),
+      );
+    });
   });
 }
