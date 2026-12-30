@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
@@ -14,7 +15,8 @@ base class FakeStorage extends InMemorySharedPreferencesAsync {
 
   @override
   Future<String?> getString(String key, SharedPreferencesOptions options) {
-    if (failingReads) throw StateError('corrupted file');
+    // What Android sends. Riverpod would retry it, unlike an Error.
+    if (failingReads) throw PlatformException(code: 'corrupted');
     return super.getString(key, options);
   }
 
