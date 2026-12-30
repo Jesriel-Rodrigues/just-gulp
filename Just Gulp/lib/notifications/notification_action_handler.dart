@@ -35,9 +35,11 @@ class NotificationActionHandler {
         final today = await _drinks.entriesOn(now);
         final total = totalOf(today);
         await showOnHomeWidget(_homeWidget, settings, total, now);
+        await _reminders.updateTodaySummary(settings, total, now);
         await _reminders.syncReminders(
           settings,
           now,
+          onlyChanges: true,
           quietUntil: quietUntil(
             settings,
             now,
@@ -45,7 +47,6 @@ class NotificationActionHandler {
             lastDrinkAt: today.firstOrNull?.createdAt,
           ),
         );
-        await _reminders.updateTodaySummary(settings, total, now);
       case snoozeActionId:
         await _reminders.snooze(await _settings.load(), now);
     }

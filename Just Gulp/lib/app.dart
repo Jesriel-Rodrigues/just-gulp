@@ -61,16 +61,20 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
 
   Future<void> _addFromShortcut(int amountMl) async {
     _router.go('/');
+    void show(String text) {
+      if (_messenger.currentState case final messenger?) {
+        showMessage(messenger, text);
+      }
+    }
+
     final result = await ref
         .read(todayViewModelProvider.notifier)
-        .add(amountMl);
-    final messenger = _messenger.currentState;
-    if (messenger == null) return;
-    showMessage(messenger, switch (result) {
-      ChangeResult.done => '${formatVolume(amountMl)} registrados',
-      ChangeResult.noticesFailed => noticesFailed,
-      ChangeResult.failed => saveFailed,
-    });
+        .add(
+          amountMl,
+          onSaved: () => show('${formatVolume(amountMl)} registrados'),
+        );
+    if (result == ChangeResult.noticesFailed) show(noticesFailed);
+    if (result == ChangeResult.failed) show(saveFailed);
   }
 
   Future<void> _start() async {

@@ -23,4 +23,4 @@ Melhorias que ficaram para depois da rodada de 30/12/2026.
 
 - **Testes automáticos no GitHub** (pequena): cada envio roda os testes e mostra se algo quebrou.
 - **Chave de assinatura** (pequena): a versão final ainda usa a chave de testes. Você precisa criar a senha e guardar a chave, porque perdê-la complica as atualizações na loja.
-- **Página da loja e privacidade** (média): textos, imagens e política de privacidade. Precisa da sua conta de desenvolvedor.
+- **Página da loja e privacidade** (média): textos, imagens e política de privacidade. Precisa da sua conta de desenvolvedor. Por causa do Health Connect, o Play Console também pede uma declaração sobre os dados de saúde.

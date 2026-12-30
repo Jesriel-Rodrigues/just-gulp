@@ -126,11 +126,7 @@ class _TodayContent extends ConsumerWidget {
   ) async {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    if (await viewModel.delete(entry) == ChangeResult.failed) {
-      showMessage(messenger, deleteFailed);
-      return;
-    }
-    showMessage(
+    void offerUndo() => showMessage(
       messenger,
       '${formatVolume(entry.amountMl)} apagados',
       action: SnackBarAction(
@@ -142,6 +138,10 @@ class _TodayContent extends ConsumerWidget {
         },
       ),
     );
+    if (await viewModel.delete(entry, onSaved: offerUndo) ==
+        ChangeResult.failed) {
+      showMessage(messenger, deleteFailed);
+    }
   }
 
   @override

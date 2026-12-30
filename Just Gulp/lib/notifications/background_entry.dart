@@ -14,6 +14,7 @@ import '../data/services/database_service.dart';
 import '../data/services/health_service.dart';
 import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
+import '../data/services/notification_service.dart';
 import 'notification_action_handler.dart';
 
 final _database = DatabaseService();
@@ -22,7 +23,7 @@ final _database = DatabaseService();
 /// app closed.
 @pragma('vm:entry-point')
 void onBackgroundNotificationResponse(NotificationResponse response) =>
-    unawaited(_handle(response.actionId, int.tryParse(response.payload ?? '')));
+    unawaited(_handle(response.actionId, drinkAmountOf(response.payload)));
 
 /// Runs in its own isolate when the button on the home widget is tapped.
 @pragma('vm:entry-point')

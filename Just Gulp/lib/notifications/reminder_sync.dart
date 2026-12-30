@@ -74,7 +74,6 @@ class ReminderSync {
     await _showOnHomeWidget();
     final now = _ref.read(clockProvider)();
     final settings = await _ref.read(settingsRepositoryProvider).load();
-    await _syncReminders(settings, now);
     await _ref
         .read(reminderRepositoryProvider)
         .updateTodaySummary(
@@ -82,15 +81,21 @@ class ReminderSync {
           await _ref.read(drinkRepositoryProvider).totalOn(now),
           now,
         );
+    await _syncReminders(settings, now, onlyChanges: true);
   }
 
-  Future<void> _syncReminders(ReminderSettings settings, DateTime now) async {
+  Future<void> _syncReminders(
+    ReminderSettings settings,
+    DateTime now, {
+    bool onlyChanges = false,
+  }) async {
     final today = await _ref.read(drinkRepositoryProvider).entriesOn(now);
     await _ref
         .read(reminderRepositoryProvider)
         .syncReminders(
           settings,
           now,
+          onlyChanges: onlyChanges,
           quietUntil: quietUntil(
             settings,
             now,

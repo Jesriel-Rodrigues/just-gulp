@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
@@ -247,6 +249,19 @@ void main() {
 
     expect(total('500 ml'), findsOneWidget);
     expect(env.drinks.entries.single.createdAt, env.now);
+  });
+
+  testWidgets('the undo message does not wait for the notices', (tester) async {
+    await env.drinks.add(500, env.now);
+    await pumpScreen(tester);
+    final slow = env.notifications.slow = Completer();
+
+    await tester.tap(find.byTooltip('Apagar registro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desfazer'), findsOneWidget);
+
+    slow.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('the undo message goes away by itself', (tester) async {

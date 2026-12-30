@@ -166,6 +166,55 @@ void main() {
     );
   });
 
+  test(
+    'onlyChanges leaves alone the reminders that are already right',
+    () async {
+      await repository.syncReminders(settings, now);
+      service.scheduleCalls.clear();
+
+      await repository.syncReminders(settings, now, onlyChanges: true);
+      expect(service.scheduleCalls, isEmpty);
+
+      await repository.syncReminders(
+        settings,
+        now,
+        quietUntil: now.add(const Duration(minutes: 31)),
+        onlyChanges: true,
+      );
+      expect(service.scheduleCalls, hasLength(laterDays));
+
+      service.scheduleCalls.clear();
+      await repository.syncReminders(
+        settings.copyWith(defaultAmountMl: 350),
+        now,
+        onlyChanges: true,
+      );
+      expect(service.scheduleCalls, hasLength(reminderTimes(settings).length));
+    },
+  );
+
+  test('without onlyChanges every reminder is scheduled again', () async {
+    await repository.syncReminders(settings, now);
+    service.scheduleCalls.clear();
+
+    await repository.syncReminders(settings, now);
+
+    expect(service.scheduleCalls, hasLength(reminderTimes(settings).length));
+  });
+
+  test('payload carries the amount and accepts the old format', () {
+    final notice = ScheduledNotice(
+      id: 1,
+      title: 'a',
+      body: 'b',
+      at: now,
+      drinkAmountMl: 350,
+    );
+    expect(drinkAmountOf(notice.payload), 350);
+    expect(drinkAmountOf('200'), 200);
+    expect(drinkAmountOf(null), isNull);
+  });
+
   test('updateTodaySummary replaces only today', () async {
     await repository.syncSummaries(settings, 0, now);
     final before = Map.of(service.scheduled);

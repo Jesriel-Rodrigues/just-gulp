@@ -14,16 +14,23 @@ class ReminderRepository {
 
   /// Schedules the daily reminders. The ones still to come today and before
   /// [quietUntil] are skipped.
+  ///
+  /// [onlyChanges] trusts the notices that look right already, which is much
+  /// faster. Some phones drop alarms without telling, so opening the app has to
+  /// schedule everything again.
   Future<void> syncReminders(
     ReminderSettings settings,
     DateTime now, {
     DateTime? quietUntil,
+    bool onlyChanges = false,
   }) async {
     final times = settings.enabled ? reminderTimes(settings) : const <int>[];
+    final scheduled = await _service.scheduledPayloads();
     final used = <int>{};
-    Future<void> schedule(ScheduledNotice notice) {
+    Future<void> schedule(ScheduledNotice notice) async {
       used.add(notice.id);
-      return _service.schedule(notice);
+      if (onlyChanges && scheduled[notice.id] == notice.payload) return;
+      await _service.schedule(notice);
     }
 
     for (final (index, minutes) in times.indexed) {
@@ -60,7 +67,7 @@ class ReminderRepository {
       }
     }
     // Ids still in use are not cancelled: that would dismiss a visible notice.
-    for (final id in await _service.scheduledIds()) {
+    for (final id in scheduled.keys) {
       if (isReminderId(id) && !used.contains(id)) {
         await _service.cancel(id);
       }

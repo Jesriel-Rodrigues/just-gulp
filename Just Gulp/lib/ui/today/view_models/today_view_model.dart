@@ -42,17 +42,24 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
   ReminderSync get _sync => ref.read(reminderSyncProvider);
 
   /// Saves a drink at [at], or now when it is not given.
-  Future<ChangeResult> add(int amountMl, {DateTime? at}) {
+  ///
+  /// [onSaved] runs before the notices are updated, which can take seconds.
+  Future<ChangeResult> add(
+    int amountMl, {
+    DateTime? at,
+    void Function()? onSaved,
+  }) {
     final now = ref.read(clockProvider)();
     final time = at ?? now;
     return _change(
       () => _drinks.add(amountMl, time),
       dateOnly(time) == dateOnly(now) ? _sync.drinkAdded : _sync.drinksChanged,
+      onSaved,
     );
   }
 
-  Future<ChangeResult> delete(DrinkEntry entry) =>
-      _change(() => _drinks.delete(entry), _sync.drinksChanged);
+  Future<ChangeResult> delete(DrinkEntry entry, {void Function()? onSaved}) =>
+      _change(() => _drinks.delete(entry), _sync.drinksChanged, onSaved);
 
   /// Saves a deleted entry again, at the time it was drunk.
   Future<ChangeResult> restore(DrinkEntry entry) => _change(
@@ -62,11 +69,13 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
 
   Future<ChangeResult> _change(
     Future<void> Function() change,
-    Future<void> Function() updateNotices,
-  ) async {
+    Future<void> Function() updateNotices, [
+    void Function()? onSaved,
+  ]) async {
     try {
       await change();
       await refresh();
+      onSaved?.call();
     } catch (error, stack) {
       reportFailure(error, stack);
       return ChangeResult.failed;
