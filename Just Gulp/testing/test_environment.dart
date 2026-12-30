@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:just_gulp/config/providers.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 
+import 'fakes/fake_health_service.dart';
 import 'fakes/fake_home_widget_service.dart';
 import 'fakes/fake_notification_service.dart';
 import 'fakes/fake_repositories.dart';
@@ -18,6 +19,7 @@ class TestEnvironment {
   final preferences = FakePreferencesRepository();
   final notifications = FakeNotificationService();
   final shortcuts = FakeShortcutService();
+  final health = FakeHealthService();
   final homeWidget = FakeHomeWidgetService();
 
   List<Override> get overrides => [
@@ -27,6 +29,7 @@ class TestEnvironment {
     preferencesRepositoryProvider.overrideWithValue(preferences),
     notificationServiceProvider.overrideWithValue(notifications),
     shortcutServiceProvider.overrideWithValue(shortcuts),
+    healthServiceProvider.overrideWithValue(health),
     homeWidgetServiceProvider.overrideWithValue(homeWidget),
   ];
 }

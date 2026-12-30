@@ -35,6 +35,7 @@ void main() {
       theme: AppTheme.dark,
       quickAmounts: [150, 750],
       welcomeDone: true,
+      healthConnect: true,
     );
 
     await repository.save(preferences);

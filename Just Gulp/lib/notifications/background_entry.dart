@@ -6,9 +6,12 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/drink_repository.dart';
+import '../data/repositories/health_drink_repository.dart';
+import '../data/repositories/preferences_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/database_service.dart';
+import '../data/services/health_service.dart';
 import '../data/services/home_widget_service.dart';
 import '../data/services/local_notification_service.dart';
 import 'notification_action_handler.dart';
@@ -34,10 +37,15 @@ Future<void> _handle(String? actionId, int? amountMl) async {
     onBackgroundResponse: onBackgroundNotificationResponse,
   );
   await notifications.init();
+  final preferences = SharedPreferencesAsync();
 
   await NotificationActionHandler(
-    SqliteDrinkRepository(_database),
-    PrefsSettingsRepository(SharedPreferencesAsync()),
+    HealthDrinkRepository(
+      SqliteDrinkRepository(_database),
+      PrefsPreferencesRepository(preferences),
+      HealthConnectService(),
+    ),
+    PrefsSettingsRepository(preferences),
     ReminderRepository(notifications),
     const AndroidHomeWidgetService(onTap: onHomeWidgetTap),
   ).handle(actionId, DateTime.now(), amountMl: amountMl);

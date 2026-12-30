@@ -126,7 +126,7 @@ class _TodayContent extends ConsumerWidget {
   ) async {
     final viewModel = ref.read(todayViewModelProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    if (await viewModel.delete(entry.id) == ChangeResult.failed) {
+    if (await viewModel.delete(entry) == ChangeResult.failed) {
       showMessage(messenger, deleteFailed);
       return;
     }

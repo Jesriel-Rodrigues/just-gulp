@@ -17,5 +17,8 @@ abstract class AppPreferences with _$AppPreferences {
 
     /// Whether the first steps were already shown.
     @Default(false) bool welcomeDone,
+
+    /// Whether drinks are also sent to Health Connect.
+    @Default(false) bool healthConnect,
   }) = _AppPreferences;
 }

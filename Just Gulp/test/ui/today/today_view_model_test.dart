@@ -64,7 +64,7 @@ void main() {
     await viewModel().add(1500);
     expect(hasMoreToday(), isFalse);
 
-    await viewModel().delete(state().entries.first.id);
+    await viewModel().delete(state().entries.first);
     expect(hasMoreToday(), isTrue);
   });
 
@@ -79,14 +79,14 @@ void main() {
     await viewModel().add(300);
     expect(hoursToday(), [17, 18, 19, 20, 21, 22]);
 
-    await viewModel().delete(state().entries.single.id);
+    await viewModel().delete(state().entries.single);
     expect(hoursToday().first, 16);
   });
 
   test('delete updates total and summary', () async {
     await viewModel().add(300);
 
-    await viewModel().delete(state().entries.single.id);
+    await viewModel().delete(state().entries.single);
 
     expect(state().totalMl, 0);
     expect(state().entries, isEmpty);
@@ -97,7 +97,7 @@ void main() {
     await viewModel().add(300);
     final entry = state().entries.single;
     env.now = env.now.add(const Duration(minutes: 1));
-    await viewModel().delete(entry.id);
+    await viewModel().delete(entry);
 
     await viewModel().restore(entry);
 

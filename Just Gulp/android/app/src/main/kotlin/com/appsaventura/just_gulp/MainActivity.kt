@@ -2,9 +2,10 @@ package com.appsaventura.just_gulp
 
 import android.content.Intent
 import android.os.Bundle
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity() {
+/** The Health Connect permission dialog needs a FragmentActivity. */
+class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Coming back from the recent apps repeats the intent that first opened
         // the app, and a shortcut would log the same drink again.

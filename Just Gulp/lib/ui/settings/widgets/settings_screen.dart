@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../config/providers.dart';
+import '../../../data/services/health_service.dart';
 import '../../../domain/models/app_preferences.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../domain/volume.dart';
@@ -78,6 +80,7 @@ class _SettingsList extends ConsumerWidget {
         ),
         const _QuickAmountsTile(),
         const _ThemeTile(),
+        const _HealthTile(),
         ListTile(
           title: const Text('Os lembretes não chegam?'),
           trailing: const Icon(Icons.chevron_right),
@@ -145,6 +148,61 @@ class _QuickAmountsTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Off as well when the permission was taken away in the phone settings.
+final healthConnectedProvider = FutureProvider.autoDispose<bool>(
+  (ref) async =>
+      (await ref.watch(preferencesProvider.future)).healthConnect &&
+      await ref.watch(healthServiceProvider).isAllowed(),
+);
+
+class _HealthTile extends ConsumerWidget {
+  const _HealthTile();
+
+  Future<void> _change(BuildContext context, WidgetRef ref, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final health = ref.read(healthServiceProvider);
+    if (on) {
+      switch (await health.connect()) {
+        case HealthAccess.granted:
+          break;
+        case HealthAccess.denied:
+          return showMessage(
+            messenger,
+            'Sem a permissão, a água não vai para o Health Connect.',
+          );
+        case HealthAccess.notInstalled:
+          await health.openStore();
+          return showMessage(
+            messenger,
+            'Instale o Health Connect e tente de novo.',
+          );
+        case HealthAccess.unavailable:
+          return showMessage(
+            messenger,
+            'O Health Connect não funciona neste celular.',
+          );
+      }
+    }
+    if (!context.mounted) return;
+    final preferences = await ref.read(preferencesProvider.future);
+    if (!context.mounted) return;
+    await _savePreferences(
+      context,
+      ref,
+      preferences.copyWith(healthConnect: on),
+    );
+    if (context.mounted) ref.invalidate(healthConnectedProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    title: const Text('Health Connect'),
+    subtitle: const Text('Envia a água que você registrar a partir de agora'),
+    value: ref.watch(healthConnectedProvider).value ?? false,
+    onChanged: (on) => _change(context, ref, on),
+  );
 }
 
 class _ThemeTile extends ConsumerWidget {

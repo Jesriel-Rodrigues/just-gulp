@@ -51,8 +51,8 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
     );
   }
 
-  Future<ChangeResult> delete(int id) =>
-      _change(() => _drinks.delete(id), _sync.drinksChanged);
+  Future<ChangeResult> delete(DrinkEntry entry) =>
+      _change(() => _drinks.delete(entry), _sync.drinksChanged);
 
   /// Saves a deleted entry again, at the time it was drunk.
   Future<ChangeResult> restore(DrinkEntry entry) => _change(

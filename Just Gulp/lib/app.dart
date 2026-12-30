@@ -14,6 +14,7 @@ import 'ui/core/preferences_view_model.dart';
 import 'ui/core/report_failure.dart';
 import 'ui/core/theme.dart';
 import 'ui/settings/view_models/settings_view_model.dart';
+import 'ui/settings/widgets/settings_screen.dart';
 import 'ui/today/view_models/today_view_model.dart';
 
 class JustGulpApp extends ConsumerStatefulWidget {
@@ -88,7 +89,9 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp> {
 
   /// The day, the permissions or the drinks may have changed while away.
   Future<void> _refresh() async {
-    ref.invalidate(permissionStateProvider);
+    ref
+      ..invalidate(permissionStateProvider)
+      ..invalidate(healthConnectedProvider);
     await ref.read(todayViewModelProvider.notifier).refresh();
     await ref.read(reminderSyncProvider).syncAll();
   }

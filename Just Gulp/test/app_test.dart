@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/app.dart';
+import 'package:just_gulp/data/services/health_service.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 import 'package:just_gulp/ui/core/messages.dart';
@@ -141,6 +142,61 @@ void main() {
 
     expect(env.notifications.scheduled.length, 15 + 7);
   });
+
+  Future<void> toggleHealth(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Health Connect'), 100);
+    await tester.ensureVisible(find.text('Health Connect'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Health Connect'));
+    await tester.pumpAndSettle();
+  }
+
+  bool healthOn(WidgetTester tester) => tester
+      .widget<SwitchListTile>(
+        find.widgetWithText(SwitchListTile, 'Health Connect'),
+      )
+      .value;
+
+  testWidgets('Health Connect turns on once allowed', (tester) async {
+    await pumpApp(tester);
+    await toggleHealth(tester);
+
+    expect(env.preferences.preferences.healthConnect, isTrue);
+    expect(healthOn(tester), isTrue);
+  });
+
+  testWidgets('Health Connect shows off after losing the permission', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await toggleHealth(tester);
+
+    env.health.access = HealthAccess.denied;
+    await returnToForeground(tester);
+
+    expect(healthOn(tester), isFalse);
+  });
+
+  for (final (access, message) in [
+    (HealthAccess.denied, 'Sem a permissão'),
+    (HealthAccess.notInstalled, 'Instale o Health Connect'),
+    (HealthAccess.unavailable, 'não funciona neste celular'),
+  ]) {
+    testWidgets('Health Connect stays off when ${access.name}', (tester) async {
+      env.health.access = access;
+      await pumpApp(tester);
+      await toggleHealth(tester);
+
+      expect(find.textContaining(message), findsOneWidget);
+      expect(env.preferences.preferences.healthConnect, isFalse);
+      expect(
+        env.health.storeOpened,
+        access == HealthAccess.notInstalled ? 1 : 0,
+      );
+    });
+  }
 
   testWidgets('icon shortcut logs its amount from any screen', (tester) async {
     await pumpApp(tester);

@@ -25,9 +25,9 @@ class FakeDrinkRepository implements DrinkRepository {
   }
 
   @override
-  Future<void> delete(int id) async {
+  Future<void> delete(DrinkEntry entry) async {
     if (failing) throw StateError('disk full');
-    entries.removeWhere((entry) => entry.id == id);
+    entries.removeWhere((other) => other.id == entry.id);
   }
 
   @override

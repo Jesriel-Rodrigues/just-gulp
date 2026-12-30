@@ -58,7 +58,7 @@ void main() {
     final entry = await repository.add(200, DateTime(2026, 12, 29, 9));
     await repository.add(300, DateTime(2026, 12, 29, 10));
 
-    await repository.delete(entry.id);
+    await repository.delete(entry);
 
     expect(await repository.totalOn(day), 300);
   });

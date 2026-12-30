@@ -7,7 +7,7 @@ abstract class DrinkRepository {
   /// Throws [ArgumentError] when [amountMl] is outside the accepted range.
   Future<DrinkEntry> add(int amountMl, DateTime at);
 
-  Future<void> delete(int id);
+  Future<void> delete(DrinkEntry entry);
 
   /// Entries of the local calendar day of [day], newest first.
   Future<List<DrinkEntry>> entriesOn(DateTime day);
@@ -50,9 +50,9 @@ class SqliteDrinkRepository implements DrinkRepository {
   }
 
   @override
-  Future<void> delete(int id) async {
+  Future<void> delete(DrinkEntry entry) async {
     final db = await _service.database;
-    await db.delete('drinks', where: 'id = ?', whereArgs: [id]);
+    await db.delete('drinks', where: 'id = ?', whereArgs: [entry.id]);
   }
 
   @override
