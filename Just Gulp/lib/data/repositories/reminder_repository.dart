@@ -93,8 +93,9 @@ class ReminderRepository {
     DateTime now,
   ) async {
     final at = atMinutes(now, settings.summaryMinutes);
-    if (at.isAfter(now))
+    if (at.isAfter(now)) {
       await _service.schedule(_summary(at, todayTotalMl, settings));
+    }
   }
 
   Future<void> cancelTodaySummary(DateTime now) =>
