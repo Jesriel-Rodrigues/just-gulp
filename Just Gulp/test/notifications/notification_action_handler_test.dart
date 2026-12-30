@@ -1,0 +1,63 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/data/repositories/reminder_repository.dart';
+import 'package:just_gulp/domain/models/reminder_settings.dart';
+import 'package:just_gulp/domain/reminder_schedule.dart';
+import 'package:just_gulp/notifications/notification_action_handler.dart';
+
+import '../../testing/fakes/fake_notification_service.dart';
+import '../../testing/fakes/fake_repositories.dart';
+
+void main() {
+  final now = DateTime(2026, 12, 29, 15, 30);
+  late FakeDrinkRepository drinks;
+  late FakeNotificationService service;
+  late ReminderRepository reminders;
+  late NotificationActionHandler handler;
+
+  setUp(() {
+    drinks = FakeDrinkRepository();
+    service = FakeNotificationService();
+    reminders = ReminderRepository(service);
+    handler = NotificationActionHandler(
+      drinks,
+      FakeSettingsRepository(const ReminderSettings(defaultAmountMl: 250)),
+      reminders,
+    );
+  });
+
+  test('drink adds the amount shown on the button, updates summary and cancels snooze', () async {
+    await drinks.add(500, now.subtract(const Duration(hours: 1)));
+    await reminders.snooze(const ReminderSettings(), now);
+
+    await handler.handle(drinkActionId, now, amountMl: 200);
+
+    expect(await drinks.totalOn(now), 700);
+    expect(service.scheduled[summaryId(now)]!.body, 'Você bebeu 700 ml hoje.');
+    expect(service.scheduled.containsKey(snoozeId), isFalse);
+  });
+
+  test('drink without payload uses default amount', () async {
+    await handler.handle(drinkActionId, now);
+
+    expect(await drinks.totalOn(now), 250);
+  });
+
+  test('snooze schedules in 5 minutes and adds nothing', () async {
+    await handler.handle(snoozeActionId, now, amountMl: 200);
+
+    expect(
+      service.scheduled[snoozeId]!.at,
+      now.add(const Duration(minutes: 5)),
+    );
+    expect(drinks.entries, isEmpty);
+  });
+
+  test('unknown action does nothing', () async {
+    await handler.handle(null, now);
+    await handler.handle('other', now);
+
+    expect(drinks.entries, isEmpty);
+    expect(service.scheduled, isEmpty);
+    expect(service.cancelled, isEmpty);
+  });
+}

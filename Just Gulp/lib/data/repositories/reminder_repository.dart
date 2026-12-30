@@ -53,6 +53,9 @@ class ReminderRepository {
     if (at.isAfter(now)) await _service.schedule(_summary(at, todayTotalMl));
   }
 
+  Future<void> cancelTodaySummary(DateTime now) =>
+      _service.cancel(summaryId(now));
+
   Future<void> snooze(ReminderSettings settings, DateTime now) =>
       _service.schedule(
         _reminder(id: snoozeId, at: now.add(_snoozeDelay), settings: settings),

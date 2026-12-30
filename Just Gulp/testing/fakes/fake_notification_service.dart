@@ -8,6 +8,7 @@ class FakeNotificationService implements NotificationService {
   bool exactAlarms = true;
   int notificationRequests = 0;
   int exactAlarmRequests = 0;
+  int settingsOpened = 0;
 
   @override
   Future<void> init() async {}
@@ -33,4 +34,7 @@ class FakeNotificationService implements NotificationService {
 
   @override
   Future<void> requestExactAlarms() async => exactAlarmRequests++;
+
+  @override
+  Future<void> openNotificationSettings() async => settingsOpened++;
 }

@@ -31,4 +31,5 @@ abstract class NotificationService {
   Future<bool> exactAlarmsAllowed();
   Future<void> requestNotifications();
   Future<void> requestExactAlarms();
+  Future<void> openNotificationSettings();
 }
