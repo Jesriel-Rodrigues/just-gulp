@@ -99,7 +99,28 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get otherAmount => 'Outra quantidade';
+  String get otherAmount => 'Outra bebida ou quantidade';
+
+  @override
+  String get whatYouDrank => 'O que você bebeu?';
+
+  @override
+  String get water => 'Água';
+
+  @override
+  String get coffee => 'Café';
+
+  @override
+  String get tea => 'Chá';
+
+  @override
+  String get juice => 'Suco';
+
+  @override
+  String get milk => 'Leite';
+
+  @override
+  String get soda => 'Refrigerante';
 
   @override
   String get noDrinksToday => 'Nenhum registro hoje';
@@ -132,7 +153,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noticesFailed =>
-      'Água registrada, mas os avisos não foram atualizados.';
+      'Registrado, mas os avisos não foram atualizados.';
 
   @override
   String get settingNoticesFailed =>

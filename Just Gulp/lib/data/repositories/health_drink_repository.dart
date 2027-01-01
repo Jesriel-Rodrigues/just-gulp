@@ -4,7 +4,8 @@ import '../services/health_service.dart';
 import 'drink_repository.dart';
 import 'preferences_repository.dart';
 
-/// Also sends every change to Health Connect, once that is turned on.
+/// Also sends every change to the water drunk to Health Connect, once that is
+/// turned on. Other drinks stay in the app.
 ///
 /// The app keeps its own copy, so a failure there never loses a drink, and
 /// nobody has to wait for it.
@@ -21,8 +22,13 @@ class HealthDrinkRepository implements DrinkRepository {
       'drink-${entry.createdAt.millisecondsSinceEpoch}-${entry.id}';
 
   @override
-  Future<DrinkEntry> add(int amountMl, DateTime at) async {
-    final entry = await _drinks.add(amountMl, at);
+  Future<DrinkEntry> add(
+    int amountMl,
+    DateTime at, {
+    DrinkKind kind = DrinkKind.water,
+  }) async {
+    final entry = await _drinks.add(amountMl, at, kind: kind);
+    if (kind != DrinkKind.water) return entry;
     _send(() async {
       await _health.addWater(_idOf(entry), entry.amountMl, entry.createdAt);
       // It may have been deleted meanwhile, here or in another isolate, when
@@ -37,7 +43,9 @@ class HealthDrinkRepository implements DrinkRepository {
   @override
   Future<void> delete(DrinkEntry entry) async {
     await _drinks.delete(entry);
-    _send(() => _health.deleteWater(_idOf(entry)));
+    if (entry.kind == DrinkKind.water) {
+      _send(() => _health.deleteWater(_idOf(entry)));
+    }
   }
 
   /// Ends once every change so far was sent, or could not be.

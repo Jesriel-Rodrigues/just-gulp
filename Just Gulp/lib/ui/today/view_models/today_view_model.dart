@@ -47,12 +47,13 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
   Future<ChangeResult> add(
     int amountMl, {
     DateTime? at,
+    DrinkKind kind = DrinkKind.water,
     void Function()? onSaved,
   }) {
     final now = ref.read(clockProvider)();
     final time = at ?? now;
     return _change(
-      () => _drinks.add(amountMl, time),
+      () => _drinks.add(amountMl, time, kind: kind),
       dateOnly(time) == dateOnly(now) ? _sync.drinkAdded : _sync.drinksChanged,
       onSaved,
     );
@@ -63,7 +64,7 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
 
   /// Saves a deleted entry again, at the time it was drunk.
   Future<ChangeResult> restore(DrinkEntry entry) => _change(
-    () => _drinks.add(entry.amountMl, entry.createdAt),
+    () => _drinks.add(entry.amountMl, entry.createdAt, kind: entry.kind),
     _sync.drinksChanged,
   );
 

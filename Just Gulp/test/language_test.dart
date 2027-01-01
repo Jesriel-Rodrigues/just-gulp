@@ -242,7 +242,7 @@ void main() {
     testWidgets('typed amounts are in fluid ounces', (tester) async {
       env.phoneLocales = english;
       await pumpApp(tester);
-      await tester.tap(find.text('Other amount'));
+      await tester.tap(find.text('Other drink or amount'));
       await tester.pumpAndSettle();
       expect(find.text('L'), findsNothing);
 
@@ -589,7 +589,7 @@ void main() {
 
       expect(find.text('200 ml registrados'), findsOneWidget);
       expect(
-        find.text('Água registrada, mas os avisos não foram atualizados.'),
+        find.text('Registrado, mas os avisos não foram atualizados.'),
         findsNothing,
       );
       expect(

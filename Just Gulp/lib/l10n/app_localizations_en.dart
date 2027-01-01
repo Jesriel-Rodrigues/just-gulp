@@ -99,7 +99,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get otherAmount => 'Other amount';
+  String get otherAmount => 'Other drink or amount';
+
+  @override
+  String get whatYouDrank => 'What did you drink?';
+
+  @override
+  String get water => 'Water';
+
+  @override
+  String get coffee => 'Coffee';
+
+  @override
+  String get tea => 'Tea';
+
+  @override
+  String get juice => 'Juice';
+
+  @override
+  String get milk => 'Milk';
+
+  @override
+  String get soda => 'Soda';
 
   @override
   String get noDrinksToday => 'Nothing logged today';

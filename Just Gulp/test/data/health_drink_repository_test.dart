@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/health_drink_repository.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
+import 'package:just_gulp/domain/models/drink_entry.dart';
 
 import '../../testing/fakes/fake_health_service.dart';
 import '../../testing/fakes/fake_repositories.dart';
@@ -33,6 +34,18 @@ void main() {
 
     expect(health.water.values, [300]);
     expect(drinks.entries.single.amountMl, 300);
+  });
+
+  test('sends only water', () async {
+    final coffee = await repository.add(200, now, kind: DrinkKind.coffee);
+    await repository.add(300, now);
+    await repository.sent;
+    expect(health.water.values, [300]);
+
+    await repository.delete(coffee);
+    await repository.sent;
+    expect(health.water.values, [300]);
+    expect(drinks.entries.single.kind, DrinkKind.water);
   });
 
   test('sends nothing while turned off', () async {

@@ -9,6 +9,7 @@ import '../../../domain/reminder_schedule.dart';
 import '../../../l10n/app_texts.dart';
 import '../../core/amount_dialog.dart';
 import '../../core/confirm_dialog.dart';
+import '../../core/drink_kind.dart';
 import '../../core/messages.dart';
 import '../../core/permission_banner.dart';
 import '../../core/preferences_view_model.dart';
@@ -87,7 +88,7 @@ class _TodayContent extends ConsumerWidget {
   Future<void> _addOther(BuildContext context, WidgetRef ref) async {
     final drink = await showDrinkDialog(context, ref.read(clockProvider));
     if (drink != null && context.mounted) {
-      await _add(context, ref, drink.amountMl, at: drink.at);
+      await _add(context, ref, drink.amountMl, at: drink.at, kind: drink.kind);
     }
   }
 
@@ -96,11 +97,12 @@ class _TodayContent extends ConsumerWidget {
     WidgetRef ref,
     int amount, {
     DateTime? at,
+    DrinkKind kind = DrinkKind.water,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final texts = context.texts;
     final viewModel = ref.read(todayViewModelProvider.notifier);
-    switch (await viewModel.add(amount, at: at)) {
+    switch (await viewModel.add(amount, at: at, kind: kind)) {
       case ChangeResult.done:
         // Otherwise nothing on this screen would show that it was saved.
         if (at != null && at.day != ref.read(clockProvider)().day) {
@@ -338,9 +340,13 @@ class _EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.water_drop_outlined),
+    leading: Icon(entry.kind.icon),
     title: Text(context.texts.volume(entry.amountMl)),
-    subtitle: Text(formatTime(entry.createdAt)),
+    subtitle: Text(
+      entry.kind == DrinkKind.water
+          ? formatTime(entry.createdAt)
+          : '${entry.kind.label(context.l10n)}, ${formatTime(entry.createdAt)}',
+    ),
     trailing: Pressable(
       onPressed: onDelete,
       builder: (onPressed) => IconButton(

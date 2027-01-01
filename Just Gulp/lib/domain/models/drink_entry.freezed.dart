@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DrinkEntry {
 
- int get id; int get amountMl; DateTime get createdAt;
+ int get id; int get amountMl; DateTime get createdAt; DrinkKind get kind;
 /// Create a copy of DrinkEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $DrinkEntryCopyWith<DrinkEntry> get copyWith => _$DrinkEntryCopyWithImpl<DrinkEn
 @override
 bool operator ==(Object other) {
   final _this = this as DrinkEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DrinkEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.amountMl, _this.amountMl) || other.amountMl == _this.amountMl)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DrinkEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.amountMl, _this.amountMl) || other.amountMl == _this.amountMl)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.kind, _this.kind) || other.kind == _this.kind));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DrinkEntry;
-  return Object.hash(runtimeType,_this.id,_this.amountMl,_this.createdAt);
+  return Object.hash(runtimeType,_this.id,_this.amountMl,_this.createdAt,_this.kind);
 }
 
 @override
 String toString() {
   final _this = this as DrinkEntry;
-  return 'DrinkEntry(id: ${_this.id}, amountMl: ${_this.amountMl}, createdAt: ${_this.createdAt})';
+  return 'DrinkEntry(id: ${_this.id}, amountMl: ${_this.amountMl}, createdAt: ${_this.createdAt}, kind: ${_this.kind})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $DrinkEntryCopyWith<$Res>  {
   factory $DrinkEntryCopyWith(DrinkEntry value, $Res Function(DrinkEntry) _then) = _$DrinkEntryCopyWithImpl;
 @useResult
 $Res call({
- int id, int amountMl, DateTime createdAt
+ int id, int amountMl, DateTime createdAt, DrinkKind kind
 });
 
 
@@ -68,12 +68,13 @@ class _$DrinkEntryCopyWithImpl<$Res>
 
 /// Create a copy of DrinkEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? amountMl = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? amountMl = null,Object? createdAt = null,Object? kind = null,}) {
   return _then(DrinkEntry(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,amountMl: null == amountMl ? _self.amountMl : amountMl // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as DrinkKind,
   ));
 }
 
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int amountMl,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int amountMl,  DateTime createdAt,  DrinkKind kind)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DrinkEntry() when $default != null:
-return $default(_that.id,_that.amountMl,_that.createdAt);case _:
+return $default(_that.id,_that.amountMl,_that.createdAt,_that.kind);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.id,_that.amountMl,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int amountMl,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int amountMl,  DateTime createdAt,  DrinkKind kind)  $default,) {final _that = this;
 switch (_that) {
 case _DrinkEntry():
-return $default(_that.id,_that.amountMl,_that.createdAt);case _:
+return $default(_that.id,_that.amountMl,_that.createdAt,_that.kind);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.id,_that.amountMl,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int amountMl,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int amountMl,  DateTime createdAt,  DrinkKind kind)?  $default,) {final _that = this;
 switch (_that) {
 case _DrinkEntry() when $default != null:
-return $default(_that.id,_that.amountMl,_that.createdAt);case _:
+return $default(_that.id,_that.amountMl,_that.createdAt,_that.kind);case _:
   return null;
 
 }
@@ -214,12 +215,13 @@ return $default(_that.id,_that.amountMl,_that.createdAt);case _:
 
 
 class _DrinkEntry implements DrinkEntry {
-  const _DrinkEntry({required this.id, required this.amountMl, required this.createdAt});
+  const _DrinkEntry({required this.id, required this.amountMl, required this.createdAt, this.kind = DrinkKind.water});
   
 
 @override final  int id;
 @override final  int amountMl;
 @override final  DateTime createdAt;
+@override@JsonKey() final  DrinkKind kind;
 
 /// Create a copy of DrinkEntry
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +233,18 @@ _$DrinkEntryCopyWith<_DrinkEntry> get copyWith => __$DrinkEntryCopyWithImpl<_Dri
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DrinkEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.amountMl, amountMl) || other.amountMl == amountMl)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DrinkEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.amountMl, amountMl) || other.amountMl == amountMl)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.kind, kind) || other.kind == kind));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,amountMl,createdAt);
+    return Object.hash(runtimeType,id,amountMl,createdAt,kind);
 }
 
 @override
 String toString() {
-    return 'DrinkEntry(id: $id, amountMl: $amountMl, createdAt: $createdAt)';
+    return 'DrinkEntry(id: $id, amountMl: $amountMl, createdAt: $createdAt, kind: $kind)';
 }
 
 
@@ -253,7 +255,7 @@ abstract mixin class _$DrinkEntryCopyWith<$Res> implements $DrinkEntryCopyWith<$
   factory _$DrinkEntryCopyWith(_DrinkEntry value, $Res Function(_DrinkEntry) _then) = __$DrinkEntryCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int amountMl, DateTime createdAt
+ int id, int amountMl, DateTime createdAt, DrinkKind kind
 });
 
 
@@ -270,12 +272,13 @@ class __$DrinkEntryCopyWithImpl<$Res>
 
 /// Create a copy of DrinkEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? amountMl = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? amountMl = null,Object? createdAt = null,Object? kind = null,}) {
   return _then(_DrinkEntry(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,amountMl: null == amountMl ? _self.amountMl : amountMl // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as DrinkKind,
   ));
 }
 

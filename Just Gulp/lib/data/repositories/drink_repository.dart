@@ -5,7 +5,11 @@ import '../services/database_service.dart';
 
 abstract class DrinkRepository {
   /// Throws [ArgumentError] when [amountMl] is outside the accepted range.
-  Future<DrinkEntry> add(int amountMl, DateTime at);
+  Future<DrinkEntry> add(
+    int amountMl,
+    DateTime at, {
+    DrinkKind kind = DrinkKind.water,
+  });
 
   Future<void> delete(DrinkEntry entry);
 
@@ -32,7 +36,11 @@ class SqliteDrinkRepository implements DrinkRepository {
   ];
 
   @override
-  Future<DrinkEntry> add(int amountMl, DateTime at) async {
+  Future<DrinkEntry> add(
+    int amountMl,
+    DateTime at, {
+    DrinkKind kind = DrinkKind.water,
+  }) async {
     if (!isValidAmount(amountMl)) {
       throw ArgumentError.value(amountMl, 'amountMl');
     }
@@ -41,11 +49,13 @@ class SqliteDrinkRepository implements DrinkRepository {
     final id = await db.insert('drinks', {
       'amount_ml': amountMl,
       'created_at': millis,
+      'kind': kind.name,
     });
     return DrinkEntry(
       id: id,
       amountMl: amountMl,
       createdAt: DateTime.fromMillisecondsSinceEpoch(millis),
+      kind: kind,
     );
   }
 
@@ -72,6 +82,7 @@ class SqliteDrinkRepository implements DrinkRepository {
           createdAt: DateTime.fromMillisecondsSinceEpoch(
             row['created_at']! as int,
           ),
+          kind: DrinkKind.values.asNameMap()[row['kind']] ?? DrinkKind.water,
         ),
     ];
   }
