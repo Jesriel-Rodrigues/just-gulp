@@ -12,6 +12,7 @@ class MainActivity : FlutterFragmentActivity() {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (fromHistory || savedInstanceState != null) intent.removeExtra(SHORTCUT_EXTRA)
         super.onCreate(savedInstanceState)
+        PhoneChangeReceiver.watchClockChange(this)
     }
 
     private companion object {

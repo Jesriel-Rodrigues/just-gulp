@@ -18,11 +18,9 @@ Melhorias que ficaram para depois da rodada de 30/12/2026.
 ## Idiomas
 
 - **Idioma nas configurações do Android** (pequena): no Android 13 ou mais novo, o celular também deixa escolher o idioma de cada app. Hoje a escolha é feita só dentro do Just Gulp. Com isso, a descrição do widget e a tela de privacidade também seguiriam o idioma do app, em vez do idioma do celular.
-- **Lembretes no idioma novo sem abrir o app** (pequena): quando o idioma do celular muda, os avisos já agendados e o widget só mudam na próxima vez que a pessoa abre o app.
 
 ## Correções
 
-- **Reagendar ao mudar de fuso ou de horário de verão** (média): os avisos seguem a hora antiga até a pessoa abrir o app. O Brasil não tem horário de verão hoje.
 - **Pular lembretes no iPhone** (média): o iPhone não deixa um aviso diário começar amanhã. Lá, os lembretes de hoje continuam tocando mesmo com a pausa ligada ou a meta batida. Só importa quando o app tiver versão para iPhone.
 
 ## Publicação

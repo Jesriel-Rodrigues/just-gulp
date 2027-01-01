@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/reminder_repository.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
@@ -94,6 +96,74 @@ void main() {
     await handler.handle(drinkActionId, now);
 
     expect(await drinks.totalOn(now), 250);
+  });
+
+  group('refresh', () {
+    test('writes every notice and the widget again', () async {
+      await drinks.add(500, now);
+
+      await handler.refresh(now);
+
+      final daily = service.scheduled.values.where((n) => n.repeatsDaily);
+      expect(daily, hasLength(15));
+      expect(
+        service.scheduled[summaryId(now)]!.body,
+        'Você bebeu 500 ml de 2 L.',
+      );
+      expect(
+        service.scheduled.keys.where((id) => id >= 2000 && id < 2007),
+        hasLength(7),
+      );
+      expect(homeWidget.shown!.totalMl, 500);
+    });
+
+    test('keeps today quiet once the goal was met', () async {
+      await drinks.add(2000, now);
+
+      await handler.refresh(now);
+
+      expect(
+        service.scheduled.values.where(
+          (notice) => notice.repeatsDaily && notice.at.day == now.day,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('drops a summary whose time was jumped over', () async {
+      await handler.refresh(now);
+      service.cancelled.clear();
+
+      await handler.refresh(DateTime(2026, 12, 29, 22, 30));
+
+      expect(service.scheduled.containsKey(summaryId(now)), isFalse);
+    });
+
+    test('leaves a summary already delivered on the shade', () async {
+      await handler.refresh(DateTime(2026, 12, 29, 22, 30));
+
+      expect(service.cancelled, isNot(contains(summaryId(now))));
+    });
+
+    test('counts a drink logged while it was writing', () async {
+      final slow = service.slow = Completer<void>();
+      final refreshed = handler.refresh(now);
+      await pumpEventQueue();
+      await drinks.add(300, now);
+      slow.complete();
+      await refreshed;
+
+      expect(
+        service.scheduled[summaryId(now)]!.body,
+        'Você bebeu 300 ml de 2 L.',
+      );
+    });
+
+    test('adds no drink', () async {
+      await handler.refresh(now);
+
+      expect(drinks.entries, isEmpty);
+    });
   });
 
   test('snooze schedules in 5 minutes and adds nothing', () async {

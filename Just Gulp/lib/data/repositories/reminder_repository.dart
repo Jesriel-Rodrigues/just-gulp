@@ -98,6 +98,18 @@ class ReminderRepository {
   Future<void> cancelTodaySummary(DateTime now) =>
       _service.cancel(summaryId(now));
 
+  /// Cancels today's summary if it did not fire and its time is already past,
+  /// as after the clock jumped ahead. It would fire hours late.
+  Future<void> cancelLateSummary(
+    ReminderSettings settings,
+    DateTime now,
+  ) async {
+    if (atMinutes(now, settings.summaryMinutes).isAfter(now)) return;
+    // One already delivered is not cancelled: that would dismiss it.
+    final scheduled = await _service.scheduledPayloads();
+    if (scheduled.containsKey(summaryId(now))) await cancelTodaySummary(now);
+  }
+
   Future<void> snooze(ReminderSettings settings, DateTime now) =>
       _service.schedule(
         _reminder(

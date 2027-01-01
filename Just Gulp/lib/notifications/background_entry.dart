@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,20 +28,54 @@ final _database = DatabaseService();
 /// app closed.
 @pragma('vm:entry-point')
 void onBackgroundNotificationResponse(NotificationResponse response) =>
-    unawaited(_handle(response.actionId, drinkAmountOf(response.payload)));
+    unawaited(
+      _run(
+        (handler) => handler.handle(
+          response.actionId,
+          DateTime.now(),
+          amountMl: drinkAmountOf(response.payload),
+        ),
+      ),
+    );
 
-/// Runs in its own isolate when the button on the home widget is tapped.
+/// Started by `BackgroundWork.kt`, in an engine of its own that ends with it.
+///
+/// [args] are either `drink` and the amount, from the home widget, or `refresh`
+/// and the languages of the phone, when it changed.
 @pragma('vm:entry-point')
-Future<void> onHomeWidgetTap(Uri? uri) =>
-    _handle(drinkActionId, AndroidHomeWidgetService.amountOf(uri));
+Future<void> backgroundWork(List<String> args) async {
+  try {
+    await switch (args) {
+      ['drink', final amount] => _run(
+        (handler) => handler.handle(
+          drinkActionId,
+          DateTime.now(),
+          amountMl: int.tryParse(amount),
+        ),
+      ),
+      ['refresh', final locales] => _run(
+        (handler) => handler.refresh(DateTime.now()),
+        phoneLocales: localesFromTags(locales),
+      ),
+      _ => throw ArgumentError.value(args, 'args'),
+    };
+  } catch (error, stack) {
+    reportFailure(error, stack);
+  } finally {
+    await const MethodChannel('just_gulp/background').invokeMethod('done');
+  }
+}
 
-Future<void> _handle(String? actionId, int? amountMl) async {
+Future<void> _run(
+  Future<void> Function(NotificationActionHandler handler) task, {
+  List<Locale>? phoneLocales,
+}) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
   final prefs = SharedPreferencesAsync();
   final preferences = PrefsPreferencesRepository(prefs);
-  final texts = await _loadTexts(preferences);
+  final texts = await _loadTexts(preferences, phoneLocales);
   final notifications = LocalNotificationService(
     texts,
     onBackgroundResponse: onBackgroundNotificationResponse,
@@ -52,12 +87,14 @@ Future<void> _handle(String? actionId, int? amountMl) async {
     preferences,
     HealthConnectService(),
   );
-  await NotificationActionHandler(
-    drinks,
-    PrefsSettingsRepository(prefs, texts.measure),
-    ReminderRepository(notifications, texts),
-    AndroidHomeWidgetService(texts, onTap: onHomeWidgetTap),
-  ).handle(actionId, DateTime.now(), amountMl: amountMl);
+  await task(
+    NotificationActionHandler(
+      drinks,
+      PrefsSettingsRepository(prefs, texts.measure),
+      ReminderRepository(notifications, texts),
+      AndroidHomeWidgetService(texts),
+    ),
+  );
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);
   // Health Connect may never answer.
@@ -65,20 +102,39 @@ Future<void> _handle(String? actionId, int? amountMl) async {
 }
 
 /// Never fails, as saving the drink matters more than its language.
-Future<AppTexts> _loadTexts(PreferencesRepository repository) async {
-  final phoneLocales = PlatformDispatcher.instance.locales;
-  var preferences = const AppPreferences();
-  try {
-    // This isolate may outlive a change of language, so the app knows better.
-    if (await repository.loadShown() case final shown?) {
-      return AppTexts(Locale(shown.language), shown.measure);
-    }
-    preferences = await repository.load();
-  } catch (error, stack) {
-    reportFailure(error, stack);
-  }
-  return AppTexts(
+///
+/// This isolate may outlive a change of language, so without [newLocales] what
+/// was last shown is a better guess than the languages it knows.
+Future<AppTexts> _loadTexts(
+  PreferencesRepository repository,
+  List<Locale>? newLocales,
+) async {
+  final phoneLocales = newLocales ?? PlatformDispatcher.instance.locales;
+  AppTexts textsFor(AppPreferences preferences) => AppTexts(
     localeFor(preferences.language, phoneLocales),
     measureFor(preferences, phoneLocales),
   );
+  final AppTexts texts;
+  try {
+    if (newLocales == null) {
+      if (await repository.loadShown() case final shown?) {
+        return AppTexts(Locale(shown.language), shown.measure);
+      }
+    }
+    texts = textsFor(await repository.load());
+  } catch (error, stack) {
+    reportFailure(error, stack);
+    return textsFor(const AppPreferences());
+  }
+  if (newLocales != null) {
+    try {
+      await repository.saveShown((
+        language: texts.l10n.localeName,
+        measure: texts.measure,
+      ));
+    } catch (error, stack) {
+      reportFailure(error, stack);
+    }
+  }
+  return texts;
 }

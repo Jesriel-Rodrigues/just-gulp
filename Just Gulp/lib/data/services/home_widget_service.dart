@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:home_widget/home_widget.dart';
@@ -24,28 +23,13 @@ class WidgetContent {
 }
 
 abstract interface class HomeWidgetService {
-  Future<void> init();
-
   Future<void> show(WidgetContent content);
 }
 
 class AndroidHomeWidgetService implements HomeWidgetService {
-  const AndroidHomeWidgetService(this._texts, {required this.onTap});
+  const AndroidHomeWidgetService(this._texts);
 
   final AppTexts _texts;
-
-  /// Runs in the background, so it has to be a top-level function.
-  final FutureOr<void> Function(Uri?) onTap;
-
-  static int? amountOf(Uri? uri) =>
-      int.tryParse(uri?.queryParameters['ml'] ?? '');
-
-  @override
-  Future<void> init() async {
-    if (Platform.isAndroid) {
-      await HomeWidget.registerInteractivityCallback(onTap);
-    }
-  }
 
   /// The keys are read by `TodayWidgetProvider.kt`.
   @override

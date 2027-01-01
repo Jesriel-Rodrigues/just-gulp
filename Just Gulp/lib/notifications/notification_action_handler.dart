@@ -51,4 +51,26 @@ class NotificationActionHandler {
         await _reminders.snooze(await _settings.load(), now);
     }
   }
+
+  /// Writes every notice and the home widget again, after the time zone, the
+  /// clock or the language of the phone changed.
+  Future<void> refresh(DateTime now) async {
+    final settings = await _settings.load();
+    final today = await _drinks.entriesOn(now);
+    final total = totalOf(today);
+    await showOnHomeWidget(_homeWidget, settings, total, now);
+    await _reminders.syncReminders(
+      settings,
+      now,
+      quietUntil: quietUntil(
+        settings,
+        now,
+        totalMl: total,
+        lastDrinkAt: today.firstOrNull?.createdAt,
+      ),
+    );
+    await _reminders.cancelLateSummary(settings, now);
+    // Read again: a notification button may have just added a drink.
+    await _reminders.syncSummaries(settings, await _drinks.totalOn(now), now);
+  }
 }

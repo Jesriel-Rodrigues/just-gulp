@@ -22,6 +22,7 @@ class TestEnvironment {
 
   DateTime now = DateTime(2026, 12, 29, 15, 30);
   List<Locale> phoneLocales = const [Locale('pt', 'BR')];
+  bool visible = true;
   final FakeStorage? storage;
   final drinks = FakeDrinkRepository();
   final FakeSettingsRepository settings;
@@ -33,6 +34,7 @@ class TestEnvironment {
 
   List<Override> get overrides => [
     clockProvider.overrideWithValue(() => now),
+    appVisibleProvider.overrideWithValue(() => visible),
     phoneLocalesProvider.overrideWith((_) => phoneLocales),
     drinkRepositoryProvider.overrideWithValue(drinks),
     if (storage == null) ...[

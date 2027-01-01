@@ -131,6 +131,18 @@ void main() {
     expect(todaySummary(), 'Você bebeu 200 ml de 2 L.');
   });
 
+  test('leaves the notices alone while the app is not on screen', () async {
+    env.visible = false;
+    await env.drinks.add(200, env.now);
+    env.notifications.scheduleCalls.clear();
+
+    IsolateNameServer.lookupPortByName(drinksChangedPort)!.send(null);
+    await pumpEventQueue();
+
+    expect(state().totalMl, 200);
+    expect(env.notifications.scheduleCalls, isEmpty);
+  });
+
   test('refresh after midnight shows 0 ml', () async {
     await viewModel().add(300);
 

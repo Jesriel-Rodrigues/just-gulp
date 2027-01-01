@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +18,17 @@ import 'texts_provider.dart';
 
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
+/// Whether the app is on screen now.
+final appVisibleProvider = Provider<bool Function()>(
+  (_) =>
+      () => switch (WidgetsBinding.instance.lifecycleState) {
+        AppLifecycleState.hidden ||
+        AppLifecycleState.paused ||
+        AppLifecycleState.detached => false,
+        _ => true,
+      },
+);
+
 final notificationServiceProvider = Provider<NotificationService>(
   (ref) => LocalNotificationService(
     ref.watch(textsProvider),
@@ -29,10 +41,7 @@ final shortcutServiceProvider = Provider<ShortcutService>(
 );
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>(
-  (ref) => AndroidHomeWidgetService(
-    ref.watch(textsProvider),
-    onTap: onHomeWidgetTap,
-  ),
+  (ref) => AndroidHomeWidgetService(ref.watch(textsProvider)),
 );
 
 final healthServiceProvider = Provider<HealthService>(
