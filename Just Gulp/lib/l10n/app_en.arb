@@ -28,6 +28,11 @@
   "ofGoal": "of {goal}",
   "missingForGoal": "{amount} to go",
   "goalMet": "Goal reached!",
+  "dropletAsleep": "Sleepy droplet",
+  "dropletWaking": "Droplet waking up",
+  "dropletContent": "Happy droplet",
+  "dropletExcited": "Excited droplet",
+  "dropletPartying": "Droplet celebrating",
   "goalMetLabel": "Goal reached",
   "streak": "{days} days in a row on goal",
 

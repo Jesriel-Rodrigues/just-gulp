@@ -116,6 +116,9 @@ void main() {
   });
 
   testWidgets('home widget follows the drinks and the goal', (tester) async {
+    // As tall as a phone, so that no message covers the list.
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.reset);
     await pumpApp(tester);
     expect(env.homeWidget.shown!.totalMl, 0);
 

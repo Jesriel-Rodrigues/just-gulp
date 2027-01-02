@@ -19,6 +19,7 @@ import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/streak_provider.dart';
 import '../view_models/today_view_model.dart';
 import 'counting_volume.dart';
+import 'droplet.dart';
 import 'tide_background.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -157,10 +158,17 @@ class _TodayContent extends ConsumerWidget {
         const PermissionBanner(),
         if (ref.watch(_pausedProvider)) const _PausedNote(),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32),
+          padding: const EdgeInsets.only(top: 16, bottom: 32),
           child: Column(
             key: const Key('today-total'),
             children: [
+              SizedBox.fromSize(
+                size: Droplet.size,
+                child: goalMl == null
+                    ? null
+                    : Droplet(totalMl: today.totalMl, goalMl: goalMl),
+              ),
+              const SizedBox(height: 8),
               FittedBox(
                 child: CountingVolume(
                   today.totalMl,

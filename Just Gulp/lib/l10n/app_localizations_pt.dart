@@ -91,6 +91,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalMet => 'Meta batida!';
 
   @override
+  String get dropletAsleep => 'Gota com sono';
+
+  @override
+  String get dropletWaking => 'Gota acordando';
+
+  @override
+  String get dropletContent => 'Gota contente';
+
+  @override
+  String get dropletExcited => 'Gota animada';
+
+  @override
+  String get dropletPartying => 'Gota festejando';
+
+  @override
   String get goalMetLabel => 'Meta batida';
 
   @override

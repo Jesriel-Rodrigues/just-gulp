@@ -51,6 +51,32 @@ class TideColors extends ThemeExtension<TideColors> {
         );
 }
 
+/// Colors of the droplet, which is drawn the same on the light and dark themes
+/// except for what is outside its body.
+class DropletColors extends ThemeExtension<DropletColors> {
+  const DropletColors({required this.sleep});
+
+  /// The letters it sleeps with, straight over the background.
+  final Color sleep;
+
+  Color get ink => _ink;
+  Color get empty => const Color(0xFFF7FDFF);
+  Color get water => const Color(0xFF2FB4DA);
+  Color get shine => const Color(0xCCFFFFFF);
+  Color get cheek => const Color(0xA6FF9E9E);
+  Color get tongue => const Color(0xFFFF8A80);
+  Color get star => const Color(0xFFFFD24A);
+
+  @override
+  DropletColors copyWith({Color? sleep}) =>
+      DropletColors(sleep: sleep ?? this.sleep);
+
+  @override
+  DropletColors lerp(DropletColors? other, double t) => other == null
+      ? this
+      : DropletColors(sleep: Color.lerp(sleep, other.sleep, t)!);
+}
+
 const _lightColors = ColorScheme.light(
   primary: _ink,
   onPrimary: Colors.white,
@@ -116,7 +142,10 @@ ThemeData buildTheme(Brightness brightness) {
   final base = ThemeData(
     colorScheme: dark ? _darkColors : _lightColors,
     fontFamily: 'Nunito',
-    extensions: [dark ? _darkTide : _lightTide],
+    extensions: [
+      dark ? _darkTide : _lightTide,
+      DropletColors(sleep: (dark ? _darkColors : _lightColors).onSurface),
+    ],
   );
   TextStyle? round(TextStyle? style) =>
       style?.copyWith(fontFamily: 'Fredoka', fontWeight: FontWeight.w600);
