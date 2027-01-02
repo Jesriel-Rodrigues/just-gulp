@@ -193,6 +193,7 @@ void main() {
       expect(settings(tester).dailyGoalMl, 2500);
       expect(settings(tester).defaultAmountMl, 240);
       expect((await preferences.load()).quickAmounts, [200, 250]);
+      await tester.scrollUntilVisible(find.text('8,3 fl oz'), -100);
       expect(find.text('8,3 fl oz'), findsOneWidget);
       expect(env.notifications.scheduled[reminderBaseId]!.drinkAmountMl, 240);
     });
@@ -207,6 +208,7 @@ void main() {
 
       expect(settings(tester).dailyGoalMl, 2000);
       expect(settings(tester).defaultAmountMl, 200);
+      await tester.scrollUntilVisible(find.byTooltip('Remover 500 ml'), -100);
       expect(find.byTooltip('Remover 500 ml'), findsOneWidget);
     });
 
@@ -431,6 +433,8 @@ void main() {
         ('Meta diária', '1920'),
       ]) {
         await tester.scrollUntilVisible(find.text(tile), -100);
+        await tester.ensureVisible(find.text(tile));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(tile));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), amount);
@@ -453,7 +457,7 @@ void main() {
       env.phoneLocales = const [Locale('en', 'US')];
       await pumpApp(tester);
       await openSettings(tester);
-      await tester.tap(find.text('Interval'));
+      await choose(tester, 'Interval');
       await tester.pumpAndSettle();
 
       env.phoneLocales = const [Locale('pt', 'BR')];

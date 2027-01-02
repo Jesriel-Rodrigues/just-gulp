@@ -4,6 +4,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/goal.dart';
+import '../domain/models/reminder_settings.dart';
+import '../domain/reminder_schedule.dart';
 import '../domain/starter_amounts.dart';
 import '../domain/volume.dart';
 import 'app_localizations.dart';
@@ -63,6 +65,25 @@ class AppTexts {
 
   /// The first letter of the weekday, as in calendars.
   String weekdayLetter(DateTime day) => _date('EEEEE', day);
+
+  /// The reminders of a day in a sentence, up to the last one that fires, which
+  /// may be before the end that was chosen.
+  String reminderPlan(ReminderSettings settings) {
+    if (!settings.enabled) return l10n.remindersOff;
+    final times = reminderTimes(settings);
+    return times.length == 1
+        ? l10n.oneReminderPerDay(_hour(times.single))
+        : l10n.remindersPerDay(
+            times.length,
+            _hour(times.first),
+            _hour(times.last),
+          );
+  }
+
+  String _hour(int minutes) => DateFormat(
+    minutes % 60 == 0 ? l10n.hourPattern : l10n.hourAndMinutesPattern,
+    l10n.localeName,
+  ).format(DateTime(2020, 1, 1, minutes ~/ 60, minutes % 60));
 
   String goalLabel(int totalMl, int goalMl) =>
       goalReached(totalMl, goalMl, measure)

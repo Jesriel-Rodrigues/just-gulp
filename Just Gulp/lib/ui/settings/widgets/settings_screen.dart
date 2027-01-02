@@ -43,50 +43,77 @@ class _SettingsList extends ConsumerWidget {
         saveSettings(context, ref, next);
 
     return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       children: [
-        GoalTile(settings),
-        SwitchListTile(
-          title: Text(context.l10n.reminders),
-          value: settings.enabled,
-          onChanged: (enabled) => save(settings.copyWith(enabled: enabled)),
+        SettingsSection(
+          title: context.l10n.goalAndDrinks,
+          children: [
+            GoalTile(settings),
+            DefaultAmountTile(settings),
+            const _QuickAmountsTile(),
+          ],
         ),
-        ReminderTimeTiles(settings),
-        SwitchListTile(
-          title: Text(context.l10n.skipAfterDrink),
-          subtitle: Text(context.l10n.skipAfterDrinkHint),
-          value: settings.skipAfterDrink,
-          onChanged: settings.enabled
-              ? (skip) => save(settings.copyWith(skipAfterDrink: skip))
-              : null,
+        SettingsSection(
+          title: context.l10n.remindersAndSummary,
+          children: [
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_outlined),
+              title: Text(context.l10n.reminders),
+              subtitle: Text(
+                settings.enabled &&
+                        settings.isPausedAt(ref.watch(clockProvider)())
+                    ? context.l10n.remindersPaused
+                    : context.texts.reminderPlan(settings),
+              ),
+              value: settings.enabled,
+              onChanged: (enabled) => save(settings.copyWith(enabled: enabled)),
+            ),
+            ReminderTimeTiles(settings),
+            SwitchListTile(
+              secondary: const Icon(Icons.skip_next_outlined),
+              title: Text(context.l10n.skipAfterDrink),
+              subtitle: Text(context.l10n.skipAfterDrinkHint),
+              value: settings.skipAfterDrink,
+              onChanged: settings.enabled
+                  ? (skip) => save(settings.copyWith(skipAfterDrink: skip))
+                  : null,
+            ),
+            SwitchListTile(
+              secondary: const Icon(Icons.check_circle_outline),
+              title: Text(context.l10n.stopAtGoal),
+              subtitle: Text(context.l10n.stopAtGoalHint),
+              value: settings.stopAtGoal,
+              onChanged: settings.enabled
+                  ? (stop) => save(settings.copyWith(stopAtGoal: stop))
+                  : null,
+            ),
+            SettingTile(
+              icon: Icons.summarize_outlined,
+              title: context.l10n.dailySummary,
+              value: formatMinutes(settings.summaryMinutes),
+              onTap: () => changeTime(
+                context,
+                ref,
+                settings.summaryMinutes,
+                (minutes) => settings.copyWith(summaryMinutes: minutes),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.help_outline),
+              title: Text(context.l10n.noReminders),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/help'),
+            ),
+          ],
         ),
-        SwitchListTile(
-          title: Text(context.l10n.stopAtGoal),
-          subtitle: Text(context.l10n.stopAtGoalHint),
-          value: settings.stopAtGoal,
-          onChanged: settings.enabled
-              ? (stop) => save(settings.copyWith(stopAtGoal: stop))
-              : null,
-        ),
-        DefaultAmountTile(settings),
-        SettingTile(
-          title: context.l10n.dailySummary,
-          value: formatMinutes(settings.summaryMinutes),
-          onTap: () => changeTime(
-            context,
-            ref,
-            settings.summaryMinutes,
-            (minutes) => settings.copyWith(summaryMinutes: minutes),
-          ),
-        ),
-        const _QuickAmountsTile(),
-        const _ThemeTile(),
-        const _LanguageTile(),
-        const _MeasureTile(),
-        const _HealthTile(),
-        ListTile(
-          title: Text(context.l10n.noReminders),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push('/help'),
+        SettingsSection(
+          title: context.l10n.application,
+          children: const [
+            _ThemeTile(),
+            _LanguageTile(),
+            _MeasureTile(),
+            _HealthTile(),
+          ],
         ),
       ],
     );
@@ -131,49 +158,47 @@ class _QuickAmountsTile extends ConsumerWidget {
       );
     }
 
-    return ListTile(
-      title: Text(context.l10n.quickAmounts),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Wrap(
-          spacing: 8,
-          children: [
-            for (final amount in amounts)
-              InputChip(
-                label: Text(context.texts.volume(amount)),
-                deleteButtonTooltipMessage: context.l10n.removeAmount(
-                  context.texts.volume(amount),
-                ),
-                onDeleted: amounts.length == 1
-                    ? null
-                    : () => change(
-                        (current) => current.where((other) => other != amount),
-                      ),
+    return WideSettingTile(
+      icon: Icons.touch_app_outlined,
+      title: context.l10n.quickAmounts,
+      child: Wrap(
+        spacing: 8,
+        children: [
+          for (final amount in amounts)
+            InputChip(
+              label: Text(context.texts.volume(amount)),
+              deleteButtonTooltipMessage: context.l10n.removeAmount(
+                context.texts.volume(amount),
               ),
-            if (amounts.length < maxQuickAmounts)
-              ActionChip(
-                avatar: const Icon(Icons.add),
-                label: Text(context.l10n.add),
-                onPressed: () async {
-                  final amount = await showAmountDialog(context);
-                  if (amount != null && context.mounted) {
-                    final measure = context.texts.measure;
-                    final shown = shownMl(amount, measure);
-                    await change(
-                      (current) => [
-                        ...current,
-                        // Two buttons must not read the same.
-                        if (!current.any(
-                          (other) => shownMl(other, measure) == shown,
-                        ))
-                          amount,
-                      ],
-                    );
-                  }
-                },
-              ),
-          ],
-        ),
+              onDeleted: amounts.length == 1
+                  ? null
+                  : () => change(
+                      (current) => current.where((other) => other != amount),
+                    ),
+            ),
+          if (amounts.length < maxQuickAmounts)
+            ActionChip(
+              avatar: const Icon(Icons.add),
+              label: Text(context.l10n.add),
+              onPressed: () async {
+                final amount = await showAmountDialog(context);
+                if (amount != null && context.mounted) {
+                  final measure = context.texts.measure;
+                  final shown = shownMl(amount, measure);
+                  await change(
+                    (current) => [
+                      ...current,
+                      // Two buttons must not read the same.
+                      if (!current.any(
+                        (other) => shownMl(other, measure) == shown,
+                      ))
+                        amount,
+                    ],
+                  );
+                }
+              },
+            ),
+        ],
       ),
     );
   }
@@ -219,6 +244,7 @@ class _HealthTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    secondary: const Icon(Icons.favorite_border),
     title: const Text('Health Connect'),
     subtitle: Text(context.l10n.healthHint),
     value: ref.watch(healthConnectedProvider).value ?? false,
@@ -231,6 +257,7 @@ class _ThemeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ChoiceTile<AppTheme>(
+    icon: Icons.palette_outlined,
     title: context.l10n.look,
     labels: {
       AppTheme.system: context.l10n.fromPhone,
@@ -247,6 +274,7 @@ class _LanguageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ChoiceTile<LanguageChoice>(
+    icon: Icons.language,
     title: context.l10n.language,
     // Each language in its own name, to be found from the other one.
     labels: {
@@ -264,6 +292,7 @@ class _MeasureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ChoiceTile<MeasureChoice>(
+    icon: Icons.straighten,
     title: context.l10n.measures,
     labels: {
       MeasureChoice.automatic: context.l10n.automatic,
@@ -278,12 +307,14 @@ class _MeasureTile extends StatelessWidget {
 /// One of a few options about the app, side by side.
 class _ChoiceTile<T extends Object> extends ConsumerWidget {
   const _ChoiceTile({
+    required this.icon,
     required this.title,
     required this.labels,
     required this.read,
     required this.apply,
   });
 
+  final IconData icon;
   final String title;
   final Map<T, String> labels;
   final T Function(AppPreferences) read;
@@ -293,22 +324,20 @@ class _ChoiceTile<T extends Object> extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
-    return ListTile(
-      title: Text(title),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: SegmentedButton<T>(
-          showSelectedIcon: false,
-          segments: [
-            for (final MapEntry(:key, :value) in labels.entries)
-              ButtonSegment(value: key, label: Text(value)),
-          ],
-          selected: {read(preferences)},
-          onSelectionChanged: (selection) => _savePreferences(
-            context,
-            ref,
-            apply(preferences, selection.single),
-          ),
+    return WideSettingTile(
+      icon: icon,
+      title: title,
+      child: SegmentedButton<T>(
+        showSelectedIcon: false,
+        segments: [
+          for (final MapEntry(:key, :value) in labels.entries)
+            ButtonSegment(value: key, label: Text(value)),
+        ],
+        selected: {read(preferences)},
+        onSelectionChanged: (selection) => _savePreferences(
+          context,
+          ref,
+          apply(preferences, selection.single),
         ),
       ),
     );
