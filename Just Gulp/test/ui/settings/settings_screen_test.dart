@@ -25,6 +25,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('says how many reminders the chosen times give', (tester) async {
+    await pumpScreen(tester);
+    expect(find.text('15 lembretes por dia, das 8h às 22h'), findsOneWidget);
+
+    await tester.tap(find.text('Lembretes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desligados'), findsOneWidget);
+  });
+
+  testWidgets('tells when the reminders are paused', (tester) async {
+    await pumpScreen(
+      tester,
+      ReminderSettings(pausedUntil: DateTime(2026, 12, 30)),
+    );
+    expect(find.text('Lembretes pausados até amanhã'), findsOneWidget);
+
+    await tester.tap(find.text('Lembretes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desligados'), findsOneWidget);
+  });
+
   testWidgets('shows the current settings', (tester) async {
     await pumpScreen(tester);
 
@@ -43,6 +66,8 @@ void main() {
   testWidgets('interval can be changed', (tester) async {
     await pumpScreen(tester);
 
+    await tester.ensureVisible(find.text('Intervalo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Intervalo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 h 30'));
@@ -164,6 +189,8 @@ void main() {
   testWidgets('summary before the start shows an error', (tester) async {
     await pumpScreen(tester);
 
+    await tester.ensureVisible(find.text('Resumo do dia'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resumo do dia'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '0');

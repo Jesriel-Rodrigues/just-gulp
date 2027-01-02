@@ -233,6 +233,21 @@ void main() {
     expect(env.notifications.scheduled.length, 15 + 7);
   });
 
+  testWidgets('settings left open tell when the pause is over', (tester) async {
+    env.settings.settings = env.settings.settings.copyWith(
+      pausedUntil: DateTime(2026, 12, 30),
+    );
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Configurações'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lembretes pausados até amanhã'), findsOneWidget);
+
+    env.now = DateTime(2026, 12, 30, 9);
+    await returnToForeground(tester);
+
+    expect(find.text('15 lembretes por dia, das 8h às 22h'), findsOneWidget);
+  });
+
   Future<void> toggleHealth(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Configurações'));
     await tester.pumpAndSettle();

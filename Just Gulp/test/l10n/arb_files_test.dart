@@ -11,8 +11,10 @@ void main() {
     for (final key in texts.keys)
       if (!key.startsWith('@')) key,
   };
+  // A brace right after a word holds the text of a plural, as in `other{das}`.
   Set<String> placeholders(Object? text) => {
-    for (final match in RegExp(r'\{(\w+)\}').allMatches('$text')) match[1]!,
+    for (final match in RegExp(r'(?<!\w)\{(\w+)\}').allMatches('$text'))
+      match[1]!,
   };
 
   // A missing text would be shown in Portuguese without any warning.

@@ -2,10 +2,6 @@
 
 Melhorias que ficaram para depois da rodada de 30/12/2026.
 
-## Visual
-
-- **Configurações organizadas** (pequena): agrupar as opções, com ícones e uma frase como "15 lembretes por dia, das 8h às 22h".
-
 ## Uso diário
 
 - **Exportar e recuperar dados** (média): hoje, trocar de celular pode significar perder o histórico.

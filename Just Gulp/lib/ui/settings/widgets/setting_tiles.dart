@@ -54,6 +54,7 @@ class GoalTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SettingTile(
+    icon: Icons.flag_outlined,
     title: context.l10n.dailyGoal,
     value: context.texts.volume(settings.dailyGoalMl),
     onTap: () async {
@@ -75,6 +76,7 @@ class DefaultAmountTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SettingTile(
+    icon: Icons.local_drink_outlined,
     title: context.l10n.defaultAmount,
     subtitle: context.l10n.defaultAmountHint,
     value: context.texts.volume(settings.defaultAmountMl),
@@ -99,6 +101,7 @@ class ReminderTimeTiles extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
       SettingTile(
+        icon: Icons.wb_sunny_outlined,
         title: context.l10n.start,
         value: formatMinutes(settings.startMinutes),
         enabled: settings.enabled,
@@ -110,6 +113,7 @@ class ReminderTimeTiles extends ConsumerWidget {
         ),
       ),
       SettingTile(
+        icon: Icons.bedtime_outlined,
         title: context.l10n.end,
         value: formatMinutes(settings.endMinutes),
         enabled: settings.enabled,
@@ -121,6 +125,7 @@ class ReminderTimeTiles extends ConsumerWidget {
         ),
       ),
       SettingTile(
+        icon: Icons.timer_outlined,
         title: context.l10n.interval,
         value: _formatInterval(settings.intervalMinutes),
         enabled: settings.enabled,
@@ -162,6 +167,7 @@ Future<int?> _pickInterval(BuildContext context) => showDialog<int>(
 class SettingTile extends StatelessWidget {
   const SettingTile({
     super.key,
+    required this.icon,
     required this.title,
     required this.value,
     required this.onTap,
@@ -169,6 +175,7 @@ class SettingTile extends StatelessWidget {
     this.enabled = true,
   });
 
+  final IconData icon;
   final String title;
   final String value;
   final String? subtitle;
@@ -177,10 +184,75 @@ class SettingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon),
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle!),
     trailing: Text(value, style: Theme.of(context).textTheme.bodyLarge),
     enabled: enabled,
     onTap: onTap,
+  );
+}
+
+/// A few settings about the same thing, in a card under their name.
+class SettingsSection extends StatelessWidget {
+  const SettingsSection({
+    super.key,
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+        ),
+        Card(
+          margin: EdgeInsets.zero,
+          // Or the ripple of the first and last ones would pass the corners.
+          clipBehavior: Clip.antiAlias,
+          child: ListTileTheme.merge(
+            // The icons leave less room for large text.
+            horizontalTitleGap: 8,
+            child: Column(children: children),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// A setting whose [child] needs the whole width, under its name.
+class WideSettingTile extends StatelessWidget {
+  const WideSettingTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.child,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      ListTile(leading: Icon(icon), title: Text(title)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
+    ],
   );
 }

@@ -701,11 +701,65 @@ abstract class AppLocalizations {
   /// **'Usada no botão \"Bebi\" da notificação'**
   String get defaultAmountHint;
 
+  /// No description provided for @goalAndDrinks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta e bebidas'**
+  String get goalAndDrinks;
+
+  /// No description provided for @remindersAndSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes e resumo'**
+  String get remindersAndSummary;
+
+  /// No description provided for @application.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicativo'**
+  String get application;
+
   /// No description provided for @reminders.
   ///
   /// In pt, this message translates to:
   /// **'Lembretes'**
   String get reminders;
+
+  /// No description provided for @remindersPerDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} lembretes por dia, {firstHour, plural, =0{da} =1{da} other{das}} {first} {lastHour, plural, =0{à} =1{à} other{às}} {last}'**
+  String remindersPerDay(
+    int count,
+    int firstHour,
+    String first,
+    int lastHour,
+    String last,
+  );
+
+  /// No description provided for @oneReminderPerDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 lembrete por dia, {hour, plural, =0{à} =1{à} other{às}} {time}'**
+  String oneReminderPerDay(int hour, String time);
+
+  /// No description provided for @remindersOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligados'**
+  String get remindersOff;
+
+  /// Time pattern of a whole hour in a sentence, such as '8h'.
+  ///
+  /// In pt, this message translates to:
+  /// **'H\'h\''**
+  String get hourPattern;
+
+  /// No description provided for @hourAndMinutesPattern.
+  ///
+  /// In pt, this message translates to:
+  /// **'H\'h\'mm'**
+  String get hourAndMinutesPattern;
 
   /// No description provided for @start.
   ///

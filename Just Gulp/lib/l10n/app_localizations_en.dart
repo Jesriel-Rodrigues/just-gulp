@@ -364,7 +364,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultAmountHint => 'Used by the \"Drank\" button in reminders';
 
   @override
+  String get goalAndDrinks => 'Goal and drinks';
+
+  @override
+  String get remindersAndSummary => 'Reminders and summary';
+
+  @override
+  String get application => 'App';
+
+  @override
   String get reminders => 'Reminders';
+
+  @override
+  String remindersPerDay(
+    int count,
+    int firstHour,
+    String first,
+    int lastHour,
+    String last,
+  ) {
+    return '$count reminders a day, from $first to $last';
+  }
+
+  @override
+  String oneReminderPerDay(int hour, String time) {
+    return '1 reminder a day, at $time';
+  }
+
+  @override
+  String get remindersOff => 'Off';
+
+  @override
+  String get hourPattern => 'HH:mm';
+
+  @override
+  String get hourAndMinutesPattern => 'HH:mm';
 
   @override
   String get start => 'Start';
