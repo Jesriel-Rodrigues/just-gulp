@@ -2,12 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/providers.dart';
 import '../config/texts_provider.dart';
-import '../domain/models/drink_entry.dart';
 import '../domain/models/reminder_settings.dart';
-import '../domain/reminder_schedule.dart';
 import '../ui/core/preferences_view_model.dart';
 import '../ui/core/report_failure.dart';
 import 'show_on_home_widget.dart';
+import 'write_reminders.dart';
 
 final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
 
@@ -124,20 +123,11 @@ class ReminderSync {
     ReminderSettings settings,
     DateTime now, {
     bool onlyChanges = false,
-  }) async {
-    final today = await _ref.read(drinkRepositoryProvider).entriesOn(now);
-    await _ref
-        .read(reminderRepositoryProvider)
-        .syncReminders(
-          settings,
-          now,
-          onlyChanges: onlyChanges,
-          quietUntil: quietUntil(
-            settings,
-            now,
-            totalMl: totalOf(today),
-            lastDrinkAt: today.firstOrNull?.createdAt,
-          ),
-        );
-  }
+  }) => writeReminders(
+    _ref.read(reminderRepositoryProvider),
+    _ref.read(drinkRepositoryProvider),
+    settings,
+    now,
+    onlyChanges: onlyChanges,
+  );
 }

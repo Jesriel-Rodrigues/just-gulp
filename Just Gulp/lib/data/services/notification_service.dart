@@ -51,6 +51,13 @@ class ScheduledNotice {
   }
 }
 
+/// When the notice scheduled with [payload] fires, for the first time if daily.
+DateTime? timeOf(String? payload) {
+  final parts = payload?.split(';') ?? const [];
+  final millis = parts.length > 2 ? int.tryParse(parts[2]) : null;
+  return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+}
+
 int? drinkAmountOf(String? payload) =>
     int.tryParse(payload?.split(';').first ?? '');
 
