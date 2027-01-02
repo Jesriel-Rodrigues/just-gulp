@@ -40,10 +40,13 @@ void onBackgroundNotificationResponse(NotificationResponse response) =>
 
 /// Started by `BackgroundWork.kt`, in an engine of its own that ends with it.
 ///
-/// [args] are either `drink` and the amount, from the home widget, or `refresh`
-/// and the languages of the phone, when it changed.
+/// [args] are either `drink` and the amount, from the home widget, or the
+/// languages of the phone after `refresh`, when it changed, or `start`, when it
+/// was turned on.
 @pragma('vm:entry-point')
 Future<void> backgroundWork(List<String> args) async {
+  const channel = MethodChannel('just_gulp/background');
+  Future<void> letNextStart() => channel.invokeMethod('next');
   try {
     await switch (args) {
       ['drink', final amount] => _run(
@@ -52,9 +55,11 @@ Future<void> backgroundWork(List<String> args) async {
           DateTime.now(),
           amountMl: int.tryParse(amount),
         ),
+        onSaved: letNextStart,
       ),
-      ['refresh', final locales] => _run(
-        (handler) => handler.refresh(DateTime.now()),
+      [final change && ('refresh' || 'start'), final locales] => _run(
+        (handler) =>
+            handler.refresh(DateTime.now(), phoneStarted: change == 'start'),
         phoneLocales: localesFromTags(locales),
       ),
       _ => throw ArgumentError.value(args, 'args'),
@@ -62,12 +67,14 @@ Future<void> backgroundWork(List<String> args) async {
   } catch (error, stack) {
     reportFailure(error, stack);
   } finally {
-    await const MethodChannel('just_gulp/background').invokeMethod('done');
+    await channel.invokeMethod('done');
   }
 }
 
+/// [onSaved] runs once only Health Connect may still be missing.
 Future<void> _run(
   Future<void> Function(NotificationActionHandler handler) task, {
+  Future<void> Function()? onSaved,
   List<Locale>? phoneLocales,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -97,8 +104,12 @@ Future<void> _run(
   );
 
   IsolateNameServer.lookupPortByName(drinksChangedPort)?.send(null);
-  // Health Connect may never answer.
-  await drinks.sent.timeout(const Duration(seconds: 10), onTimeout: () {});
+  // Health Connect may never answer. It usually does at once, and until then
+  // Android surely keeps this process alive, so it gets a moment first.
+  final sent = drinks.sent;
+  await sent.timeout(const Duration(seconds: 2), onTimeout: () {});
+  await onSaved?.call();
+  await sent.timeout(const Duration(seconds: 8), onTimeout: () {});
 }
 
 /// Never fails, as saving the drink matters more than its language.

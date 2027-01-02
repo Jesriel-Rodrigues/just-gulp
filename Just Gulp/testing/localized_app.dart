@@ -4,6 +4,7 @@ import 'package:just_gulp/l10n/app_texts.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ptTexts = AppTexts(const Locale('pt'), Measure.metric);
+final enTexts = AppTexts(const Locale('en'), Measure.metric);
 
 /// Shows [home] in Portuguese, for tests of a single screen.
 class LocalizedApp extends StatelessWidget {

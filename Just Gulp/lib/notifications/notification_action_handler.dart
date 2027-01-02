@@ -2,9 +2,8 @@ import '../data/repositories/drink_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/home_widget_service.dart';
-import '../domain/models/drink_entry.dart';
-import '../domain/reminder_schedule.dart';
 import 'show_on_home_widget.dart';
+import 'write_reminders.dart';
 
 const drinkActionId = 'drink';
 const snoozeActionId = 'snooze';
@@ -32,20 +31,15 @@ class NotificationActionHandler {
         final settings = await _settings.load();
         await _drinks.add(amountMl ?? settings.defaultAmountMl, now);
         await _reminders.cancelSnooze();
-        final today = await _drinks.entriesOn(now);
-        final total = totalOf(today);
+        final total = await _drinks.totalOn(now);
         await showOnHomeWidget(_homeWidget, settings, total, now);
         await _reminders.updateTodaySummary(settings, total, now);
-        await _reminders.syncReminders(
+        await writeReminders(
+          _reminders,
+          _drinks,
           settings,
           now,
           onlyChanges: true,
-          quietUntil: quietUntil(
-            settings,
-            now,
-            totalMl: total,
-            lastDrinkAt: today.firstOrNull?.createdAt,
-          ),
         );
       case snoozeActionId:
         await _reminders.snooze(await _settings.load(), now);
@@ -54,23 +48,26 @@ class NotificationActionHandler {
 
   /// Writes every notice and the home widget again, after the time zone, the
   /// clock or the language of the phone changed.
-  Future<void> refresh(DateTime now) async {
+  ///
+  /// After the phone was off ([phoneStarted]), Android still has to deliver the
+  /// summaries it missed, so those are left alone.
+  Future<void> refresh(DateTime now, {bool phoneStarted = false}) async {
     final settings = await _settings.load();
-    final today = await _drinks.entriesOn(now);
-    final total = totalOf(today);
-    await showOnHomeWidget(_homeWidget, settings, total, now);
-    await _reminders.syncReminders(
+    await showOnHomeWidget(
+      _homeWidget,
       settings,
+      await _drinks.totalOn(now),
       now,
-      quietUntil: quietUntil(
-        settings,
-        now,
-        totalMl: total,
-        lastDrinkAt: today.firstOrNull?.createdAt,
-      ),
     );
-    await _reminders.cancelLateSummary(settings, now);
+    await writeReminders(_reminders, _drinks, settings, now);
+    await _reminders.rewriteSnooze(settings, now);
+    if (!phoneStarted) await _reminders.cancelLateSummary(settings, now);
     // Read again: a notification button may have just added a drink.
-    await _reminders.syncSummaries(settings, await _drinks.totalOn(now), now);
+    await _reminders.syncSummaries(
+      settings,
+      await _drinks.totalOn(now),
+      now,
+      keepMissed: phoneStarted,
+    );
   }
 }

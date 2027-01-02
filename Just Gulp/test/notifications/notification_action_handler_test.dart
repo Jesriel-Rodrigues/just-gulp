@@ -159,6 +159,72 @@ void main() {
       );
     });
 
+    test('stays quiet when the goal is met while it was writing', () async {
+      final slow = service.slow = Completer<void>();
+      final refreshed = handler.refresh(now);
+      await pumpEventQueue();
+      await drinks.add(2000, now);
+      slow.complete();
+      await refreshed;
+
+      expect(
+        service.scheduled.values.where(
+          (notice) => notice.repeatsDaily && notice.at.day == now.day,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('keeps the summaries missed while the phone was off', () async {
+      await drinks.add(500, now);
+      await handler.refresh(now);
+      final missed = service.scheduled[summaryId(now)]!;
+
+      for (final startedAt in [
+        DateTime(2026, 12, 29, 22, 20),
+        DateTime(2026, 12, 30, 7),
+      ]) {
+        await handler.refresh(startedAt, phoneStarted: true);
+
+        expect(service.scheduled[summaryId(now)], same(missed));
+      }
+      expect(service.scheduled[summaryId(DateTime(2026, 12, 30))]!.at.day, 30);
+    });
+
+    test('a snooze never waits longer after the clock went back', () async {
+      await reminders.snooze(const ReminderSettings(), now);
+      final earlier = now.subtract(const Duration(hours: 3));
+
+      await handler.refresh(earlier);
+
+      expect(
+        service.scheduled[snoozeId]!.at,
+        earlier.add(const Duration(minutes: 5)),
+      );
+    });
+
+    test('a snooze changes language and keeps its time', () async {
+      await reminders.snooze(const ReminderSettings(), now);
+      final english = NotificationActionHandler(
+        drinks,
+        FakeSettingsRepository(const ReminderSettings()),
+        ReminderRepository(service, enTexts),
+        homeWidget,
+      );
+
+      await english.refresh(now.add(const Duration(minutes: 1)));
+
+      final snooze = service.scheduled[snoozeId]!;
+      expect(snooze.title, enTexts.l10n.reminderTitle);
+      expect(snooze.at, now.add(const Duration(minutes: 5)));
+    });
+
+    test('creates no snooze', () async {
+      await handler.refresh(now);
+
+      expect(service.scheduled.containsKey(snoozeId), isFalse);
+    });
+
     test('adds no drink', () async {
       await handler.refresh(now);
 

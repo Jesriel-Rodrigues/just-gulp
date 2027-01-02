@@ -14,15 +14,16 @@ import io.flutter.plugin.common.MethodChannel
  * Runs `backgroundWork` of `background_entry.dart` without opening the app.
  *
  * One at a time, so that two changes in a row cannot mix their notices. Android keeps the process
- * alive until the broadcast is finished, which is only once the Dart code ends. Everything here
- * happens on the main thread.
+ * alive until the broadcast is finished, which is once the Dart code ends or says `next`: then only
+ * Health Connect is missing, and the next drink must not wait for it. Everything here happens on the
+ * main thread.
  */
 object BackgroundWork {
     private class Work(val args: List<String>, val broadcast: BroadcastReceiver.PendingResult)
 
     private const val TAG = "BackgroundWork"
 
-    /** Android gives up on a broadcast after 60 seconds. */
+    /** Android gives up on a background broadcast after 60 seconds, and on a foreground one after 10. */
     private const val LIMIT_MILLIS = 25_000L
 
     private val handler = Handler(Looper.getMainLooper())
@@ -39,14 +40,20 @@ object BackgroundWork {
         val work = waiting.removeFirstOrNull() ?: return
         running = true
         var engine: FlutterEngine? = null
+        var released = false
         var ended = false
+        fun release() {
+            if (released) return
+            released = true
+            work.broadcast.finish()
+            running = false
+            runNext(context)
+        }
         fun end() {
             if (ended) return
             ended = true
             engine?.destroy()
-            work.broadcast.finish()
-            running = false
-            runNext(context)
+            release()
         }
         val giveUp = Runnable {
             Log.w(TAG, "Took too long: ${work.args.first()}")
@@ -56,11 +63,15 @@ object BackgroundWork {
             engine = FlutterEngine(context).also {
                 // Before the Dart code starts, which may end at any moment.
                 MethodChannel(it.dartExecutor.binaryMessenger, "just_gulp/background")
-                    .setMethodCallHandler { _, result ->
+                    .setMethodCallHandler { call, result ->
                         result.success(null)
-                        handler.removeCallbacks(giveUp)
                         // Not while the engine is still delivering this message.
-                        handler.post(::end)
+                        if (call.method == "next") {
+                            handler.post(::release)
+                        } else {
+                            handler.removeCallbacks(giveUp)
+                            handler.post(::end)
+                        }
                     }
                 it.dartExecutor.executeDartEntrypoint(
                     DartEntrypoint(
