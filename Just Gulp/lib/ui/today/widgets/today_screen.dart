@@ -159,7 +159,8 @@ class _TodayContent extends ConsumerWidget {
         const PermissionBanner(),
         if (ref.watch(_pausedProvider)) const _PausedNote(),
         Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 32),
+          // Room for the droplet to jump.
+          padding: const EdgeInsets.only(top: 24, bottom: 32),
           child: Column(
             key: const Key('today-total'),
             children: [

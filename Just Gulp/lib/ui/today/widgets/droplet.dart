@@ -7,6 +7,7 @@ import '../../../domain/droplet_mood.dart';
 import '../../../domain/goal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/app_texts.dart';
+import '../../core/motion.dart';
 import '../../core/theme.dart';
 
 /// The character of the today screen. It fills up as the day's goal gets closer
@@ -57,7 +58,7 @@ class DropletState extends State<Droplet> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (prefersStillness(context)) {
       _idle.value = 0;
       _fill.value = 1;
       _jump.value = 1;
@@ -70,7 +71,7 @@ class DropletState extends State<Droplet> with TickerProviderStateMixin {
   void didUpdateWidget(Droplet oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = _progressOf(oldWidget);
-    final still = MediaQuery.disableAnimationsOf(context);
+    final still = prefersStillness(context);
     if (_progressOf(widget) != before) {
       _from = _filledUpTo(before);
       still ? _fill.value = 1 : _fill.forward(from: 0);
@@ -94,6 +95,8 @@ class DropletState extends State<Droplet> with TickerProviderStateMixin {
       context.texts.measure,
     );
     return Semantics(
+      // Otherwise the total below it would be read as part of the image.
+      container: true,
       image: true,
       label: _labelOf(mood, context.l10n),
       child: RepaintBoundary(
@@ -118,6 +121,11 @@ String _labelOf(DropletMood mood, AppLocalizations l10n) => switch (mood) {
   DropletMood.excited => l10n.dropletExcited,
   DropletMood.partying => l10n.dropletPartying,
 };
+
+/// Where the water of the droplet starts, for a [progress] from 0 to 1. Some
+/// always shows, and every drink makes it rise.
+@visibleForTesting
+double dropletWaterTop(double progress) => lerpDouble(112, 24, progress)!;
 
 /// Draws on a canvas of [Droplet.size].
 class _DropletPainter extends CustomPainter {
@@ -148,8 +156,8 @@ class _DropletPainter extends CustomPainter {
 
   static final _jumpHeight = TweenSequence([
     TweenSequenceItem(tween: ConstantTween(0.0), weight: 18),
-    TweenSequenceItem(tween: _eased(0, -26, Curves.easeOut), weight: 27),
-    TweenSequenceItem(tween: _eased(-26, 0, Curves.easeIn), weight: 30),
+    TweenSequenceItem(tween: _eased(0, -24, Curves.easeOut), weight: 27),
+    TweenSequenceItem(tween: _eased(-24, 0, Curves.easeIn), weight: 30),
     TweenSequenceItem(tween: ConstantTween(0.0), weight: 25),
   ]);
 
@@ -212,8 +220,7 @@ class _DropletPainter extends CustomPainter {
     canvas.drawPath(_body, Paint()..color = _colors.empty);
     canvas.save();
     canvas.clipPath(_body);
-    // Some water always shows.
-    final top = 122 - 98 * max(0.1, _droplet._filledUpTo(_progress));
+    final top = dropletWaterTop(_droplet._filledUpTo(_progress));
     final turn = _loop(4) * 2 * pi;
     final water = Path()..moveTo(0, 140);
     for (var x = 0.0; x <= 120; x += 4) {

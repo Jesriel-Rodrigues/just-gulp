@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion.dart';
 import '../../core/theme.dart';
 
 /// The part of the screen under water, for a [progress] from 0 to 1. Some water
@@ -51,7 +52,7 @@ class TideBackgroundState extends State<TideBackground>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (prefersStillness(context)) {
       _waves.stop();
     } else if (!_waves.isAnimating) {
       _waves.repeat();
@@ -67,7 +68,7 @@ class TideBackgroundState extends State<TideBackground>
       oldWidget.progress,
       Curves.easeInOutCubic.transform(_rise.value),
     )!;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (prefersStillness(context)) {
       _rise.value = 1;
       _shake.value = 1;
     } else {

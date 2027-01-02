@@ -43,6 +43,12 @@ void main() {
     });
   }
 
+  test('building the same theme again changes nothing', () {
+    for (final brightness in Brightness.values) {
+      expect(buildTheme(brightness), buildTheme(brightness));
+    }
+  });
+
   test('status bar icons contrast with the background', () {
     Brightness? icons(Brightness brightness) =>
         buildTheme(brightness)

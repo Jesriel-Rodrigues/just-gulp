@@ -66,6 +66,23 @@ void main() {
     expect(find.bySemanticsLabel('Gota festejando'), findsOneWidget);
   });
 
+  testWidgets('stands still when the iPhone reduces motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await show(tester, 200);
+    await show(tester, 1000);
+    await tester.pumpAndSettle();
+
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  test('water rises from the first drink on', () {
+    expect(dropletWaterTop(0.05), lessThan(dropletWaterTop(0)));
+    expect(dropletWaterTop(0.1), lessThan(dropletWaterTop(0.05)));
+    expect(dropletWaterTop(1), 24);
+  });
+
   testWidgets('draws every mood through its whole loop', (tester) async {
     for (final brightness in Brightness.values) {
       for (final totalMl in [0, 400, 1000, 1600, 2000]) {

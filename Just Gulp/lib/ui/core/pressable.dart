@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 /// Makes a button feel pressed: it shrinks under the finger, springs back and
 /// gives a short vibration.
 class Pressable extends StatefulWidget {
@@ -47,7 +49,7 @@ class _PressableState extends State<Pressable>
 
   void _press() {
     _held = true;
-    if (!MediaQuery.disableAnimationsOf(context)) _controller.forward();
+    if (!prefersStillness(context)) _controller.forward();
   }
 
   /// A quick tap ends before the shrink does, so that one is reversed by the

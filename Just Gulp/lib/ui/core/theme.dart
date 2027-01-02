@@ -153,6 +153,9 @@ const _darkTide = TideColors(
   barOnGoal: Color(0xFF9BEBFA),
 );
 
+const _lightDroplet = DropletColors(sleep: _ink);
+const _darkDroplet = DropletColors(sleep: Color(0xFFE4F6FB));
+
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final base = ThemeData(
@@ -160,7 +163,7 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamily: 'Nunito',
     extensions: [
       dark ? _darkTide : _lightTide,
-      DropletColors(sleep: (dark ? _darkColors : _lightColors).onSurface),
+      dark ? _darkDroplet : _lightDroplet,
     ],
   );
   TextStyle? round(TextStyle? style) =>
