@@ -5,7 +5,6 @@ Melhorias que ficaram para depois da rodada de 30/12/2026.
 ## Visual
 
 - **Configurações organizadas** (pequena): agrupar as opções, com ícones e uma frase como "15 lembretes por dia, das 8h às 22h".
-- **Personagem gota** (grande): um personagem que reage ao progresso do dia. Exige desenhar várias expressões.
 
 ## Uso diário
 

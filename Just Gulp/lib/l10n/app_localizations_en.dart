@@ -91,6 +91,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalMet => 'Goal reached!';
 
   @override
+  String get dropletAsleep => 'Sleepy droplet';
+
+  @override
+  String get dropletWaking => 'Droplet waking up';
+
+  @override
+  String get dropletContent => 'Happy droplet';
+
+  @override
+  String get dropletExcited => 'Excited droplet';
+
+  @override
+  String get dropletPartying => 'Droplet celebrating';
+
+  @override
   String get goalMetLabel => 'Goal reached';
 
   @override

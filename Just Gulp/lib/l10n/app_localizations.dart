@@ -233,6 +233,36 @@ abstract class AppLocalizations {
   /// **'Meta batida!'**
   String get goalMet;
 
+  /// Read by screen readers, like the next four.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gota com sono'**
+  String get dropletAsleep;
+
+  /// No description provided for @dropletWaking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gota acordando'**
+  String get dropletWaking;
+
+  /// No description provided for @dropletContent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gota contente'**
+  String get dropletContent;
+
+  /// No description provided for @dropletExcited.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gota animada'**
+  String get dropletExcited;
+
+  /// No description provided for @dropletPartying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gota festejando'**
+  String get dropletPartying;
+
   /// Read by screen readers next to a day.
   ///
   /// In pt, this message translates to:

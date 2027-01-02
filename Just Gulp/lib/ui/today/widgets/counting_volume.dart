@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../l10n/app_texts.dart';
+import '../../core/motion.dart';
 
 /// An amount that counts up, or down, to its new value.
 class CountingVolume extends StatelessWidget {
@@ -12,7 +13,7 @@ class CountingVolume extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder(
     tween: IntTween(end: ml),
-    duration: MediaQuery.disableAnimationsOf(context)
+    duration: prefersStillness(context)
         ? Duration.zero
         : const Duration(milliseconds: 900),
     curve: Curves.easeOutCubic,

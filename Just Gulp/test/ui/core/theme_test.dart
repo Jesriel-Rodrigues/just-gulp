@@ -28,6 +28,8 @@ void main() {
         ('text button', colors.primary, colors.surface),
         ('on water', colors.onSurface, tide.front),
         ('on back wave', colors.onSurface, tide.back),
+        for (final under in [colors.surface, tide.back, tide.front])
+          ('on glass', colors.onSurface, Color.alphaBlend(tide.glass, under)),
         ('icon on sun or moon', colors.onSurfaceVariant, tide.sun),
       ]) {
         expect(contrast(text, ground), greaterThanOrEqualTo(4.5), reason: name);
@@ -40,6 +42,12 @@ void main() {
       expect(contrast(tide.bar, tide.barOnGoal), greaterThan(2));
     });
   }
+
+  test('building the same theme again changes nothing', () {
+    for (final brightness in Brightness.values) {
+      expect(buildTheme(brightness), buildTheme(brightness));
+    }
+  });
 
   test('status bar icons contrast with the background', () {
     Brightness? icons(Brightness brightness) =>

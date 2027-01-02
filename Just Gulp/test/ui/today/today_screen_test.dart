@@ -61,6 +61,21 @@ void main() {
     expect(find.text('Nenhum registro hoje'), findsOneWidget);
   });
 
+  testWidgets('screen readers get the droplet apart from the total', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Gota com sono')),
+      isSemantics(label: 'Gota com sono', isImage: true),
+    );
+    expect(
+      tester.getSemantics(total('0 ml')),
+      isNot(isSemantics(isImage: true)),
+    );
+  });
+
   testWidgets('shows how much is missing for the goal', (tester) async {
     await env.drinks.add(900, env.now);
     await pumpScreen(tester);
