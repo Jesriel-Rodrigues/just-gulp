@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/ui/core/theme.dart';
@@ -42,7 +43,7 @@ void main() {
     String text, {
     bool liters = false,
   }) async {
-    await tester.tap(find.text('Outra quantidade'));
+    await tester.tap(find.text('Outra bebida ou quantidade'));
     await tester.pumpAndSettle();
     if (liters) {
       await tester.tap(find.text('L'));
@@ -94,7 +95,7 @@ void main() {
     int minute, {
     Duration takes = Duration.zero,
   }) async {
-    await tester.tap(find.text('Outra quantidade'));
+    await tester.tap(find.text('Outra bebida ou quantidade'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '300');
     await tester.tap(find.text('Agora'));
@@ -109,6 +110,24 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('another drink counts for the goal and shows its name', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Outra bebida ou quantidade'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Café'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '200');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(env.drinks.entries.single.kind, DrinkKind.coffee);
+    expect(total('200 ml'), findsOneWidget);
+    expect(find.text('Café, 15:30'), findsOneWidget);
+  });
 
   testWidgets('a drink can be logged at an earlier time', (tester) async {
     await pumpScreen(tester);
@@ -349,7 +368,7 @@ void main() {
 
       expect(total('300 ml'), findsOneWidget);
       expect(
-        find.text('Água registrada, mas os avisos não foram atualizados.'),
+        find.text('Registrado, mas os avisos não foram atualizados.'),
         findsOneWidget,
       );
     },

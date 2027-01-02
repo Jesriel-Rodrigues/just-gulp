@@ -175,7 +175,7 @@ void main() {
       expect(notices.last.at, DateTime(2027, 1, 4, 21));
       expect(
         notices.skip(1).map((notice) => notice.body),
-        everyElement('Nenhum registro de água.'),
+        everyElement('Nenhum registro no dia.'),
       );
     },
   );

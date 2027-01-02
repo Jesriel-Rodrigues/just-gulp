@@ -1,21 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/models/drink_entry.dart';
 import '../../domain/reminder_schedule.dart';
 import '../../domain/volume.dart';
 import '../../l10n/app_texts.dart';
+import 'drink_kind.dart';
 import 'pressable.dart';
 import 'time_format.dart';
 import 'time_picker.dart';
 
-typedef DrinkInput = ({int amountMl, DateTime? at});
+typedef DrinkInput = ({int amountMl, DateTime? at, DrinkKind kind});
 
-/// Asks for an amount and when it was drunk. A null time means now.
+/// Asks for a drink, its amount and when it was drunk. A null time means now.
 Future<DrinkInput?> showDrinkDialog(
   BuildContext context,
   DateTime Function() clock,
 ) => showDialog<DrinkInput>(
   context: context,
-  builder: (_) => _AmountDialog(clock: clock),
+  builder: (_) => _AmountDialog(title: context.l10n.whatYouDrank, clock: clock),
 );
 
 /// Asks for an amount and returns it in ml, or null when cancelled.
@@ -37,7 +39,7 @@ class _AmountDialog extends StatefulWidget {
   /// Just "amount" when not given.
   final String? title;
 
-  /// When set, the dialog also asks for the time.
+  /// When set, the dialog also asks for the drink and the time.
   final DateTime Function()? clock;
   final int? initialMl;
 
@@ -59,6 +61,7 @@ class _AmountDialogState extends State<_AmountDialog> {
   late final _controller = TextEditingController(text: _initialText);
   String? _error;
   DateTime? _at;
+  var _kind = DrinkKind.water;
 
   @override
   void dispose() {
@@ -79,7 +82,7 @@ class _AmountDialogState extends State<_AmountDialog> {
             : context.l10n.amountOutOfRange,
       );
     } else {
-      Navigator.of(context).pop((amountMl: amount, at: _at));
+      Navigator.of(context).pop((amountMl: amount, at: _at, kind: _kind));
     }
   }
 
@@ -106,6 +109,25 @@ class _AmountDialogState extends State<_AmountDialog> {
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (widget.clock != null) ...[
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final kind in DrinkKind.values)
+                  ChoiceChip(
+                    avatar: Icon(kind.icon),
+                    showCheckmark: false,
+                    label: Text(kind.label(context.l10n)),
+                    selected: kind == _kind,
+                    onSelected: (_) => setState(() => _kind = kind),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (!_inFluidOunces) ...[
           SegmentedButton<VolumeUnit>(
             segments: const [

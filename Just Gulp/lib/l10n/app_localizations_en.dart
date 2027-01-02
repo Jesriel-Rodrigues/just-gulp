@@ -99,7 +99,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get otherAmount => 'Other amount';
+  String get otherAmount => 'Other drink or amount';
+
+  @override
+  String get whatYouDrank => 'What did you drink?';
+
+  @override
+  String get water => 'Water';
+
+  @override
+  String get coffee => 'Coffee';
+
+  @override
+  String get tea => 'Tea';
+
+  @override
+  String get juice => 'Juice';
+
+  @override
+  String get milk => 'Milk';
+
+  @override
+  String get soda => 'Soda';
 
   @override
   String get noDrinksToday => 'Nothing logged today';
@@ -429,7 +450,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get summaryEmpty => 'No water logged.';
+  String get summaryEmpty => 'Nothing logged that day.';
 
   @override
   String summaryGoalMet(String total) {
@@ -445,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersChannel => 'Reminders to drink water';
 
   @override
-  String get summaryChannel => 'Your water total at the end of the day';
+  String get summaryChannel => 'Your total at the end of the day';
 
   @override
   String get phrase1 => 'How about a glass now?';

@@ -20,9 +20,18 @@ class FakeDrinkRepository implements DrinkRepository {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   @override
-  Future<DrinkEntry> add(int amountMl, DateTime at) async {
+  Future<DrinkEntry> add(
+    int amountMl,
+    DateTime at, {
+    DrinkKind kind = DrinkKind.water,
+  }) async {
     if (failing) throw StateError('disk full');
-    final entry = DrinkEntry(id: _nextId++, amountMl: amountMl, createdAt: at);
+    final entry = DrinkEntry(
+      id: _nextId++,
+      amountMl: amountMl,
+      createdAt: at,
+      kind: kind,
+    );
     entries.add(entry);
     return entry;
   }

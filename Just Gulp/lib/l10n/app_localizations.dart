@@ -248,8 +248,50 @@ abstract class AppLocalizations {
   /// No description provided for @otherAmount.
   ///
   /// In pt, this message translates to:
-  /// **'Outra quantidade'**
+  /// **'Outra bebida ou quantidade'**
   String get otherAmount;
+
+  /// No description provided for @whatYouDrank.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você bebeu?'**
+  String get whatYouDrank;
+
+  /// No description provided for @water.
+  ///
+  /// In pt, this message translates to:
+  /// **'Água'**
+  String get water;
+
+  /// No description provided for @coffee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Café'**
+  String get coffee;
+
+  /// No description provided for @tea.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chá'**
+  String get tea;
+
+  /// No description provided for @juice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suco'**
+  String get juice;
+
+  /// No description provided for @milk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Leite'**
+  String get milk;
+
+  /// No description provided for @soda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refrigerante'**
+  String get soda;
 
   /// No description provided for @noDrinksToday.
   ///
@@ -296,7 +338,7 @@ abstract class AppLocalizations {
   /// No description provided for @noticesFailed.
   ///
   /// In pt, this message translates to:
-  /// **'Água registrada, mas os avisos não foram atualizados.'**
+  /// **'Registrado, mas os avisos não foram atualizados.'**
   String get noticesFailed;
 
   /// No description provided for @settingNoticesFailed.
@@ -842,7 +884,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryEmpty.
   ///
   /// In pt, this message translates to:
-  /// **'Nenhum registro de água.'**
+  /// **'Nenhum registro no dia.'**
   String get summaryEmpty;
 
   /// No description provided for @summaryGoalMet.
@@ -866,7 +908,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryChannel.
   ///
   /// In pt, this message translates to:
-  /// **'Total de água no fim do dia'**
+  /// **'Total bebido, no fim do dia'**
   String get summaryChannel;
 
   /// No description provided for @phrase1.

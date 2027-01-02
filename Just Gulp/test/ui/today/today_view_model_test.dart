@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/config/providers.dart';
+import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 import 'package:just_gulp/notifications/notification_action_handler.dart';
@@ -51,7 +52,7 @@ void main() {
       await viewModel().add(300, at: DateTime(2026, 12, 28, 23));
 
       expect(state().totalMl, 0);
-      expect(todaySummary(), 'Nenhum registro de água.');
+      expect(todaySummary(), 'Nenhum registro no dia.');
       expect(env.notifications.scheduled.containsKey(snoozeId), isTrue);
     },
   );
@@ -105,7 +106,7 @@ void main() {
 
     expect(state().totalMl, 0);
     expect(state().entries, isEmpty);
-    expect(todaySummary(), 'Nenhum registro de água.');
+    expect(todaySummary(), 'Nenhum registro no dia.');
   });
 
   test('restore brings the entry back at its own time', () async {
@@ -119,6 +120,17 @@ void main() {
     expect(state().entries.single.amountMl, 300);
     expect(state().entries.single.createdAt, entry.createdAt);
     expect(todaySummary(), 'Você bebeu 300 ml de 2 L.');
+  });
+
+  test('bringing back a deleted drink keeps what it was', () async {
+    await viewModel().add(300, kind: DrinkKind.juice);
+    final entry = state().entries.single;
+    await viewModel().delete(entry);
+
+    await viewModel().restore(entry);
+
+    expect(state().entries.single.kind, DrinkKind.juice);
+    expect(state().totalMl, 300);
   });
 
   test('message on drinks port refreshes', () async {
