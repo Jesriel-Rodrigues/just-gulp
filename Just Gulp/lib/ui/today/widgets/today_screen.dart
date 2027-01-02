@@ -14,6 +14,7 @@ import '../../core/messages.dart';
 import '../../core/permission_banner.dart';
 import '../../core/preferences_view_model.dart';
 import '../../core/pressable.dart';
+import '../../core/theme.dart';
 import '../../core/time_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/streak_provider.dart';
@@ -227,7 +228,7 @@ class _TodayContent extends ConsumerWidget {
         if (today.entries.isEmpty)
           Center(child: Text(context.l10n.noDrinksToday))
         else
-          Card(
+          _GlassCard(
             child: Column(
               children: [
                 for (final entry in today.entries)
@@ -334,6 +335,40 @@ class _StreakBadge extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(child: Text(context.l10n.streak(days))),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lets the water rising behind it show through.
+class _GlassCard extends StatelessWidget {
+  const _GlassCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tide = theme.extension<TideColors>()!;
+    // The softer color of these is hard to read over the water.
+    final ink = theme.colorScheme.onSurface;
+    return Card(
+      color: tide.glass,
+      // A shadow would show through.
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: tide.glassEdge),
+      ),
+      child: ListTileTheme.merge(
+        iconColor: ink,
+        subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(color: ink),
+        child: IconButtonTheme(
+          data: IconButtonThemeData(
+            style: IconButton.styleFrom(foregroundColor: ink),
+          ),
+          child: child,
         ),
       ),
     );

@@ -28,6 +28,8 @@ void main() {
         ('text button', colors.primary, colors.surface),
         ('on water', colors.onSurface, tide.front),
         ('on back wave', colors.onSurface, tide.back),
+        for (final under in [colors.surface, tide.back, tide.front])
+          ('on glass', colors.onSurface, Color.alphaBlend(tide.glass, under)),
         ('icon on sun or moon', colors.onSurfaceVariant, tide.sun),
       ]) {
         expect(contrast(text, ground), greaterThanOrEqualTo(4.5), reason: name);

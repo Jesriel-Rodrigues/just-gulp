@@ -20,6 +20,7 @@ A tela Hoje ganha um personagem, uma gota que enche conforme a pessoa bebe e mos
 - Pula a cada bebida registrada, também pelo widget ou pela notificação com o app aberto. Ao apagar um registro, só o nível desce.
 - Fica parada quando o celular está com as animações desligadas.
 - O leitor de tela diz como ela está.
+- A lista do dia fica num cartão de vidro: translúcido, com borda clara e sem sombra, para a água aparecer subindo atrás. Foi escolhido entre ele, a lista sem cartão e uma cápsula por registro.
 
 ## Fora desta entrega
 
