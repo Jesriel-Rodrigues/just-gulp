@@ -22,6 +22,7 @@
 
   "dayPattern": "EEE, MMM d",
   "shortDayPattern": "MMM d",
+  "fullDayPattern": "MMM d, y",
   "monthOfYear": "{month} {year}",
   "dayRange": "{first} – {last}",
 
@@ -41,6 +42,7 @@
   "see": "View",
   "newAchievement": "New achievement: {name}",
   "newAchievements": "{count} new achievements",
+  "locked": "Locked",
   "firstDrink": "First drink",
   "firstGoal": "First goal reached",
   "litersDrunk": "{liters} liters",

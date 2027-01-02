@@ -25,9 +25,10 @@ Só um fica ativo por vez, e trocar ou desistir pede confirmação. O dia em que
 ## Como funciona
 
 - As regras ficam em `lib/domain/achievements.dart`, sem depender de tela nem de banco.
-- O banco passa para a versão 3, com as tabelas `achievements` e `challenges`. Os nomes salvos não podem mudar.
+- O banco passa para a versão 3, com as tabelas `achievements`, `challenges` e `goals`. Os nomes salvos não podem mudar.
 - O cálculo roda com o app aberto, a cada mudança nos registros ou na meta. O que foi bebido pelo widget ou pela notificação é contado na próxima abertura.
-- O aviso aparece dentro do app, com um botão para ver, e espera a mensagem do registro sair. Não há notificação.
+- O aviso aparece dentro do app, com um botão para ver. Ele espera a mensagem do registro sair e volta se outra mensagem o tirar da tela. Não há notificação.
+- A tabela `goals` guarda a meta a partir de cada dia. Mudar a meta vale daquele dia em diante: não dá conquistas do passado nem apaga os dias de um desafio. A sequência da tela Hoje usa a mesma conta.
 
 ## Fora desta entrega
 

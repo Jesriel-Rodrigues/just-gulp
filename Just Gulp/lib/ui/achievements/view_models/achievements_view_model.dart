@@ -60,8 +60,8 @@ class AchievementsViewModel extends AsyncNotifier<AchievementsState> {
     final record = DrinkRecord(
       await ref
           .read(drinkRepositoryProvider)
-          .entriesBetween(DateTime(2020), now),
-      goalMl: goalMl,
+          .entriesBetween(beforeAnyDrink, now),
+      goals: await _repository.goalsWith(goalMl, now),
       measure: measure,
       now: now,
     );

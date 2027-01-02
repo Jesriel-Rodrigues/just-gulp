@@ -68,6 +68,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortDayPattern => 'MMM d';
 
   @override
+  String get fullDayPattern => 'MMM d, y';
+
+  @override
   String monthOfYear(String month, String year) {
     return '$month $year';
   }
@@ -131,6 +134,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String newAchievements(int count) {
     return '$count new achievements';
   }
+
+  @override
+  String get locked => 'Locked';
 
   @override
   String get firstDrink => 'First drink';

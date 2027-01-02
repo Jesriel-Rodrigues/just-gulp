@@ -46,6 +46,8 @@ class AppTexts {
 
   String day(DateTime day) => _date(l10n.dayPattern, day);
 
+  String fullDay(DateTime day) => _date(l10n.fullDayPattern, day);
+
   String month(DateTime day) {
     final name = _date('LLLL', day);
     return l10n.monthOfYear(

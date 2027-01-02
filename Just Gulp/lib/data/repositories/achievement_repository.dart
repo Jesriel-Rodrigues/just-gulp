@@ -20,6 +20,10 @@ class AchievementRecord {
 abstract class AchievementRepository {
   Future<AchievementRecord> load();
 
+  /// Remembers [goalMl] as the goal from the day of [now] on, and returns all.
+  /// The first one also counts for every day before.
+  Future<GoalHistory> goalsWith(int goalMl, DateTime now);
+
   /// Returns the ones that had not been earned before.
   Future<Set<Achievement>> earn(Set<Achievement> achievements, DateTime at);
 
@@ -61,6 +65,34 @@ class SqliteAchievementRepository implements AchievementRepository {
       timesDone: timesDone,
       active: active,
     );
+  }
+
+  /// As 20270102, which stays the same day in any time zone.
+  static int _dayNumber(DateTime day) =>
+      day.year * 10000 + day.month * 100 + day.day;
+
+  static DateTime _dayOf(int number) =>
+      DateTime(number ~/ 10000, number ~/ 100 % 100, number % 100);
+
+  @override
+  Future<GoalHistory> goalsWith(int goalMl, DateTime now) async {
+    final db = await _service.database;
+    return db.transaction((txn) async {
+      GoalHistory read(List<Map<String, Object?>> rows) => [
+        for (final row in rows)
+          (
+            from: _dayOf(row['from_day']! as int),
+            goalMl: row['goal_ml']! as int,
+          ),
+      ];
+      final goals = read(await txn.query('goals', orderBy: 'from_day'));
+      if (goals.lastOrNull?.goalMl == goalMl) return goals;
+      await txn.insert('goals', {
+        'from_day': _dayNumber(goals.isEmpty ? beforeAnyDrink : now),
+        'goal_ml': goalMl,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      return read(await txn.query('goals', orderBy: 'from_day'));
+    });
   }
 
   static DateTime _time(Object millis) =>

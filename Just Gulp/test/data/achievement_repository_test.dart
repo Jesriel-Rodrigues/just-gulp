@@ -51,6 +51,23 @@ void main() {
     expect(saved.earnedAt, hasLength(2));
   });
 
+  test('remembers each goal from its day on', () async {
+    final tomorrow = now.add(const Duration(days: 1));
+    await repository.goalsWith(2000, now);
+    // Changed twice on the same day: only the last one counts.
+    await repository.goalsWith(500, tomorrow);
+    final expected = [
+      (from: beforeAnyDrink, goalMl: 2000),
+      (from: DateTime(2026, 12, 30), goalMl: 2500),
+    ];
+
+    expect(await repository.goalsWith(2500, tomorrow), expected);
+    expect(
+      await repository.goalsWith(2500, now.add(const Duration(days: 9))),
+      expected,
+    );
+  });
+
   test('starting a challenge takes the place of the other', () async {
     await repository.start(Challenge.weekOnGoal, now);
     await repository.start(Challenge.earlyMornings, now);

@@ -43,8 +43,9 @@ void main() {
     expect(find.text('3 de 9'), findsOneWidget);
     expect(find.text('4 de 7 dias'), findsOneWidget);
     expect(find.text('8 L de 10 L'), findsOneWidget);
-    expect(find.text('ter, 29 dez'), findsNWidgets(3));
+    expect(find.text('29 dez 2026'), findsNWidgets(3));
     expect(find.byIcon(Icons.lock_outline), findsNWidgets(6));
+    expect(find.bySemanticsLabel(RegExp('^Bloqueada')), findsNWidgets(6));
   });
 
   testWidgets('what was earned stays after the drinks are deleted', (
@@ -54,7 +55,7 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text('1 de 9'), findsOneWidget);
-    expect(find.text('ter, 3 nov'), findsOneWidget);
+    expect(find.text('3 nov 2026'), findsOneWidget);
   });
 
   testWidgets('starts a challenge and gives it up', (tester) async {

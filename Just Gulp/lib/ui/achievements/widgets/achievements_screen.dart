@@ -262,6 +262,7 @@ class _Medal extends StatelessWidget {
               child: Icon(
                 earned ? achievement.icon : Icons.lock_outline,
                 size: 32,
+                semanticLabel: earned ? null : context.l10n.locked,
                 color: earned
                     ? colors.onSecondaryContainer
                     : colors.onSurfaceVariant,
@@ -275,7 +276,7 @@ class _Medal extends StatelessWidget {
             ),
             Text(
               earned
-                  ? context.texts.day(earnedAt)
+                  ? context.texts.fullDay(earnedAt)
                   : achievement.progress(state.record, context.texts),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(

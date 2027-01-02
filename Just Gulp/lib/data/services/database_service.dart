@@ -22,6 +22,12 @@ class DatabaseService {
       'name TEXT PRIMARY KEY, '
       'earned_at INTEGER NOT NULL)',
     );
+    // The daily goal from each day on, as 20270102.
+    await db.execute(
+      'CREATE TABLE goals('
+      'from_day INTEGER PRIMARY KEY, '
+      'goal_ml INTEGER NOT NULL)',
+    );
     // At most one has started_at: the active one.
     await db.execute(
       'CREATE TABLE challenges('

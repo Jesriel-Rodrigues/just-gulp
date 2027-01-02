@@ -192,7 +192,7 @@ class _TodayContent extends ConsumerWidget {
                   context.texts.goalLabel(today.totalMl, goalMl),
                   style: theme.textTheme.bodyLarge,
                 ),
-                if (ref.watch(streakProvider).value case final streak?
+                if (ref.watch(streakProvider) case final streak
                     when streak > 1) ...[
                   const SizedBox(height: 12),
                   _StreakBadge(streak),

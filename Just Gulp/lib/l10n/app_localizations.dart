@@ -203,6 +203,12 @@ abstract class AppLocalizations {
   /// **'d MMM'**
   String get shortDayPattern;
 
+  /// Date pattern of a day of any year, such as '29 dez 2026'.
+  ///
+  /// In pt, this message translates to:
+  /// **'d MMM y'**
+  String get fullDayPattern;
+
   /// No description provided for @monthOfYear.
   ///
   /// In pt, this message translates to:
@@ -304,6 +310,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} conquistas novas'**
   String newAchievements(int count);
+
+  /// Read by screen readers before an achievement not earned yet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueada'**
+  String get locked;
 
   /// No description provided for @firstDrink.
   ///

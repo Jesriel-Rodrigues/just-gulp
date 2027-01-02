@@ -144,28 +144,34 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
   Future<void> _announceNews() async {
     final news = ref.read(achievementsProvider.notifier).takeNews();
     final l10n = ref.read(textsProvider).l10n;
-    final names = [
+    final texts = [
       for (final challenge in news.challenges)
         l10n.challengeDone(challenge.title(l10n)),
-      for (final achievement in news.achievements)
-        l10n.newAchievement(achievement.title(l10n)),
+      if (news.achievements.length > 1)
+        l10n.newAchievements(news.achievements.length)
+      else
+        for (final achievement in news.achievements)
+          l10n.newAchievement(achievement.title(l10n)),
     ];
-    if (names.isEmpty) return;
+    if (texts.isEmpty) return;
     // The app may have just opened, still without a screen to show it on.
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     if (_messenger.currentState case final messenger?) {
-      showMessage(
-        messenger,
-        // After the message of the drink that earned it.
-        waits: true,
-        names.length == 1 ? names.single : l10n.newAchievements(names.length),
-        action: SnackBarAction(
-          label: l10n.see,
-          onPressed: () => _router.push('/achievements'),
-        ),
-      );
+      for (final text in texts) {
+        showNews(
+          messenger,
+          text,
+          action: SnackBarAction(label: l10n.see, onPressed: _seeAchievements),
+        );
+      }
     }
+  }
+
+  void _seeAchievements() {
+    const path = '/achievements';
+    final shown = _router.routerDelegate.currentConfiguration.last;
+    if (shown.matchedLocation != path) _router.push(path);
   }
 
   Future<AppPreferences> _loadPreferences() async {

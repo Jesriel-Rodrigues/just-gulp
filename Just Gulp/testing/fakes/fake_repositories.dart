@@ -89,7 +89,19 @@ class FakeAchievementRepository implements AchievementRepository {
   final Map<Achievement, DateTime> earnedAt = {};
   final Map<Challenge, int> timesDone = {};
   ActiveChallenge? active;
+  final Map<DateTime, int> goals = {};
   bool failing = false;
+
+  @override
+  Future<GoalHistory> goalsWith(int goalMl, DateTime now) async {
+    if (goals.values.lastOrNull != goalMl) {
+      goals[goals.isEmpty ? beforeAnyDrink : dateOnly(now)] = goalMl;
+    }
+    return [
+      for (final MapEntry(:key, :value) in goals.entries)
+        (from: key, goalMl: value),
+    ];
+  }
 
   @override
   Future<AchievementRecord> load() async => AchievementRecord(

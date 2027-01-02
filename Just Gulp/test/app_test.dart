@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/achievements.dart';
 import 'package:just_gulp/app.dart';
 import 'package:just_gulp/data/services/health_service.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
@@ -167,6 +168,62 @@ void main() {
     await tester.tap(find.text('Ver'));
     await tester.pumpAndSettle();
     expect(find.text('Desafios'), findsOneWidget);
+  });
+
+  testWidgets('opens the achievements only once', (tester) async {
+    await env.drinks.add(200, env.now);
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Conquistas'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ver'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desafios'), findsNothing);
+  });
+
+  testWidgets('a challenge and an achievement are told apart', (tester) async {
+    for (var i = 0; i < 7; i++) {
+      await env.drinks.add(2000, env.now.subtract(Duration(days: i)));
+    }
+    env.achievements
+      ..earnedAt.addAll({
+        for (final achievement in Achievement.values)
+          if (achievement != Achievement.streak7) achievement: env.now,
+      })
+      ..active = (
+        challenge: Challenge.weekOnGoal,
+        startedAt: env.now.subtract(const Duration(days: 6)),
+      );
+    await pumpApp(tester);
+    expect(find.text('Desafio concluído: Semana na meta'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Nova conquista: 7 dias seguidos na meta'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('lowering the goal for a moment earns nothing of the past', (
+    tester,
+  ) async {
+    for (var i = 1; i < 9; i++) {
+      await env.drinks.add(500, env.now.subtract(Duration(days: i)));
+    }
+    await pumpApp(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(JustGulpApp)),
+    );
+    await container
+        .read(settingsViewModelProvider.notifier)
+        .updateSettings(env.settings.settings.copyWith(chosenGoalMl: 500));
+    await tester.pumpAndSettle();
+
+    expect(env.achievements.earnedAt.keys, [Achievement.firstDrink]);
   });
 
   testWidgets('home widget failing does not stop the notices', (tester) async {

@@ -12,8 +12,13 @@ void main() {
     int ml = 2000,
     DrinkKind kind = DrinkKind.water,
   }) => DrinkEntry(id: 0, amountMl: ml, createdAt: at, kind: kind);
-  DrinkRecord record(List<DrinkEntry> entries) =>
-      DrinkRecord(entries, goalMl: 2000, measure: Measure.metric, now: now);
+  DrinkRecord record(List<DrinkEntry> entries, [GoalHistory? goals]) =>
+      DrinkRecord(
+        entries,
+        goals: goals ?? [(from: ago(0, 0), goalMl: 2000)],
+        measure: Measure.metric,
+        now: now,
+      );
   Set<Achievement> earned(List<DrinkEntry> entries) => {
     for (final achievement in Achievement.values)
       if (record(entries).earned(achievement)) achievement,
@@ -60,6 +65,25 @@ void main() {
         isNot(contains(Achievement.liters10)),
       );
     });
+  });
+
+  test('a new goal leaves the days before it as they were', () {
+    final entries = [for (var i = 0; i < 5; i++) drink(ago(i), ml: 1000)];
+
+    expect(
+      record(entries, [
+        (from: ago(9, 0), goalMl: 2000),
+        (from: ago(1, 0), goalMl: 1000),
+      ]).streak,
+      (current: 2, best: 2),
+    );
+    expect(
+      record(entries, [
+        (from: ago(9, 0), goalMl: 1000),
+        (from: ago(0, 0), goalMl: 2000),
+      ]).streak,
+      (current: 4, best: 4),
+    );
   });
 
   group('challenges', () {
