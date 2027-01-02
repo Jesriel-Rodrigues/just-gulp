@@ -3,9 +3,7 @@ package com.appsaventura.just_gulp
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.net.Uri
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetBackgroundIntent
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
 import java.util.Calendar
@@ -22,10 +20,10 @@ class TodayWidgetProvider : HomeWidgetProvider() {
         val total = widgetData.getString(if (today) "total" else "empty", null)
         val amount = widgetData.getInt("amount", 200)
         val openApp = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
-        // Before the first opening there is no code registered to log a drink.
+        // Before the first opening there is no total to add to.
         val drink =
             if (total == null) openApp
-            else HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("justgulp://drink?ml=$amount"))
+            else DrinkReceiver.intentFor(context, amount)
 
         val views = RemoteViews(context.packageName, R.layout.today_widget).apply {
             setTextViewText(R.id.widget_total, total ?: context.getString(R.string.widget_empty))

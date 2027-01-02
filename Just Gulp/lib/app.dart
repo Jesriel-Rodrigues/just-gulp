@@ -115,7 +115,6 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
     // waits for the language by itself.
     final synced = ref.read(reminderSyncProvider).syncAll()..ignore();
     unawaited(ref.read(shortcutServiceProvider).init(_addFromShortcut));
-    unawaited(ref.read(homeWidgetServiceProvider).init());
     final notifications = ref.read(notificationServiceProvider);
     // Until they are loaded, the language may be the wrong one.
     final preferences = await _loadPreferences();

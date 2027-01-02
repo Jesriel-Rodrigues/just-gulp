@@ -5,9 +5,6 @@ class FakeHomeWidgetService implements HomeWidgetService {
   bool failing = false;
 
   @override
-  Future<void> init() async {}
-
-  @override
   Future<void> show(WidgetContent content) async {
     if (failing) throw StateError('no widget');
     shown = content;

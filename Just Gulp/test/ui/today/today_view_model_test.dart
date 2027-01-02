@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:just_gulp/config/providers.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 import 'package:just_gulp/notifications/notification_action_handler.dart';
+import 'package:just_gulp/notifications/reminder_sync.dart';
 import 'package:just_gulp/ui/today/view_models/today_view_model.dart';
 
 import '../../../testing/test_environment.dart';
@@ -129,6 +131,35 @@ void main() {
     expect(state().totalMl, 200);
     // A sync running at the same time may have used the old total.
     expect(todaySummary(), 'Você bebeu 200 ml de 2 L.');
+  });
+
+  test('leaves the notices alone while the app is not on screen', () async {
+    env.visible = false;
+    await env.drinks.add(200, env.now);
+    env.notifications.scheduleCalls.clear();
+
+    IsolateNameServer.lookupPortByName(drinksChangedPort)!.send(null);
+    await pumpEventQueue();
+
+    expect(state().totalMl, 200);
+    expect(env.notifications.scheduleCalls, isEmpty);
+  });
+
+  test('a sync still running counts a drink saved off screen', () async {
+    final slow = env.notifications.slow = Completer<void>();
+    final synced = container.read(reminderSyncProvider).syncAll();
+    await pumpEventQueue();
+    env.visible = false;
+    await env.drinks.add(2000, env.now);
+    slow.complete();
+    await synced;
+
+    expect(
+      env.notifications.scheduled.values.where(
+        (notice) => notice.repeatsDaily && notice.at.day == env.now.day,
+      ),
+      isEmpty,
+    );
   });
 
   test('refresh after midnight shows 0 ml', () async {

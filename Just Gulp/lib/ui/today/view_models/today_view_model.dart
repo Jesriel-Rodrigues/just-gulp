@@ -107,9 +107,13 @@ class TodayViewModel extends AsyncNotifier<TodayState> {
 
   /// Rewrites the summary too, as a sync running meanwhile may have scheduled it
   /// with the total from before this drink.
+  ///
+  /// Only on screen: in the background the app may not know yet that the
+  /// language of the phone changed, and coming back writes everything anyway.
   Future<void> _onBackgroundChange() async {
     await refresh();
-    if (ref.mounted) await ref.read(reminderSyncProvider).drinksChanged();
+    if (!ref.mounted || !ref.read(appVisibleProvider)()) return;
+    await ref.read(reminderSyncProvider).drinksChanged();
   }
 
   /// Notification buttons save drinks from another isolate, which then sends a

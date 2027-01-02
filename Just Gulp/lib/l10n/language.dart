@@ -18,6 +18,13 @@ Locale localeFor(LanguageChoice choice, List<Locale> phoneLocales) =>
       ),
     };
 
+/// From language tags like "pt-BR,en-US". Only the language matters here.
+List<Locale> localesFromTags(String tags) => [
+  for (final tag in tags.split(','))
+    if (tag.split('-').first case final language when language.isNotEmpty)
+      Locale(language),
+];
+
 Measure measureFor(AppPreferences preferences, List<Locale> phoneLocales) =>
     switch (preferences.measure) {
       MeasureChoice.metric => Measure.metric,

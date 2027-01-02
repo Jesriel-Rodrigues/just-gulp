@@ -24,6 +24,16 @@ void main() {
     expect(localeFor(LanguageChoice.system, const []), en);
   });
 
+  test('reads the languages sent by Android, in their order', () {
+    expect(localesFromTags('es-MX,pt-BR,en'), const [
+      Locale('es'),
+      Locale('pt'),
+      Locale('en'),
+    ]);
+    expect(localesFromTags('zh-Hans-CN'), const [Locale('zh')]);
+    expect(localesFromTags(''), isEmpty);
+  });
+
   test('a choice made in the app wins over the phone', () {
     expect(localeFor(LanguageChoice.portuguese, const [en]), pt);
     expect(localeFor(LanguageChoice.english, const [pt]), en);
