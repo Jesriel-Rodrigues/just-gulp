@@ -38,6 +38,11 @@ class TodayScreen extends ConsumerWidget {
         actions: [
           const _PauseButton(),
           IconButton(
+            tooltip: context.l10n.achievements,
+            icon: const Icon(Icons.emoji_events_outlined),
+            onPressed: () => context.push('/achievements'),
+          ),
+          IconButton(
             tooltip: context.l10n.history,
             icon: const Icon(Icons.bar_chart),
             onPressed: () => context.push('/history'),

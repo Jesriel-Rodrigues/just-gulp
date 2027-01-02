@@ -10,6 +10,8 @@ import 'l10n/app_localizations.dart';
 import 'l10n/app_texts.dart';
 import 'notifications/reminder_sync.dart';
 import 'routing/router.dart';
+import 'ui/achievements/view_models/achievements_view_model.dart';
+import 'ui/achievements/widgets/achievement_look.dart';
 import 'ui/core/messages.dart';
 import 'ui/core/permission_banner.dart';
 import 'ui/core/preferences_view_model.dart';
@@ -125,13 +127,44 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
         settingsViewModelProvider.select((s) => s.value?.defaultAmountMl),
         (_, _) => unawaited(_updateShortcut()),
         fireImmediately: true,
-      );
+      )
+      ..listenManual(achievementsProvider, (_, next) {
+        if (next.hasValue) unawaited(_announceNews());
+      }, fireImmediately: true);
     await synced;
     // On the first opening, the welcome steps explain it before asking.
     if (preferences.welcomeDone &&
         !await notifications.notificationsAllowed()) {
       await notifications.requestNotifications();
       if (mounted) ref.invalidate(permissionStateProvider);
+    }
+  }
+
+  /// Tells what was just earned, without a notification.
+  Future<void> _announceNews() async {
+    final news = ref.read(achievementsProvider.notifier).takeNews();
+    final l10n = ref.read(textsProvider).l10n;
+    final names = [
+      for (final challenge in news.challenges)
+        l10n.challengeDone(challenge.title(l10n)),
+      for (final achievement in news.achievements)
+        l10n.newAchievement(achievement.title(l10n)),
+    ];
+    if (names.isEmpty) return;
+    // The app may have just opened, still without a screen to show it on.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    if (_messenger.currentState case final messenger?) {
+      showMessage(
+        messenger,
+        // After the message of the drink that earned it.
+        waits: true,
+        names.length == 1 ? names.single : l10n.newAchievements(names.length),
+        action: SnackBarAction(
+          label: l10n.see,
+          onPressed: () => _router.push('/achievements'),
+        ),
+      );
     }
   }
 

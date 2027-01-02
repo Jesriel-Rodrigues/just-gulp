@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/achievement_repository.dart';
 import '../data/repositories/drink_repository.dart';
 import '../data/repositories/health_drink_repository.dart';
 import '../data/repositories/preferences_repository.dart';
@@ -48,9 +49,17 @@ final healthServiceProvider = Provider<HealthService>(
   (_) => HealthConnectService(),
 );
 
+final databaseServiceProvider = Provider<DatabaseService>(
+  (_) => DatabaseService(),
+);
+
+final achievementRepositoryProvider = Provider<AchievementRepository>(
+  (ref) => SqliteAchievementRepository(ref.watch(databaseServiceProvider)),
+);
+
 final drinkRepositoryProvider = Provider<DrinkRepository>(
   (ref) => HealthDrinkRepository(
-    SqliteDrinkRepository(DatabaseService()),
+    SqliteDrinkRepository(ref.watch(databaseServiceProvider)),
     ref.watch(preferencesRepositoryProvider),
     ref.watch(healthServiceProvider),
   ),

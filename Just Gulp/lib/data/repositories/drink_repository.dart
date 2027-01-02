@@ -16,6 +16,10 @@ abstract class DrinkRepository {
   /// Entries of the local calendar day of [day], newest first.
   Future<List<DrinkEntry>> entriesOn(DateTime day);
 
+  /// Entries from the day of [first] to the day of [last], both included,
+  /// newest first.
+  Future<List<DrinkEntry>> entriesBetween(DateTime first, DateTime last);
+
   Future<int> totalOn(DateTime day);
 
   /// Totals from the day of [first] to the day of [last], both included. Days
@@ -66,12 +70,15 @@ class SqliteDrinkRepository implements DrinkRepository {
   }
 
   @override
-  Future<List<DrinkEntry>> entriesOn(DateTime day) async {
+  Future<List<DrinkEntry>> entriesOn(DateTime day) => entriesBetween(day, day);
+
+  @override
+  Future<List<DrinkEntry>> entriesBetween(DateTime first, DateTime last) async {
     final db = await _service.database;
     final rows = await db.query(
       'drinks',
       where: _onDay,
-      whereArgs: _dayBounds(day),
+      whereArgs: [_dayBounds(first).first, _dayBounds(last).last],
       orderBy: 'created_at DESC, id DESC',
     );
     return [

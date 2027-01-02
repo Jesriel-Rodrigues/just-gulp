@@ -69,6 +69,10 @@ class HealthDrinkRepository implements DrinkRepository {
   Future<List<DrinkEntry>> entriesOn(DateTime day) => _drinks.entriesOn(day);
 
   @override
+  Future<List<DrinkEntry>> entriesBetween(DateTime first, DateTime last) =>
+      _drinks.entriesBetween(first, last);
+
+  @override
   Future<int> totalOn(DateTime day) => _drinks.totalOn(day);
 
   @override

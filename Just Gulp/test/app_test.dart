@@ -139,6 +139,36 @@ void main() {
     expect(env.homeWidget.shown!.goalMl, 3000);
   });
 
+  testWidgets('tells once what was just earned', (tester) async {
+    await pumpApp(tester);
+    expect(find.textContaining('conquista'), findsNothing);
+
+    await tester.tap(find.text('200 ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nova conquista: Primeiro registro'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    await returnToForeground(tester);
+    expect(find.textContaining('conquista'), findsNothing);
+  });
+
+  testWidgets('tells all at once what the history had already earned', (
+    tester,
+  ) async {
+    for (var i = 1; i < 5; i++) {
+      await env.drinks.add(2000, env.now.subtract(Duration(days: i)));
+    }
+    await pumpApp(tester);
+    expect(find.text('3 conquistas novas'), findsOneWidget);
+
+    await tester.tap(find.text('Ver'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desafios'), findsOneWidget);
+  });
+
   testWidgets('home widget failing does not stop the notices', (tester) async {
     env.homeWidget.failing = true;
     await pumpApp(tester);
