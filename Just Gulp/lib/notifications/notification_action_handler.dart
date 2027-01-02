@@ -31,9 +31,16 @@ class NotificationActionHandler {
         final settings = await _settings.load();
         await _drinks.add(amountMl ?? settings.defaultAmountMl, now);
         await _reminders.cancelSnooze();
-        final total = await _drinks.totalOn(now);
-        await showOnHomeWidget(_homeWidget, settings, total, now);
-        await _reminders.updateTodaySummary(settings, total, now);
+        // Another isolate may save a drink meanwhile, and write its total first.
+        for (
+          int? shown, total = await _drinks.totalOn(now);
+          total != shown;
+          total = await _drinks.totalOn(now)
+        ) {
+          await showOnHomeWidget(_homeWidget, settings, total!, now);
+          await _reminders.updateTodaySummary(settings, total, now);
+          shown = total;
+        }
         await writeReminders(
           _reminders,
           _drinks,
@@ -48,10 +55,7 @@ class NotificationActionHandler {
 
   /// Writes every notice and the home widget again, after the time zone, the
   /// clock or the language of the phone changed.
-  ///
-  /// After the phone was off ([phoneStarted]), Android still has to deliver the
-  /// summaries it missed, so those are left alone.
-  Future<void> refresh(DateTime now, {bool phoneStarted = false}) async {
+  Future<void> refresh(DateTime now) async {
     final settings = await _settings.load();
     await showOnHomeWidget(
       _homeWidget,
@@ -59,15 +63,15 @@ class NotificationActionHandler {
       await _drinks.totalOn(now),
       now,
     );
-    await writeReminders(_reminders, _drinks, settings, now);
     await _reminders.rewriteSnooze(settings, now);
-    if (!phoneStarted) await _reminders.cancelLateSummary(settings, now);
+    await writeReminders(_reminders, _drinks, settings, now);
+    await _reminders.cancelMisplacedSummary(settings, now);
     // Read again: a notification button may have just added a drink.
     await _reminders.syncSummaries(
       settings,
       await _drinks.totalOn(now),
       now,
-      keepMissed: phoneStarted,
+      keepMissed: true,
     );
   }
 }
