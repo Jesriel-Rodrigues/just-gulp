@@ -4,8 +4,7 @@ import '../../../config/providers.dart';
 import '../../../data/repositories/achievement_repository.dart';
 import '../../../domain/achievements.dart';
 import '../../core/report_failure.dart';
-import '../../settings/view_models/settings_view_model.dart';
-import '../../today/view_models/today_view_model.dart';
+import '../../today/view_models/drink_record_provider.dart';
 
 class AchievementsState {
   const AchievementsState({required this.saved, required this.record});
@@ -50,21 +49,8 @@ class AchievementsViewModel extends AsyncNotifier<AchievementsState> {
   /// earned. Drinks logged in the background are seen when the app opens.
   @override
   Future<AchievementsState> build() async {
-    ref.watch(todayViewModelProvider);
-    final (goalMl, measure) = await ref.watch(
-      settingsViewModelProvider.selectAsync(
-        (settings) => (settings.dailyGoalMl, settings.measure),
-      ),
-    );
+    final record = await ref.watch(drinkRecordProvider.future);
     final now = ref.read(clockProvider)();
-    final record = DrinkRecord(
-      await ref
-          .read(drinkRepositoryProvider)
-          .entriesBetween(beforeAnyDrink, now),
-      goals: await _repository.goalsWith(goalMl, now),
-      measure: measure,
-      now: now,
-    );
     _newAchievements.addAll(
       await _repository.earn({
         for (final achievement in Achievement.values)

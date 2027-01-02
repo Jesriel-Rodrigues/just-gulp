@@ -162,7 +162,8 @@ class _JustGulpAppState extends ConsumerState<JustGulpApp>
         showNews(
           messenger,
           text,
-          action: SnackBarAction(label: l10n.see, onPressed: _seeAchievements),
+          actionLabel: l10n.see,
+          onAction: _seeAchievements,
         );
       }
     }

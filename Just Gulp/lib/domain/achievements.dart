@@ -41,12 +41,6 @@ enum Challenge {
 /// Before this hour a drink counts for [Challenge.earlyMornings].
 const earlyHour = 10;
 
-/// The goals there were, oldest first, each from a day on.
-typedef GoalHistory = List<({DateTime from, int goalMl})>;
-
-/// Before the app existed, for what has no beginning.
-final beforeAnyDrink = DateTime(2020);
-
 /// Everything drunk so far, as the achievements and challenges look at it.
 class DrinkRecord {
   DrinkRecord(
@@ -68,12 +62,8 @@ class DrinkRecord {
   final _days = <DateTime, List<DrinkEntry>>{};
   int totalMl = 0;
 
-  int _goalOn(DateTime day) => goals
-      .lastWhere((goal) => !goal.from.isAfter(day), orElse: () => goals.first)
-      .goalMl;
-
   bool _onGoal(DateTime day) =>
-      goalReached(totalOf(_days[day] ?? const []), _goalOn(day), measure);
+      goalReached(totalOf(_days[day] ?? const []), goals.goalOn(day), measure);
 
   /// Days in a row on the goal, now and at best.
   late final ({int current, int best}) streak = _days.isEmpty

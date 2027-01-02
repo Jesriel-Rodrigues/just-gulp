@@ -18,9 +18,21 @@ void showMessage(
 void showNews(
   ScaffoldMessengerState messenger,
   String text, {
-  required SnackBarAction action,
+  required String actionLabel,
+  required VoidCallback onAction,
 }) {
-  final news = (text: text, action: action);
+  final news = (
+    text: text,
+    action: SnackBarAction(
+      label: actionLabel,
+      onPressed: () {
+        // Whoever goes to see one sees all of them.
+        _unreadOf(messenger).clear();
+        messenger.clearSnackBars();
+        onAction();
+      },
+    ),
+  );
   _unreadOf(messenger).add(news);
   _showNews(messenger, news);
 }

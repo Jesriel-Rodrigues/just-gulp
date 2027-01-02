@@ -5,6 +5,7 @@ import 'package:just_gulp/data/repositories/achievement_repository.dart';
 import 'package:just_gulp/data/repositories/drink_repository.dart';
 import 'package:just_gulp/data/services/database_service.dart';
 import 'package:just_gulp/domain/achievements.dart';
+import 'package:just_gulp/domain/goal.dart';
 import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -66,6 +67,24 @@ void main() {
       await repository.goalsWith(2500, now.add(const Duration(days: 9))),
       expected,
     );
+  });
+
+  test('until something is drunk the goal is always the first', () async {
+    await repository.goalsWith(2000, now, startsOver: true);
+
+    expect(await repository.goalsWith(3000, now, startsOver: true), [
+      (from: beforeAnyDrink, goalMl: 3000),
+    ]);
+  });
+
+  test('forgets the goals of days that are ahead again', () async {
+    await repository.goalsWith(2000, now);
+    await repository.goalsWith(3000, now.add(const Duration(days: 30)));
+
+    expect(await repository.goalsWith(3000, now), [
+      (from: beforeAnyDrink, goalMl: 2000),
+      (from: DateTime(2026, 12, 29), goalMl: 3000),
+    ]);
   });
 
   test('starting a challenge takes the place of the other', () async {

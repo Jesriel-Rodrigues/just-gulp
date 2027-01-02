@@ -3,6 +3,7 @@ import 'package:just_gulp/data/repositories/drink_repository.dart';
 import 'package:just_gulp/data/repositories/preferences_repository.dart';
 import 'package:just_gulp/data/repositories/settings_repository.dart';
 import 'package:just_gulp/domain/achievements.dart';
+import 'package:just_gulp/domain/goal.dart';
 import 'package:just_gulp/domain/history.dart';
 import 'package:just_gulp/domain/models/app_preferences.dart';
 import 'package:just_gulp/domain/models/drink_entry.dart';
@@ -90,10 +91,17 @@ class FakeAchievementRepository implements AchievementRepository {
   final Map<Challenge, int> timesDone = {};
   ActiveChallenge? active;
   final Map<DateTime, int> goals = {};
+  bool failingGoals = false;
   bool failing = false;
 
   @override
-  Future<GoalHistory> goalsWith(int goalMl, DateTime now) async {
+  Future<GoalHistory> goalsWith(
+    int goalMl,
+    DateTime now, {
+    bool startsOver = false,
+  }) async {
+    if (failingGoals) throw StateError('disk full');
+    if (startsOver) goals.clear();
     if (goals.values.lastOrNull != goalMl) {
       goals[goals.isEmpty ? beforeAnyDrink : dateOnly(now)] = goalMl;
     }

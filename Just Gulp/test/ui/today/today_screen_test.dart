@@ -84,6 +84,18 @@ void main() {
     expect(total('faltam 1,1 L'), findsOneWidget);
   });
 
+  testWidgets('shows the streak even if the goals cannot be saved', (
+    tester,
+  ) async {
+    env.achievements.failingGoals = true;
+    for (var i = 1; i < 4; i++) {
+      await env.drinks.add(2000, env.now.subtract(Duration(days: i)));
+    }
+    await pumpScreen(tester);
+
+    expect(find.text('3 dias seguidos na meta'), findsOneWidget);
+  });
+
   testWidgets('shows the streak from two days on', (tester) async {
     await env.drinks.add(2000, env.now.subtract(const Duration(days: 1)));
     await pumpScreen(tester);

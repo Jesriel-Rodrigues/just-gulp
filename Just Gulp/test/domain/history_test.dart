@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/goal.dart';
 import 'package:just_gulp/domain/history.dart';
 import 'package:just_gulp/domain/volume.dart';
 
 void main() {
+  final goals = [(from: beforeAnyDrink, goalMl: 2000)];
   // A Tuesday.
   final day = DateTime(2026, 12, 29, 15, 30);
 
@@ -37,17 +39,30 @@ void main() {
   test('average ignores days without records', () {
     final history = History(
       days: periodDays(HistoryPeriod.week, day),
+      goals: goals,
       totals: {DateTime(2026, 12, 28): 1000, DateTime(2026, 12, 29): 2100},
     );
 
     expect(history.averageMl(Measure.metric), 1550);
-    expect(history.daysOnGoal(2000, Measure.metric), 1);
+    expect(history.daysOnGoal(Measure.metric), 1);
     expect(history.totalOn(DateTime(2026, 12, 27)), 0);
+  });
+
+  test('each day is judged by the goal it had', () {
+    final history = History(
+      days: periodDays(HistoryPeriod.week, day),
+      goals: [...goals, (from: DateTime(2026, 12, 29), goalMl: 1500)],
+      totals: {DateTime(2026, 12, 28): 1600, DateTime(2026, 12, 29): 1600},
+    );
+
+    expect(history.daysOnGoal(Measure.metric), 1);
+    expect(history.isOnGoal(DateTime(2026, 12, 29), Measure.metric), isTrue);
   });
 
   test('average is rounded to 10 ml', () {
     final history = History(
       days: periodDays(HistoryPeriod.week, day),
+      goals: goals,
       totals: {
         DateTime(2026, 12, 27): 1000,
         DateTime(2026, 12, 28): 1000,
@@ -61,10 +76,11 @@ void main() {
   test('an empty period has no average', () {
     final history = History(
       days: periodDays(HistoryPeriod.week, day),
+      goals: goals,
       totals: const {},
     );
 
     expect(history.averageMl(Measure.metric), 0);
-    expect(history.daysOnGoal(2000, Measure.metric), 0);
+    expect(history.daysOnGoal(Measure.metric), 0);
   });
 }

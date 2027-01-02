@@ -31,12 +31,17 @@ DateTime movePeriod(HistoryPeriod period, DateTime day, int steps) =>
     };
 
 class History {
-  const History({required this.days, required this.totals});
+  const History({
+    required this.days,
+    required this.totals,
+    required this.goals,
+  });
 
   final List<DateTime> days;
 
   /// Only the days with records.
   final Map<DateTime, int> totals;
+  final GoalHistory goals;
 
   int totalOn(DateTime day) => totals[day] ?? 0;
 
@@ -50,7 +55,10 @@ class History {
     };
   }
 
-  int daysOnGoal(int goalMl, Measure measure) => totals.values
-      .where((total) => goalReached(total, goalMl, measure))
-      .length;
+  /// Whether [day] reached the goal there was then.
+  bool isOnGoal(DateTime day, Measure measure) =>
+      goalReached(totalOn(day), goals.goalOn(day), measure);
+
+  int daysOnGoal(Measure measure) =>
+      totals.keys.where((day) => isOnGoal(day, measure)).length;
 }

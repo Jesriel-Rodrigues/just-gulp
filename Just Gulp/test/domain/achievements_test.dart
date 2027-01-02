@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/domain/achievements.dart';
+import 'package:just_gulp/domain/goal.dart';
 import 'package:just_gulp/domain/models/drink_entry.dart';
 import 'package:just_gulp/domain/volume.dart';
 

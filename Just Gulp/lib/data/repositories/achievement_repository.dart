@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../domain/achievements.dart';
+import '../../domain/goal.dart';
 import '../services/database_service.dart';
 
 typedef ActiveChallenge = ({Challenge challenge, DateTime startedAt});
@@ -21,8 +22,13 @@ abstract class AchievementRepository {
   Future<AchievementRecord> load();
 
   /// Remembers [goalMl] as the goal from the day of [now] on, and returns all.
-  /// The first one also counts for every day before.
-  Future<GoalHistory> goalsWith(int goalMl, DateTime now);
+  /// The first one also counts for every day before, and [startsOver] makes
+  /// this one the first.
+  Future<GoalHistory> goalsWith(
+    int goalMl,
+    DateTime now, {
+    bool startsOver = false,
+  });
 
   /// Returns the ones that had not been earned before.
   Future<Set<Achievement>> earn(Set<Achievement> achievements, DateTime at);
@@ -75,7 +81,11 @@ class SqliteAchievementRepository implements AchievementRepository {
       DateTime(number ~/ 10000, number ~/ 100 % 100, number % 100);
 
   @override
-  Future<GoalHistory> goalsWith(int goalMl, DateTime now) async {
+  Future<GoalHistory> goalsWith(
+    int goalMl,
+    DateTime now, {
+    bool startsOver = false,
+  }) async {
     final db = await _service.database;
     return db.transaction((txn) async {
       GoalHistory read(List<Map<String, Object?>> rows) => [
@@ -85,6 +95,16 @@ class SqliteAchievementRepository implements AchievementRepository {
             goalMl: row['goal_ml']! as int,
           ),
       ];
+      if (startsOver) {
+        await txn.delete('goals');
+      } else {
+        // From before the clock went back, they would hide the goal of today.
+        await txn.delete(
+          'goals',
+          where: 'from_day > ?',
+          whereArgs: [_dayNumber(now)],
+        );
+      }
       final goals = read(await txn.query('goals', orderBy: 'from_day'));
       if (goals.lastOrNull?.goalMl == goalMl) return goals;
       await txn.insert('goals', {
