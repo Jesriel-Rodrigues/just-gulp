@@ -384,7 +384,7 @@ class _EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(entry.kind.icon),
+    leading: DrinkBadge(entry.kind),
     title: Text(context.texts.volume(entry.amountMl)),
     subtitle: Text(
       entry.kind == DrinkKind.water
