@@ -20,8 +20,8 @@ Os lembretes, o resumo e o widget se acertam sozinhos quando o celular muda de f
 - As tarefas em segundo plano rodam uma de cada vez, para duas mudanças seguidas não misturarem horários.
 - Ao ligar o celular, os avisos também são refeitos, porque a mudança pode ter acontecido com ele desligado.
 - Com o app fora da tela, só o código em segundo plano escreve os avisos. O app aberto em segundo plano pode ainda não saber do idioma novo.
-- Se o relógio pular para depois da hora do resumo, o resumo antigo é cancelado. Senão, ele tocaria de madrugada.
-- Ao ligar o celular, um resumo que venceu com ele desligado é mantido, e o Android o entrega atrasado.
+- Se o fuso novo já passou da hora do resumo, o resumo antigo é cancelado. Senão, ele tocaria de madrugada.
+- Um resumo que já venceu, como o de um celular desligado, é mantido, e o Android o entrega atrasado.
 - Um "me lembre em 5 minutos" pendente é refeito no idioma novo e nunca espera mais de 5 minutos.
 - Quem escreve os lembretes lê os registros de novo no fim, porque outro botão pode ter salvado água enquanto isso.
 - O próximo toque no widget espera o Health Connect por no máximo 2 segundos.

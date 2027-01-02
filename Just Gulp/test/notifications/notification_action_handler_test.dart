@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_gulp/data/repositories/reminder_repository.dart';
+import 'package:just_gulp/data/services/notification_service.dart';
 import 'package:just_gulp/domain/models/reminder_settings.dart';
 import 'package:just_gulp/domain/reminder_schedule.dart';
 import 'package:just_gulp/notifications/notification_action_handler.dart';
@@ -92,6 +93,21 @@ void main() {
     );
   });
 
+  test('drink saved elsewhere meanwhile is in the summary too', () async {
+    final slow = service.slow = Completer<void>();
+    final handled = handler.handle(drinkActionId, now, amountMl: 200);
+    await pumpEventQueue();
+    await drinks.add(300, now);
+    slow.complete();
+    await handled;
+
+    expect(
+      service.scheduled[summaryId(now)]!.body,
+      'Você bebeu 500 ml de 2 L.',
+    );
+    expect(homeWidget.shown!.totalMl, 500);
+  });
+
   test('drink without payload uses default amount', () async {
     await handler.handle(drinkActionId, now);
 
@@ -130,9 +146,15 @@ void main() {
       );
     });
 
-    test('drops a summary whose time was jumped over', () async {
-      await handler.refresh(now);
-      service.cancelled.clear();
+    test('drops a summary that would fire after its time', () async {
+      // As scheduled before moving to a time zone ahead.
+      final later = now.add(const Duration(hours: 9));
+      service.scheduled[summaryId(now)] = ScheduledNotice(
+        id: summaryId(now),
+        title: '',
+        body: '',
+        at: later,
+      );
 
       await handler.refresh(DateTime(2026, 12, 29, 22, 30));
 
@@ -184,7 +206,7 @@ void main() {
         DateTime(2026, 12, 29, 22, 20),
         DateTime(2026, 12, 30, 7),
       ]) {
-        await handler.refresh(startedAt, phoneStarted: true);
+        await handler.refresh(startedAt);
 
         expect(service.scheduled[summaryId(now)], same(missed));
       }
@@ -217,6 +239,15 @@ void main() {
       final snooze = service.scheduled[snoozeId]!;
       expect(snooze.title, enTexts.l10n.reminderTitle);
       expect(snooze.at, now.add(const Duration(minutes: 5)));
+    });
+
+    test('leaves a snooze about to fire alone', () async {
+      await reminders.snooze(const ReminderSettings(), now);
+      final snooze = service.scheduled[snoozeId];
+
+      await handler.refresh(now.add(const Duration(minutes: 4, seconds: 55)));
+
+      expect(service.scheduled[snoozeId], same(snooze));
     });
 
     test('creates no snooze', () async {

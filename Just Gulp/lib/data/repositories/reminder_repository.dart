@@ -101,16 +101,17 @@ class ReminderRepository {
   Future<void> cancelTodaySummary(DateTime now) =>
       _service.cancel(summaryId(now));
 
-  /// Cancels today's summary if it did not fire and its time is already past,
-  /// as after the clock jumped ahead. It would fire hours late.
-  Future<void> cancelLateSummary(
+  /// Cancels today's summary if it would still fire although its time is already
+  /// past, as after moving to a time zone ahead. It would fire hours late.
+  Future<void> cancelMisplacedSummary(
     ReminderSettings settings,
     DateTime now,
   ) async {
     if (atMinutes(now, settings.summaryMinutes).isAfter(now)) return;
-    // One already delivered is not cancelled: that would dismiss it.
-    final scheduled = await _service.scheduledPayloads();
-    if (scheduled.containsKey(summaryId(now))) await cancelTodaySummary(now);
+    // One already delivered is not cancelled: that would dismiss it. One missed
+    // while the phone was off is about to be delivered.
+    final at = timeOf((await _service.scheduledPayloads())[summaryId(now)]);
+    if (at != null && at.isAfter(now)) await cancelTodaySummary(now);
   }
 
   Future<void> snooze(ReminderSettings settings, DateTime now) =>
@@ -121,7 +122,8 @@ class ReminderRepository {
   /// new one.
   Future<void> rewriteSnooze(ReminderSettings settings, DateTime now) async {
     final at = timeOf((await _service.scheduledPayloads())[snoozeId]);
-    if (at == null || !at.isAfter(now)) return;
+    // Android refuses a time that passes before the notice is written.
+    if (at == null || at.isBefore(now.add(const Duration(seconds: 10)))) return;
     final latest = now.add(_snoozeDelay);
     await _scheduleSnooze(settings, at.isAfter(latest) ? latest : at);
   }

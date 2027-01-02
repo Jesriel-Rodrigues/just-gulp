@@ -13,9 +13,10 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * Runs `backgroundWork` of `background_entry.dart` without opening the app.
  *
- * One at a time, so that two changes in a row cannot mix their notices. Android keeps the process
+ * One writes at a time, so that two changes in a row cannot mix their notices. Android keeps the process
  * alive until the broadcast is finished, which is once the Dart code ends or says `next`: then only
- * Health Connect is missing, and the next drink must not wait for it. Everything here happens on the
+ * Health Connect is missing, and the next drink must not wait for it. An engine may then live up to
+ * 8 seconds beside the next one. Everything here happens on the
  * main thread.
  */
 object BackgroundWork {

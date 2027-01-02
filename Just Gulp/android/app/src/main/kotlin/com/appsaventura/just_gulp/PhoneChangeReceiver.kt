@@ -18,7 +18,7 @@ class PhoneChangeReceiver : BroadcastReceiver() {
         watchClockChange(context)
         when (intent.action) {
             // The phone may have changed while it was off, or before it was unlocked.
-            Intent.ACTION_BOOT_COMPLETED -> work(context, "start")
+            Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_LOCALE_CHANGED,
@@ -35,13 +35,9 @@ class PhoneChangeReceiver : BroadcastReceiver() {
         if (intent.flags and Intent.FLAG_RECEIVER_FOREGROUND != 0) {
             context.sendBroadcast(Intent(context, PhoneChangeReceiver::class.java).setAction(REFRESH))
         } else {
-            work(context, "refresh")
+            val locales = context.resources.configuration.locales.toLanguageTags()
+            BackgroundWork.start(context, listOf("refresh", locales), goAsync())
         }
-    }
-
-    private fun work(context: Context, change: String) {
-        val locales = context.resources.configuration.locales.toLanguageTags()
-        BackgroundWork.start(context, listOf(change, locales), goAsync())
     }
 
     companion object {

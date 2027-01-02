@@ -40,9 +40,8 @@ void onBackgroundNotificationResponse(NotificationResponse response) =>
 
 /// Started by `BackgroundWork.kt`, in an engine of its own that ends with it.
 ///
-/// [args] are either `drink` and the amount, from the home widget, or the
-/// languages of the phone after `refresh`, when it changed, or `start`, when it
-/// was turned on.
+/// [args] are either `drink` and the amount, from the home widget, or `refresh`
+/// and the languages of the phone, when it changed.
 @pragma('vm:entry-point')
 Future<void> backgroundWork(List<String> args) async {
   const channel = MethodChannel('just_gulp/background');
@@ -57,9 +56,8 @@ Future<void> backgroundWork(List<String> args) async {
         ),
         onSaved: letNextStart,
       ),
-      [final change && ('refresh' || 'start'), final locales] => _run(
-        (handler) =>
-            handler.refresh(DateTime.now(), phoneStarted: change == 'start'),
+      ['refresh', final locales] => _run(
+        (handler) => handler.refresh(DateTime.now()),
         phoneLocales: localesFromTags(locales),
       ),
       _ => throw ArgumentError.value(args, 'args'),
