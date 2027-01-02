@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/providers.dart';
 import '../../../domain/history.dart';
-import '../../today/view_models/today_view_model.dart';
+import '../../today/view_models/drink_record_provider.dart';
 
 class HistoryRange {
   const HistoryRange(this.period, this.day, {required this.isCurrent});
@@ -41,12 +41,13 @@ class HistoryRangeViewModel extends Notifier<HistoryRange> {
 }
 
 final historyProvider = FutureProvider.autoDispose<History>((ref) async {
-  // Loads again whenever today's drinks change.
-  ref.watch(todayViewModelProvider);
   final range = ref.watch(historyRangeProvider);
+  // Loads again whenever today's drinks or the goal change.
+  final record = await ref.watch(drinkRecordProvider.future);
   final days = periodDays(range.period, range.day);
   return History(
     days: days,
+    goals: record.goals,
     totals: await ref
         .watch(drinkRepositoryProvider)
         .dailyTotals(days.first, days.last),

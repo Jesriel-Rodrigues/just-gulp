@@ -25,6 +25,7 @@ class TestEnvironment {
   bool visible = true;
   final FakeStorage? storage;
   final drinks = FakeDrinkRepository();
+  final achievements = FakeAchievementRepository();
   final FakeSettingsRepository settings;
   final preferences = FakePreferencesRepository();
   final notifications = FakeNotificationService();
@@ -37,6 +38,7 @@ class TestEnvironment {
     appVisibleProvider.overrideWithValue(() => visible),
     phoneLocalesProvider.overrideWith((_) => phoneLocales),
     drinkRepositoryProvider.overrideWithValue(drinks),
+    achievementRepositoryProvider.overrideWithValue(achievements),
     if (storage == null) ...[
       settingsRepositoryProvider.overrideWithValue(settings),
       preferencesRepositoryProvider.overrideWithValue(preferences),

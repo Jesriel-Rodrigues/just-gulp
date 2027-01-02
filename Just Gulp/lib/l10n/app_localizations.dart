@@ -203,6 +203,12 @@ abstract class AppLocalizations {
   /// **'d MMM'**
   String get shortDayPattern;
 
+  /// Date pattern of a day of any year, such as '29 dez 2026'.
+  ///
+  /// In pt, this message translates to:
+  /// **'d MMM y'**
+  String get fullDayPattern;
+
   /// No description provided for @monthOfYear.
   ///
   /// In pt, this message translates to:
@@ -274,6 +280,162 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{days} dias seguidos na meta'**
   String streak(int days);
+
+  /// No description provided for @achievements.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conquistas'**
+  String get achievements;
+
+  /// No description provided for @achievementsNotLoaded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as conquistas'**
+  String get achievementsNotLoaded;
+
+  /// No description provided for @see.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver'**
+  String get see;
+
+  /// No description provided for @newAchievement.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova conquista: {name}'**
+  String newAchievement(String name);
+
+  /// No description provided for @newAchievements.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} conquistas novas'**
+  String newAchievements(int count);
+
+  /// Read by screen readers before an achievement not earned yet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueada'**
+  String get locked;
+
+  /// No description provided for @firstDrink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiro registro'**
+  String get firstDrink;
+
+  /// No description provided for @firstGoal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeira meta batida'**
+  String get firstGoal;
+
+  /// No description provided for @litersDrunk.
+  ///
+  /// In pt, this message translates to:
+  /// **'{liters} litros bebidos'**
+  String litersDrunk(int liters);
+
+  /// No description provided for @litersOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{drunk} de {liters} L'**
+  String litersOf(String drunk, int liters);
+
+  /// No description provided for @daysOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} dias'**
+  String daysOf(int done, int total);
+
+  /// No description provided for @challenges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desafios'**
+  String get challenges;
+
+  /// No description provided for @challengesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um por vez. Se falhar um dia, a contagem recomeça.'**
+  String get challengesHint;
+
+  /// No description provided for @challengeDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desafio concluído: {name}'**
+  String challengeDone(String name);
+
+  /// No description provided for @weekOnGoal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana na meta'**
+  String get weekOnGoal;
+
+  /// No description provided for @weekOnGoalHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bata a meta 7 dias seguidos.'**
+  String get weekOnGoalHint;
+
+  /// No description provided for @weekWithoutSoda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana sem refrigerante'**
+  String get weekWithoutSoda;
+
+  /// No description provided for @weekWithoutSodaHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registre o que beber por 7 dias seguidos, sem refrigerante. Cada dia conta quando termina.'**
+  String get weekWithoutSodaHint;
+
+  /// No description provided for @earlyMornings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manhã hidratada'**
+  String get earlyMornings;
+
+  /// No description provided for @earlyMorningsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Beba algo antes das 10h por 5 dias seguidos.'**
+  String get earlyMorningsHint;
+
+  /// No description provided for @startChallenge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar'**
+  String get startChallenge;
+
+  /// No description provided for @giveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desistir'**
+  String get giveUp;
+
+  /// No description provided for @askGiveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desistir do desafio?'**
+  String get askGiveUp;
+
+  /// No description provided for @askSwitchChallenge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar de desafio? Os dias do atual serão perdidos.'**
+  String get askSwitchChallenge;
+
+  /// No description provided for @switchChallenge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get switchChallenge;
+
+  /// No description provided for @timesDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{times, plural, one{Concluído 1 vez} other{Concluído {times} vezes}}'**
+  String timesDone(int times);
 
   /// No description provided for @otherAmount.
   ///

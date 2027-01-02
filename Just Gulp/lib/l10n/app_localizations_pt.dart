@@ -68,6 +68,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortDayPattern => 'd MMM';
 
   @override
+  String get fullDayPattern => 'd MMM y';
+
+  @override
   String monthOfYear(String month, String year) {
     return '$month de $year';
   }
@@ -111,6 +114,108 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String streak(int days) {
     return '$days dias seguidos na meta';
+  }
+
+  @override
+  String get achievements => 'Conquistas';
+
+  @override
+  String get achievementsNotLoaded => 'Não foi possível carregar as conquistas';
+
+  @override
+  String get see => 'Ver';
+
+  @override
+  String newAchievement(String name) {
+    return 'Nova conquista: $name';
+  }
+
+  @override
+  String newAchievements(int count) {
+    return '$count conquistas novas';
+  }
+
+  @override
+  String get locked => 'Bloqueada';
+
+  @override
+  String get firstDrink => 'Primeiro registro';
+
+  @override
+  String get firstGoal => 'Primeira meta batida';
+
+  @override
+  String litersDrunk(int liters) {
+    return '$liters litros bebidos';
+  }
+
+  @override
+  String litersOf(String drunk, int liters) {
+    return '$drunk de $liters L';
+  }
+
+  @override
+  String daysOf(int done, int total) {
+    return '$done de $total dias';
+  }
+
+  @override
+  String get challenges => 'Desafios';
+
+  @override
+  String get challengesHint =>
+      'Um por vez. Se falhar um dia, a contagem recomeça.';
+
+  @override
+  String challengeDone(String name) {
+    return 'Desafio concluído: $name';
+  }
+
+  @override
+  String get weekOnGoal => 'Semana na meta';
+
+  @override
+  String get weekOnGoalHint => 'Bata a meta 7 dias seguidos.';
+
+  @override
+  String get weekWithoutSoda => 'Semana sem refrigerante';
+
+  @override
+  String get weekWithoutSodaHint =>
+      'Registre o que beber por 7 dias seguidos, sem refrigerante. Cada dia conta quando termina.';
+
+  @override
+  String get earlyMornings => 'Manhã hidratada';
+
+  @override
+  String get earlyMorningsHint =>
+      'Beba algo antes das 10h por 5 dias seguidos.';
+
+  @override
+  String get startChallenge => 'Começar';
+
+  @override
+  String get giveUp => 'Desistir';
+
+  @override
+  String get askGiveUp => 'Desistir do desafio?';
+
+  @override
+  String get askSwitchChallenge =>
+      'Trocar de desafio? Os dias do atual serão perdidos.';
+
+  @override
+  String get switchChallenge => 'Trocar';
+
+  @override
+  String timesDone(int times) {
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: 'Concluído $times vezes',
+      one: 'Concluído 1 vez',
+    );
+    return '$_temp0';
   }
 
   @override

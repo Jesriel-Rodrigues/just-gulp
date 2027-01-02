@@ -68,6 +68,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortDayPattern => 'MMM d';
 
   @override
+  String get fullDayPattern => 'MMM d, y';
+
+  @override
   String monthOfYear(String month, String year) {
     return '$month $year';
   }
@@ -111,6 +114,107 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String streak(int days) {
     return '$days days in a row on goal';
+  }
+
+  @override
+  String get achievements => 'Achievements';
+
+  @override
+  String get achievementsNotLoaded => 'Couldn\'t load your achievements';
+
+  @override
+  String get see => 'View';
+
+  @override
+  String newAchievement(String name) {
+    return 'New achievement: $name';
+  }
+
+  @override
+  String newAchievements(int count) {
+    return '$count new achievements';
+  }
+
+  @override
+  String get locked => 'Locked';
+
+  @override
+  String get firstDrink => 'First drink';
+
+  @override
+  String get firstGoal => 'First goal reached';
+
+  @override
+  String litersDrunk(int liters) {
+    return '$liters liters';
+  }
+
+  @override
+  String litersOf(String drunk, int liters) {
+    return '$drunk of $liters L';
+  }
+
+  @override
+  String daysOf(int done, int total) {
+    return '$done of $total days';
+  }
+
+  @override
+  String get challenges => 'Challenges';
+
+  @override
+  String get challengesHint =>
+      'One at a time. If you miss a day, the count starts over.';
+
+  @override
+  String challengeDone(String name) {
+    return 'Challenge complete: $name';
+  }
+
+  @override
+  String get weekOnGoal => 'A week on goal';
+
+  @override
+  String get weekOnGoalHint => 'Reach your goal 7 days in a row.';
+
+  @override
+  String get weekWithoutSoda => 'A week without soda';
+
+  @override
+  String get weekWithoutSodaHint =>
+      'Log what you drink for 7 days in a row, with no soda. Each day counts once it\'s over.';
+
+  @override
+  String get earlyMornings => 'Hydrated mornings';
+
+  @override
+  String get earlyMorningsHint => 'Have a drink before 10 AM, 5 days in a row.';
+
+  @override
+  String get startChallenge => 'Start';
+
+  @override
+  String get giveUp => 'Give up';
+
+  @override
+  String get askGiveUp => 'Give up the challenge?';
+
+  @override
+  String get askSwitchChallenge =>
+      'Switch challenges? The days of the current one will be lost.';
+
+  @override
+  String get switchChallenge => 'Switch';
+
+  @override
+  String timesDone(int times) {
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: 'Done $times times',
+      one: 'Done once',
+    );
+    return '$_temp0';
   }
 
   @override

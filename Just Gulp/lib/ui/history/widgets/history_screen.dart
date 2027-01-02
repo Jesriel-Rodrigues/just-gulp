@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/goal.dart';
 import '../../../domain/history.dart';
 import '../../../domain/models/reminder_settings.dart';
 import '../../../l10n/app_texts.dart';
@@ -146,7 +145,7 @@ class _HistoryContentState extends State<_HistoryContent> {
             const SizedBox(width: 16),
             _Figure(
               value: context.l10n.countOf(
-                history.daysOnGoal(goalMl, context.texts.measure),
+                history.daysOnGoal(context.texts.measure),
                 history.totals.length,
               ),
               label: context.l10n.daysOnGoal,
@@ -191,11 +190,7 @@ class _HistoryContentState extends State<_HistoryContent> {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (goalReached(
-                          total,
-                          goalMl,
-                          context.texts.measure,
-                        )) ...[
+                        if (history.isOnGoal(day, context.texts.measure)) ...[
                           Icon(
                             Icons.check_circle,
                             size: 20,
