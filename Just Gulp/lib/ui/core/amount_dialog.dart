@@ -117,7 +117,7 @@ class _AmountDialogState extends State<_AmountDialog> {
               children: [
                 for (final kind in DrinkKind.values)
                   ChoiceChip(
-                    avatar: Icon(kind.icon),
+                    avatar: DrinkBadge(kind, size: 24),
                     showCheckmark: false,
                     label: Text(kind.label(context.l10n)),
                     selected: kind == _kind,

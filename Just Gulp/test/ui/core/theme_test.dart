@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_gulp/domain/models/drink_entry.dart';
+import 'package:just_gulp/ui/core/drink_kind.dart';
 import 'package:just_gulp/ui/core/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,6 +44,17 @@ void main() {
       expect(contrast(tide.bar, tide.barOnGoal), greaterThan(2));
     });
   }
+
+  test('every drink has its own color, with a visible icon', () {
+    for (final kind in DrinkKind.values) {
+      expect(
+        contrast(kind.onColor, kind.color),
+        greaterThan(3),
+        reason: kind.name,
+      );
+    }
+    expect({for (final kind in DrinkKind.values) kind.color}, hasLength(6));
+  });
 
   test('building the same theme again changes nothing', () {
     for (final brightness in Brightness.values) {
