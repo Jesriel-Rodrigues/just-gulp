@@ -35,6 +35,19 @@ void main() {
     expect(find.text('Desligados'), findsOneWidget);
   });
 
+  testWidgets('tells when the reminders are paused', (tester) async {
+    await pumpScreen(
+      tester,
+      ReminderSettings(pausedUntil: DateTime(2026, 12, 30)),
+    );
+    expect(find.text('Lembretes pausados até amanhã'), findsOneWidget);
+
+    await tester.tap(find.text('Lembretes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Desligados'), findsOneWidget);
+  });
+
   testWidgets('shows the current settings', (tester) async {
     await pumpScreen(tester);
 

@@ -72,10 +72,12 @@ class AppTexts {
     if (!settings.enabled) return l10n.remindersOff;
     final times = reminderTimes(settings);
     return times.length == 1
-        ? l10n.oneReminderPerDay(_hour(times.single))
+        ? l10n.oneReminderPerDay(times.single ~/ 60, _hour(times.single))
         : l10n.remindersPerDay(
             times.length,
+            times.first ~/ 60,
             _hour(times.first),
+            times.last ~/ 60,
             _hour(times.last),
           );
   }

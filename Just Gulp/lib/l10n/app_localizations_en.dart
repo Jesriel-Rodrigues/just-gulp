@@ -376,12 +376,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminders => 'Reminders';
 
   @override
-  String remindersPerDay(int count, String first, String last) {
+  String remindersPerDay(
+    int count,
+    int firstHour,
+    String first,
+    int lastHour,
+    String last,
+  ) {
     return '$count reminders a day, from $first to $last';
   }
 
   @override
-  String oneReminderPerDay(String time) {
+  String oneReminderPerDay(int hour, String time) {
     return '1 reminder a day, at $time';
   }
 

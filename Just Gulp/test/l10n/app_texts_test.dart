@@ -66,6 +66,22 @@ void main() {
     );
   });
 
+  test('one in the morning is singular in Portuguese', () {
+    const settings = ReminderSettings(startMinutes: 60, endMinutes: 9 * 60);
+
+    expect(ptTexts.reminderPlan(settings), '9 lembretes por dia, da 1h às 9h');
+    expect(
+      ptTexts.reminderPlan(
+        settings.copyWith(startMinutes: 0, endMinutes: 90, intervalMinutes: 30),
+      ),
+      '4 lembretes por dia, da 0h à 1h30',
+    );
+    expect(
+      ptTexts.reminderPlan(settings.copyWith(endMinutes: 90)),
+      '1 lembrete por dia, à 1h',
+    );
+  });
+
   test('dates, numbers and amounts in English', () {
     final texts = AppTexts(const Locale('en'), Measure.fluidOunces);
 

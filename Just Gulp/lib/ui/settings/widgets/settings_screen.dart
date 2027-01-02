@@ -13,6 +13,7 @@ import '../../core/amount_dialog.dart';
 import '../../core/messages.dart';
 import '../../core/preferences_view_model.dart';
 import '../../core/time_format.dart';
+import '../../today/view_models/reminders_paused_provider.dart';
 import '../view_models/settings_view_model.dart';
 import 'setting_tiles.dart';
 
@@ -43,7 +44,7 @@ class _SettingsList extends ConsumerWidget {
         saveSettings(context, ref, next);
 
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       children: [
         SettingsSection(
           title: context.l10n.goalAndDrinks,
@@ -60,8 +61,7 @@ class _SettingsList extends ConsumerWidget {
               secondary: const Icon(Icons.notifications_outlined),
               title: Text(context.l10n.reminders),
               subtitle: Text(
-                settings.enabled &&
-                        settings.isPausedAt(ref.watch(clockProvider)())
+                ref.watch(remindersPausedProvider)
                     ? context.l10n.remindersPaused
                     : context.texts.reminderPlan(settings),
               ),
@@ -331,7 +331,14 @@ class _ChoiceTile<T extends Object> extends ConsumerWidget {
         showSelectedIcon: false,
         segments: [
           for (final MapEntry(:key, :value) in labels.entries)
-            ButtonSegment(value: key, label: Text(value)),
+            ButtonSegment(
+              value: key,
+              // Smaller before broken in the middle of a word.
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(value, maxLines: 1, softWrap: false),
+              ),
+            ),
         ],
         selected: {read(preferences)},
         onSelectionChanged: (selection) => _savePreferences(

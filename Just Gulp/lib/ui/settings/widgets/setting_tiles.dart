@@ -221,7 +221,11 @@ class SettingsSection extends StatelessWidget {
           margin: EdgeInsets.zero,
           // Or the ripple of the first and last ones would pass the corners.
           clipBehavior: Clip.antiAlias,
-          child: Column(children: children),
+          child: ListTileTheme.merge(
+            // The icons leave less room for large text.
+            horizontalTitleGap: 8,
+            child: Column(children: children),
+          ),
         ),
       ],
     ),

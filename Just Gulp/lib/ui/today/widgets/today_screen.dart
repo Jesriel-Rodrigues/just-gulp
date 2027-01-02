@@ -17,6 +17,7 @@ import '../../core/pressable.dart';
 import '../../core/theme.dart';
 import '../../core/time_format.dart';
 import '../../settings/view_models/settings_view_model.dart';
+import '../view_models/reminders_paused_provider.dart';
 import '../view_models/streak_provider.dart';
 import '../view_models/today_view_model.dart';
 import 'counting_volume.dart';
@@ -162,7 +163,7 @@ class _TodayContent extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         const PermissionBanner(),
-        if (ref.watch(_pausedProvider)) const _PausedNote(),
+        if (ref.watch(remindersPausedProvider)) const _PausedNote(),
         Padding(
           // Room for the droplet to jump.
           padding: const EdgeInsets.only(top: 24, bottom: 32),
@@ -250,15 +251,6 @@ class _TodayContent extends ConsumerWidget {
   }
 }
 
-final _pausedProvider = Provider.autoDispose<bool>((ref) {
-  // Checked again when the app comes back, as the day may have changed.
-  ref.watch(todayViewModelProvider);
-  final settings = ref.watch(settingsViewModelProvider).value;
-  return settings != null &&
-      settings.enabled &&
-      settings.isPausedAt(ref.read(clockProvider)());
-});
-
 class _PauseButton extends ConsumerWidget {
   const _PauseButton();
 
@@ -266,7 +258,7 @@ class _PauseButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsViewModelProvider).value;
     if (settings == null || !settings.enabled) return const SizedBox.shrink();
-    final paused = ref.watch(_pausedProvider);
+    final paused = ref.watch(remindersPausedProvider);
 
     Future<void> save(DateTime? pausedUntil) async {
       final messenger = ScaffoldMessenger.of(context);

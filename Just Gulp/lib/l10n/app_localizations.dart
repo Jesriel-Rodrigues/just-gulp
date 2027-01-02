@@ -728,14 +728,20 @@ abstract class AppLocalizations {
   /// No description provided for @remindersPerDay.
   ///
   /// In pt, this message translates to:
-  /// **'{count} lembretes por dia, das {first} às {last}'**
-  String remindersPerDay(int count, String first, String last);
+  /// **'{count} lembretes por dia, {firstHour, plural, =0{da} =1{da} other{das}} {first} {lastHour, plural, =0{à} =1{à} other{às}} {last}'**
+  String remindersPerDay(
+    int count,
+    int firstHour,
+    String first,
+    int lastHour,
+    String last,
+  );
 
   /// No description provided for @oneReminderPerDay.
   ///
   /// In pt, this message translates to:
-  /// **'1 lembrete por dia, às {time}'**
-  String oneReminderPerDay(String time);
+  /// **'1 lembrete por dia, {hour, plural, =0{à} =1{à} other{às}} {time}'**
+  String oneReminderPerDay(int hour, String time);
 
   /// No description provided for @remindersOff.
   ///

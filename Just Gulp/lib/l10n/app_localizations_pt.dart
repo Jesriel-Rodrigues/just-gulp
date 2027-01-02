@@ -377,13 +377,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reminders => 'Lembretes';
 
   @override
-  String remindersPerDay(int count, String first, String last) {
-    return '$count lembretes por dia, das $first às $last';
+  String remindersPerDay(
+    int count,
+    int firstHour,
+    String first,
+    int lastHour,
+    String last,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      firstHour,
+      locale: localeName,
+      other: 'das',
+      one: 'da',
+      zero: 'da',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lastHour,
+      locale: localeName,
+      other: 'às',
+      one: 'à',
+      zero: 'à',
+    );
+    return '$count lembretes por dia, $_temp0 $first $_temp1 $last';
   }
 
   @override
-  String oneReminderPerDay(String time) {
-    return '1 lembrete por dia, às $time';
+  String oneReminderPerDay(int hour, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hour,
+      locale: localeName,
+      other: 'às',
+      one: 'à',
+      zero: 'à',
+    );
+    return '1 lembrete por dia, $_temp0 $time';
   }
 
   @override
