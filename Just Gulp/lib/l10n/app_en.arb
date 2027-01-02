@@ -146,11 +146,11 @@
   "reminderTitle": "Time to drink water",
   "snoozedReminder": "Your 5 minutes are up.",
   "summaryOf": "Summary for {day}",
-  "summaryEmpty": "No water logged.",
+  "summaryEmpty": "Nothing logged that day.",
   "summaryGoalMet": "Goal reached! You drank {total}.",
   "summaryBelowGoal": "You drank {total} of {goal}.",
   "remindersChannel": "Reminders to drink water",
-  "summaryChannel": "Your water total at the end of the day",
+  "summaryChannel": "Your total at the end of the day",
 
   "phrase1": "How about a glass now?",
   "phrase2": "Quick break for a sip.",

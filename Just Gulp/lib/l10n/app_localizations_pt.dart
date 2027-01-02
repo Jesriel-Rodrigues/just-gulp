@@ -454,7 +454,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get summaryEmpty => 'Nenhum registro de água.';
+  String get summaryEmpty => 'Nenhum registro no dia.';
 
   @override
   String summaryGoalMet(String total) {
@@ -470,7 +470,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get remindersChannel => 'Avisos para beber água';
 
   @override
-  String get summaryChannel => 'Total de água no fim do dia';
+  String get summaryChannel => 'Total bebido, no fim do dia';
 
   @override
   String get phrase1 => 'Que tal um copo agora?';

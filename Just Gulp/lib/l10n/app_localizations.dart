@@ -884,7 +884,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryEmpty.
   ///
   /// In pt, this message translates to:
-  /// **'Nenhum registro de água.'**
+  /// **'Nenhum registro no dia.'**
   String get summaryEmpty;
 
   /// No description provided for @summaryGoalMet.
@@ -908,7 +908,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryChannel.
   ///
   /// In pt, this message translates to:
-  /// **'Total de água no fim do dia'**
+  /// **'Total bebido, no fim do dia'**
   String get summaryChannel;
 
   /// No description provided for @phrase1.

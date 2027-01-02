@@ -52,7 +52,7 @@ void main() {
       await viewModel().add(300, at: DateTime(2026, 12, 28, 23));
 
       expect(state().totalMl, 0);
-      expect(todaySummary(), 'Nenhum registro de água.');
+      expect(todaySummary(), 'Nenhum registro no dia.');
       expect(env.notifications.scheduled.containsKey(snoozeId), isTrue);
     },
   );
@@ -106,7 +106,7 @@ void main() {
 
     expect(state().totalMl, 0);
     expect(state().entries, isEmpty);
-    expect(todaySummary(), 'Nenhum registro de água.');
+    expect(todaySummary(), 'Nenhum registro no dia.');
   });
 
   test('restore brings the entry back at its own time', () async {
